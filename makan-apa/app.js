@@ -263,6 +263,7 @@ function isShopMatchCategory(shop, categoryLabel) {
                !name.includes("sate") && !cat.includes("sate");
     }
     if (categoryLabel === "Burger") {
+        if (fullText.includes("steamboat")) return false;
         return fullText.includes("burger") || fullText.includes("western") || fullText.includes("steak") || fullText.includes("grill") || fullText.includes("pasta") || fullText.includes("bbq") || fullText.includes("chop");
     }
     if (categoryLabel === "Mi & Sup") {
@@ -273,7 +274,7 @@ function isShopMatchCategory(shop, categoryLabel) {
         return fullText.includes("ayam goreng") || fullText.includes("gepuk") || fullText.includes("crispy") || fullText.includes("chicken rice") || name.includes("chicken");
     }
     if (categoryLabel === "Tomyam") {
-        if (fullText.includes("burger") || cat.includes("western") || fullText.includes("grill") || fullText.includes("steak")) {
+        if (fullText.includes("burger") || cat.includes("western") || (fullText.includes("grill") && !fullText.includes("steamboat")) || fullText.includes("steak")) {
             return false;
         }
         return fullText.includes("tomyam") || fullText.includes("thai") || fullText.includes("seafood") || fullText.includes("ikan bakar");
