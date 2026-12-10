@@ -313,7 +313,7 @@
         <!-- Blueprint 1: M.I.A. AI Engine -->
         <article class="glass-panel rounded-2xl overflow-hidden flex flex-col border-amber-500/35 hover:border-amber-400/75 transition shadow-2xl group">
           <button type="button" onclick="openArchModal('mia')" aria-label="Zoom M.I.A. AI Engine Architecture Blueprint" class="relative w-full aspect-video bg-slate-950 overflow-hidden cursor-zoom-in text-left focus:outline-none">
-            <img src="arch_mia.jpeg?v=2" alt="M.I.A. AI Engine System Architecture Blueprint" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
+            <img src="arch_mia.jpeg?v=3" alt="M.I.A. AI Engine System Architecture Blueprint" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
             <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/15 to-transparent"></div>
             <span class="absolute top-3 left-3 px-2.5 py-0.5 rounded bg-purple-500/25 border border-purple-400/60 text-purple-200 font-pixel text-[7px] uppercase tracking-wider backdrop-blur-sm">
               LIVE // MIA.AXWORLD.MY
@@ -327,15 +327,15 @@
               <h3 class="font-cinzel text-lg font-bold text-white">M.I.A. AI Engine</h3>
               <p class="text-[11px] text-cyan-300 font-semibold mt-0.5">Executive AI Core &bull; mia.axworld.my</p>
               <p class="text-xs text-slate-300 leading-relaxed mt-2.5">
-                FastAPI executive core on Render (512MB RAM lazy-loading footprint) behind Cloudflare DNS at <code class="text-amber-300">mia.axworld.my</code>, uniting Groq LLM, lightweight <code class="text-amber-300">httpx</code> Supabase REST (<code class="text-slate-200">chat_memory</code>, <code class="text-slate-200">health_logs</code>, <code class="text-slate-200">smart_home_devices</code> with RLS), SQLite fallback, and Google Workspace OAuth2.
+                FastAPI executive core on Render + Docker &amp; GitHub Actions CI behind Cloudflare at <code class="text-amber-300">mia.axworld.my</code>, powering <code class="text-slate-200">M.I.A. Health (Galaxy Watch8 Auto-Sync)</code>, Groq &amp; Gemini AI brains, lightweight <code class="text-amber-300">httpx</code> Supabase Cloud DB (PostgreSQL + RLS), and Google Workspace OAuth2.
               </p>
             </div>
             <div>
               <div class="flex flex-wrap gap-1.5 mb-3.5">
-                <span class="px-2 py-0.5 text-[10px] rounded bg-slate-900/90 border border-amber-500/35 text-amber-200">FastAPI</span>
-                <span class="px-2 py-0.5 text-[10px] rounded bg-slate-900/90 border border-emerald-500/35 text-emerald-200">Supabase REST</span>
+                <span class="px-2 py-0.5 text-[10px] rounded bg-slate-900/90 border border-amber-500/35 text-amber-200">FastAPI + Docker + CI</span>
+                <span class="px-2 py-0.5 text-[10px] rounded bg-slate-900/90 border border-emerald-500/35 text-emerald-200">Supabase + Galaxy Watch8</span>
                 <span class="px-2 py-0.5 text-[10px] rounded bg-slate-900/90 border border-cyan-500/35 text-cyan-200">Cloudflare + Render</span>
-                <span class="px-2 py-0.5 text-[10px] rounded bg-slate-900/90 border border-purple-500/35 text-purple-200">Groq &amp; Google OAuth2</span>
+                <span class="px-2 py-0.5 text-[10px] rounded bg-slate-900/90 border border-purple-500/35 text-purple-200">Groq, Gemini &amp; Workspace</span>
               </div>
               <div class="flex gap-2">
                 <button type="button" onclick="openArchModal('mia')" class="flex-1 py-2 rounded-lg bg-amber-500/15 hover:bg-amber-500 border border-amber-500/50 text-amber-300 hover:text-slate-950 text-xs font-semibold transition cursor-pointer">
@@ -674,10 +674,10 @@
   <script>
     const ARCH_BLUEPRINTS = {
       mia: {
-        src: 'arch_mia.jpeg?v=2',
+        src: 'arch_mia.jpeg?v=3',
         badge: 'LIVE // MIA.AXWORLD.MY',
         title: 'M.I.A. AI Engine — Executive Cloud Architecture',
-        desc: 'FastAPI core on Render (512MB RAM lazy-loading) routed via Cloudflare DNS (mia.axworld.my), uniting Groq LLM, lightweight httpx Supabase REST (chat_memory, health_logs, smart_home_devices with RLS), SQLite fallback, and Google Workspace OAuth2.',
+        desc: 'FastAPI core on Render + Docker & GitHub Actions CI behind Cloudflare (mia.axworld.my), integrated with M.I.A. Health (Galaxy Watch8 Auto-Sync), Groq & Gemini AI brains, Supabase Cloud DB (PostgreSQL + RLS), and Google Workspace OAuth2.',
         liveUrl: 'https://mia.axworld.my',
         liveLabel: '↗ Open mia.axworld.my',
         external: true
