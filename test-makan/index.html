@@ -484,7 +484,7 @@
 
                 <div style="background:var(--bg-subtle, #F9FAFB); padding:10px; border-radius:10px; border-left:4px solid #8B5CF6;">
                     <b style="color:#8B5CF6;">5. Penafian Sumbangan Digital (Belanja Kopi):</b><br>
-                    Semua transaksi dalam bahagian <i>Belanja Kopi</i> (termasuk nama item bertema makanan seperti <i>Kopi O Kaw</i>, <i>Kopi Latte Padu</i>, dan <i>Set Nasi Ayam Gepuk</i>) adalah tip penghargaan digital secara sukarela untuk menyokong kos pelayan—<b>BUKAN pembelian atau penghantaran makanan fizikal</b>, dan tertakluk kepada terma Google Play / Ko-fi.
+                    Sebarang sumbangan melalui pautan Ko-fi pada versi WebApp adalah tip penghargaan sukarela untuk kos pelayan — <b>BUKAN pembelian atau penghantaran makanan fizikal</b>, dan tertakluk kepada terma Ko-fi.
                 </div>
 
                 <div style="background:var(--bg-subtle, #F9FAFB); padding:10px; border-radius:10px; border-left:4px solid #6366F1;">
@@ -516,63 +516,7 @@
             localStorage.setItem('is_playstore_app', 'true');
         }
 
-        window.__playBillingService = null;
-
-        window.beliKopiPlayStore = async function(sku) {
-            const statusEl = document.getElementById('play-billing-status');
-            const showStatus = (msg, isSuccess) => {
-                if (!statusEl) return;
-                statusEl.style.display = 'block';
-                statusEl.style.background = isSuccess ? 'rgba(16, 185, 129, 0.15)' : 'rgba(239, 68, 68, 0.15)';
-                statusEl.style.border = isSuccess ? '1px solid rgba(16, 185, 129, 0.4)' : '1px solid rgba(239, 68, 68, 0.4)';
-                statusEl.style.color = isSuccess ? '#10B981' : '#EF4444';
-                statusEl.innerHTML = msg;
-            };
-
-            try {
-                if (statusEl) statusEl.style.display = 'none';
-                const service = window.__playBillingService || (
-                    'getDigitalGoodsService' in window
-                        ? await window.getDigitalGoodsService('https://play.google.com/billing')
-                        : null
-                );
-
-                const request = new PaymentRequest(
-                    [{
-                        supportedMethods: 'https://play.google.com/billing',
-                        data: { sku: sku }
-                    }],
-                    {
-                        total: {
-                            label: 'Belanja Kopi Pembangun',
-                            amount: { currency: 'MYR', value: '0' }
-                        }
-                    }
-                );
-
-                const response = await request.show();
-                const purchaseToken = response && response.details ? response.details.purchaseToken : null;
-                await response.complete('success');
-
-                if (service && purchaseToken) {
-                    if (typeof service.consume === 'function') {
-                        await service.consume(purchaseToken);
-                    } else if (typeof service.acknowledge === 'function') {
-                        await service.acknowledge(purchaseToken, 'repeatable');
-                    }
-                }
-
-                showStatus('🎉 Terima kasih atas sokongan ikhlas anda! Semoga dimurahkan rezeki selalu! ❤️☕', true);
-            } catch (err) {
-                if (err && err.name === 'AbortError') {
-                    return;
-                }
-                console.warn('Ralat pembayaran Google Play:', err);
-                showStatus('⚠️ Transaksi tidak dapat diteruskan buat masa ini. Sila cuba sebentar lagi.', false);
-            }
-        };
-
-        async function laksanaModPlayStore() {
+        function laksanaModPlayStore() {
             if (isPlayStoreApp) {
                 const kofiBtn = document.getElementById('btn-kofi-link');
                 const kofiSub = document.getElementById('kofi-subtext') || (kofiBtn ? kofiBtn.nextElementSibling : null);
@@ -585,73 +529,14 @@
                 if (kofiSub) {
                     kofiSub.style.display = 'none';
                 }
+                if (billingSection) {
+                    billingSection.style.display = 'none';
+                }
                 if (ratingBtn) {
                     ratingBtn.style.display = 'flex';
                 }
 
-                if ('getDigitalGoodsService' in window) {
-                    try {
-                        const service = await window.getDigitalGoodsService('https://play.google.com/billing');
-                        if (service) {
-                            window.__playBillingService = service;
-
-                            try {
-                                if (typeof service.listPurchases === 'function') {
-                                    const existingPurchases = await service.listPurchases();
-                                    if (Array.isArray(existingPurchases)) {
-                                        for (const p of existingPurchases) {
-                                            if (p && p.purchaseToken) {
-                                                if (typeof service.consume === 'function') {
-                                                    await service.consume(p.purchaseToken);
-                                                } else if (typeof service.acknowledge === 'function') {
-                                                    await service.acknowledge(p.purchaseToken, 'repeatable');
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                            } catch (cleanupErr) {
-                                console.warn('Semakan pembelian terdahulu:', cleanupErr);
-                            }
-
-                            const details = await service.getDetails(['kopi_rm5', 'kopi_rm10', 'kopi_rm20']);
-                            if (Array.isArray(details) && details.length > 0) {
-                                details.forEach((item) => {
-                                    const btn = document.querySelector(`.btn-play-sku[data-sku="${item.itemId}"]`);
-                                    if (!btn) return;
-                                    if (item.title) {
-                                        const titleEl = btn.querySelector('.sku-title');
-                                        const cleanTitle = String(item.title).replace(/\s*\(Makan Apa\?.*?\)\s*$/i, '').trim();
-                                        if (titleEl && cleanTitle) {
-                                            titleEl.textContent = cleanTitle;
-                                        }
-                                    }
-                                    if (item.price && item.price.value) {
-                                        const priceEl = btn.querySelector('.sku-price');
-                                        if (priceEl) {
-                                            try {
-                                                const numVal = parseFloat(item.price.value);
-                                                if (!isNaN(numVal) && item.price.currency) {
-                                                    priceEl.textContent = new Intl.NumberFormat('ms-MY', {
-                                                        style: 'currency',
-                                                        currency: item.price.currency
-                                                    }).format(numVal);
-                                                }
-                                            } catch (_) {}
-                                        }
-                                    }
-                                });
-                                if (billingSection) {
-                                    billingSection.style.display = 'block';
-                                }
-                            }
-                        }
-                    } catch (dgErr) {
-                        console.warn('Digital Goods API belum tersedia:', dgErr);
-                    }
-                }
-                
-                console.log("📱 Mod Google Play Store Aktif: Polisi Pembayaran Dipatuhi!");
+                console.log("📱 Mod Google Play Store Aktif: Mod Percuma Sepenuhnya & Rating 5 Bintang!");
             }
         }
 
