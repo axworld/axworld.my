@@ -6,15 +6,15 @@
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="description" content="CilikQuest v2.0 — Kampung Ilmu (2D Open World): Kembara Ilmu, Al-Quran & Minda Cergas." />
-  <title>CilikQuest v2.2 — Kampung Ilmu</title>
+  <meta name="description" content="CilikQuest v2.3 — Kampung Ilmu (2D Open World): Kembara Ilmu, Al-Quran & Minda Cergas." />
+  <title>CilikQuest v2.3 — Kampung Ilmu</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" href="icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="icon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=2.2" />
+  <link rel="stylesheet" href="style.css?v=2.3" />
 </head>
 <body>
   <!-- Notis Koleksi Trofi -->
@@ -35,7 +35,7 @@
         <div class="hud-identity">
           <div class="hud-title-line">
             <span class="hud-app-name">CilikQuest</span>
-            <span class="hud-ver-tag">v2.2</span>
+            <span class="hud-ver-tag">v2.3</span>
           </div>
           <div id="hudPlayerXp" class="hud-sub-xp">Juara Cilik • 0 XP • Tahap 1</div>
         </div>
@@ -276,6 +276,7 @@
         <div id="schoolFeedback" class="feedback-banner hidden"></div>
         <div class="modal-actions">
           <button type="button" id="btnSchoolNext" class="btn btn-gold hidden">Soalan Seterusnya ➔</button>
+          <button type="button" id="btnSchoolFinishEndless" class="btn btn-outline hidden">🏁 Tamat Latihan</button>
         </div>
       </div>
 
@@ -285,6 +286,7 @@
         <p id="schoolSummaryDesc" class="modal-copy"></p>
         <div class="modal-actions">
           <button type="button" id="btnSchoolReplay" class="btn btn-blue">🔄 Jana Set Baharu</button>
+          <button type="button" id="btnSchoolEndless" class="btn btn-teal">♾️ Latih Lagi (Mod Tanpa Had)</button>
         </div>
       </div>
     </div>
@@ -410,7 +412,7 @@
       <div id="natureEmoji" style="font-size:3.5rem;">🦋</div>
       <h3 id="natureName" class="modal-title">Rama-rama</h3>
       <p id="natureFact" class="modal-copy"></p>
-      <div id="natureProgressText" class="score-pill" style="display:inline-block; margin-bottom:10px;">0 / 6 Kad Dikumpul</div>
+      <div id="natureProgressText" class="score-pill" style="display:inline-block; margin-bottom:10px;">0 / 10 Kad Dikumpul</div>
       <div class="modal-actions">
         <button type="button" id="btnNatureCollect" class="btn btn-gold btn-lg">🃏 Simpan Kad Fakta (+15 XP)</button>
       </div>
@@ -608,6 +610,34 @@
     </div>
   </div>
 
+  <!-- 2A. TOK KETUA (MISI KHAS HARIAN) MODAL -->
+  <div id="tokKetuaModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="tokKetuaModalTitle">
+    <div class="modal-card modal-wide">
+      <div class="modal-top-bar">
+        <div>
+          <span class="zone-chip">👴 TOK KETUA • MISI KHAS HARIAN</span>
+          <h2 id="tokKetuaModalTitle" class="modal-title">Pesanan Tok Ketua Kampung</h2>
+        </div>
+        <button type="button" id="btnCloseTokKetua" class="close-modal-btn" aria-label="Tutup">✕</button>
+      </div>
+
+      <div class="tk-quest-box">
+        <div style="font-size:2.4rem; line-height:1;">🎖️</div>
+        <div>
+          <h3 id="tokKetuaQuestTitle" class="modal-title" style="font-size:1.08rem; margin-bottom:4px;">Wira Kebersihan &amp; Sifir</h3>
+          <p id="tokKetuaQuestDesc" class="modal-copy" style="margin-bottom:0;">Selesaikan tugasan khas hari ini untuk ganjaran bonus!</p>
+        </div>
+      </div>
+
+      <div id="tokKetuaGoals" class="journal-list" style="margin-top:12px;"></div>
+
+      <div class="modal-actions" style="margin-top:14px;">
+        <button type="button" id="btnTokKetuaClaim" class="btn btn-gold btn-lg">🎁 Tuntut Ganjaran (+20 XP)</button>
+      </div>
+      <div id="tokKetuaFeedback" class="feedback-banner hidden"></div>
+    </div>
+  </div>
+
   <!-- 2B. JURNAL MISI HARIAN MODAL -->
   <div id="journalModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="journalModalTitle">
     <div class="modal-card modal-wide">
@@ -667,8 +697,8 @@
     </div>
   </div>
 
-  <script src="data.js?v=2.2"></script>
-  <script src="world.js?v=2.2"></script>
-  <script src="app.js?v=2.2"></script>
+  <script src="data.js?v=2.3"></script>
+  <script src="world.js?v=2.3"></script>
+  <script src="app.js?v=2.3"></script>
 </body>
 </html>

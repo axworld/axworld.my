@@ -349,43 +349,196 @@
       emoji: '🐸',
       name: 'Katak Sungai',
       x: 840,
-      y: 840,
+      y: 660,
       fact: 'Katak ialah haiwan amfibia yang boleh hidup di darat dan dalam air. Ia bernafas menggunakan paru-paru dan kulit lembapnya.'
-    },
-    {
-      id: 'crit_ladybug',
-      emoji: '🐞',
-      name: 'Kumbang Kura-kura',
-      x: 1390,
-      y: 825,
-      fact: 'Kumbang kecil berwarna merah berbintik hitam ini sahabat pekebun kerana ia memakan kutu daun (afid) yang merosakkan pokok!'
-    },
-    {
-      id: 'crit_bird',
-      emoji: '🐦',
-      name: 'Burung Ciak Kampung',
-      x: 240,
-      y: 440,
-      fact: 'Tulang burung berongga dan ringan supaya ia mudah terbang di udara sambil menyebarkan biji benih pokok buah-buahan.'
     },
     {
       id: 'crit_fish',
       emoji: '🐟',
-      name: 'Ikan Sungai',
+      name: 'Ikan Lampam Sungai',
       x: 785,
       y: 590,
       fact: 'Ikan bernafas di dalam air menggunakan insang dan mengimbangi badannya dengan sirip.'
+    },
+    {
+      id: 'crit_squirrel',
+      emoji: '🐿️',
+      name: 'Tupai Kelapa',
+      x: 455,
+      y: 175,
+      fact: 'Tupai mempunyai ekor gebu yang membantunya mengimbang badan semasa melompat pantas dari satu dahan pokok ke dahan lain!'
+    },
+    {
+      id: 'crit_hornbill',
+      emoji: '🦜',
+      name: 'Burung Enggang',
+      x: 1210,
+      y: 190,
+      fact: 'Burung Enggang ialah khazanah hutan Malaysia yang terkenal dengan paruh besarnya. Ia membantu menyebarkan biji benih pokok hutan.'
+    },
+    {
+      id: 'crit_turtle',
+      emoji: '🐢',
+      name: 'Penyu Belimbing',
+      x: 615,
+      y: 635,
+      fact: 'Penyu membiak dengan bertelur di pantai berpasir pada waktu malam. Kita mesti elakkan membuang plastik ke sungai atau laut agar penyu selamat!'
+    },
+    {
+      id: 'crit_hibiscus',
+      emoji: '🌺',
+      name: 'Bunga Raya',
+      x: 205,
+      y: 390,
+      fact: 'Bunga Raya ialah Bunga Kebangsaan Malaysia! Lima kelopak merahnya melambangkan lima prinsip Rukun Negara.'
+    },
+    {
+      id: 'crit_banana',
+      emoji: '🍌',
+      name: 'Pokok Pisang Kampung',
+      x: 1410,
+      y: 670,
+      fact: 'Pokok pisang hanya berbuah sekali bagi setiap batang, manakala daunnya yang lebar sering dijadikan pembungkus kuih dan nasi lemak!'
+    },
+    {
+      id: 'crit_firefly',
+      emoji: '✨',
+      name: 'Kunang-kunang Sungai',
+      x: 940,
+      y: 645,
+      fact: 'Kunang-kunang menghasilkan cahaya sejuk semula jadi dipanggil bioluminesens di hujung badannya untuk berkomunikasi pada waktu malam.'
     }
   ];
 
-  const LITTER_POOL = [
-    { id: 'lit_paper1', emoji: '🗞️', name: 'Surat Khabar Lama', bin: 'biru', x: 640, y: 500, hint: 'Diperbuat daripada kertas.' },
-    { id: 'lit_box1', emoji: '📦', name: 'Kotak Kadbod Kecil', bin: 'biru', x: 1090, y: 455, hint: 'Kotak kertas boleh diproses semula.' },
-    { id: 'lit_bottle1', emoji: '🫙', name: 'Balang Kaca Jem', bin: 'coklat', x: 420, y: 520, hint: 'Diperbuat daripada kaca.' },
-    { id: 'lit_jar2', emoji: '🍾', name: 'Botol Kaca Sirap', bin: 'coklat', x: 1180, y: 780, hint: 'Botol kaca perlu diasingkan ke tong khas.' },
-    { id: 'lit_can1', emoji: '🥫', name: 'Tin Minuman Kosong', bin: 'jingga', x: 960, y: 495, hint: 'Tin aluminium berkilau.' },
-    { id: 'lit_plastic1', emoji: '🧴', name: 'Botol Air Plastik', bin: 'jingga', x: 495, y: 890, hint: 'Botol plastik dan tin berkongsi tong warna ini.' }
+  const LITTER_TEMPLATES = [
+    { key: 'paper', emoji: '🗞️', name: 'Surat Khabar Lama', bin: 'biru', hint: 'Diperbuat daripada kertas.' },
+    { key: 'box', emoji: '📦', name: 'Kotak Kadbod Kecil', bin: 'biru', hint: 'Kotak kertas boleh diproses semula.' },
+    { key: 'book', emoji: '📄', name: 'Kertas Terpakai', bin: 'biru', hint: 'Kertas bersih masuk tong kitar semula kertas.' },
+    { key: 'jar', emoji: '🫙', name: 'Balang Kaca Jem', bin: 'coklat', hint: 'Diperbuat daripada kaca.' },
+    { key: 'glass', emoji: '🍾', name: 'Botol Kaca Sirap', bin: 'coklat', hint: 'Botol kaca perlu diasingkan ke tong khas.' },
+    { key: 'can', emoji: '🥫', name: 'Tin Minuman Kosong', bin: 'jingga', hint: 'Tin aluminium berkilau.' },
+    { key: 'plastic', emoji: '🧴', name: 'Botol Air Plastik', bin: 'jingga', hint: 'Botol plastik dan tin berkongsi tong warna ini.' }
   ];
+
+  const LITTER_SPOTS = [
+    [290, 326], [495, 326], [640, 470], [740, 326],
+    [955, 480], [1160, 326], [1310, 336], [400, 465],
+    [400, 665], [495, 855], [905, 855], [1085, 665]
+  ];
+
+  const NATURE_SPOTS = [
+    [160, 445], [520, 770], [840, 665], [965, 665],
+    [1355, 675], [1465, 845], [460, 195], [820, 195],
+    [1220, 195], [610, 645], [270, 965], [935, 965]
+  ];
+
+  const LITTER_POOL = LITTER_TEMPLATES.slice(0, 6).map((t, idx) => ({
+    id: `lit_${t.key}_${idx}`,
+    emoji: t.emoji,
+    name: t.name,
+    bin: t.bin,
+    hint: t.hint,
+    x: LITTER_SPOTS[idx][0],
+    y: LITTER_SPOTS[idx][1]
+  }));
+
+  function getDailyWorldSpawns(dateStr, gameDay) {
+    const rng = createDailyRng(`${dateStr}_day_${gameDay || 1}`);
+    const pickedSpotsL = shuffleWithRng(LITTER_SPOTS, rng);
+    const pickedTemplates = shuffleWithRng(LITTER_TEMPLATES, rng);
+    const dailyLitter = [];
+    for (let i = 0; i < 5; i++) {
+      const tpl = pickedTemplates[i % pickedTemplates.length];
+      const spot = pickedSpotsL[i];
+      dailyLitter.push({
+        id: `lit_d${gameDay}_${i}_${tpl.key}`,
+        emoji: tpl.emoji,
+        name: tpl.name,
+        bin: tpl.bin,
+        hint: tpl.hint,
+        x: spot[0],
+        y: spot[1]
+      });
+    }
+
+    const pickedSpecies = shuffleWithRng(NATURE_CRITTERS, rng).slice(0, 5);
+    const pickedSpotsN = shuffleWithRng(NATURE_SPOTS, rng);
+    const dailyCritters = pickedSpecies.map((sp, idx) => ({
+      id: sp.id,
+      emoji: sp.emoji,
+      name: sp.name,
+      fact: sp.fact,
+      x: pickedSpotsN[idx][0],
+      y: pickedSpotsN[idx][1]
+    }));
+
+    return { dailyLitter, dailyCritters };
+  }
+
+  const TOK_KETUA_QUESTS = [
+    {
+      id: 'tk_recycle_school',
+      title: 'Kampung Bersih, Minda Pintar',
+      desc: 'Kutip 2 sampah kitar semula & jawab 3 soalan betul di Sekolah Ilmu.',
+      rewardXp: 20,
+      goals: [
+        { metric: 'recycled', target: 2, label: 'Kitar semula 2 sampah di jalan kampung' },
+        { metric: 'schoolCorrect', target: 3, label: 'Jawab 3 soalan betul di Sekolah Ilmu' }
+      ]
+    },
+    {
+      id: 'tk_nature_garden',
+      title: 'Sahabat Alam Kampung',
+      desc: 'Kaji 2 spesies Teroka Alam & siram Kebun Mini hari ini.',
+      rewardXp: 20,
+      goals: [
+        { metric: 'nature', target: 2, label: 'Kaji 2 spesies haiwan/tumbuhan alam' },
+        { metric: 'garden', target: 1, label: 'Siram pokok di Kebun Mini' }
+      ]
+    },
+    {
+      id: 'tk_math_active',
+      title: 'Cergas Badan, Cerdik Akal',
+      desc: 'Jawab 4 soalan Sekolah Ilmu & lengkapkan 1 Misi Cergas 60 Saat.',
+      rewardXp: 20,
+      goals: [
+        { metric: 'schoolCorrect', target: 4, label: 'Jawab 4 soalan betul di Sekolah Ilmu' },
+        { metric: 'field', target: 1, label: 'Tamatkan 1 cabaran Misi Cergas 60 Saat' }
+      ]
+    },
+    {
+      id: 'tk_surau_recycle',
+      title: 'Kebersihan Sebahagian Iman',
+      desc: 'Selesaikan 1 aktiviti di Surau Kampung & kutip 2 sampah kitar semula.',
+      rewardXp: 20,
+      goals: [
+        { metric: 'surau', target: 1, label: 'Sertai bacaan/doa/wuduk di Surau Kampung' },
+        { metric: 'recycled', target: 2, label: 'Kitar semula 2 sampah kampung' }
+      ]
+    },
+    {
+      id: 'tk_art_nature',
+      title: 'Seniman Alam Semula Jadi',
+      desc: 'Lakar 2 huruf atau nombor di Pondok Seni & kaji 1 spesies alam.',
+      rewardXp: 20,
+      goals: [
+        { metric: 'art', target: 2, label: 'Sahkan 2 lakaran di Pondok Seni' },
+        { metric: 'nature', target: 1, label: 'Kumpul 1 Kad Fakta Alam hari ini' }
+      ]
+    }
+  ];
+
+  function getDailyTokKetuaQuest(dateStr, gameDay) {
+    const rng = createDailyRng(`${dateStr}_tokketua_${gameDay || 1}`);
+    const idx = Math.floor(rng() * TOK_KETUA_QUESTS.length);
+    return TOK_KETUA_QUESTS[idx];
+  }
+
+  function generatePracticeQuestion(subject) {
+    if (subject === 'math') return generateMathQuestion();
+    const pool = subject === 'science' ? SAINS_BANK : BAHASA_BANK;
+    return pool[Math.floor(Math.random() * pool.length)];
+  }
 
   const SHOP_DECORATIONS = [
     { id: 'deco_flowers', emoji: '🌺', name: 'Taman Pokok Bunga', desc: 'Menghiasi laman Rumah & laluan Kampung dengan bunga warna-warni.', cost: 40 },
@@ -444,12 +597,16 @@
     ACTIVE_MISSIONS,
     NATURE_CRITTERS,
     LITTER_POOL,
+    TOK_KETUA_QUESTS,
     SHOP_DECORATIONS,
     TROPHIES,
     HEADWEAR_BY_GENDER,
     DEFAULT_COUPONS,
     SHIRT_COLORS,
     getDailyQuizSet,
+    getDailyWorldSpawns,
+    getDailyTokKetuaQuest,
+    generatePracticeQuestion,
     generateMathQuestion,
     shuffleWithRng,
     createDailyRng

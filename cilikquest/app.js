@@ -41,13 +41,20 @@
       gardenWaterCount: 0,
       lastGardenWaterDay: 0,
       collectedCritters: [],
+      studiedNatureToday: [],
       recycledLitter: [],
       totalRecycledCount: 0,
+      tokKetuaClaimedDay: 0,
+      dailyMetrics: { recycled: 0, schoolCorrect: 0, nature: 0, surau: 0, art: 0, field: 0, garden: 0 },
       purchasedDecorations: [],
       unlockedTrophies: [],
       coupons: Data.DEFAULT_COUPONS.map((c) => Object.assign({}, c)),
       redeemedHistory: []
     };
+  }
+
+  function defaultDailyMetrics() {
+    return { recycled: 0, schoolCorrect: 0, nature: 0, surau: 0, art: 0, field: 0, garden: 0 };
   }
 
   function loadState() {
@@ -61,14 +68,18 @@
       if (!Array.isArray(merged.checkInDays)) merged.checkInDays = [];
       if (!Array.isArray(merged.completedTracingIds)) merged.completedTracingIds = [];
       if (!Array.isArray(merged.collectedCritters)) merged.collectedCritters = [];
+      if (!Array.isArray(merged.studiedNatureToday)) merged.studiedNatureToday = [];
       if (!Array.isArray(merged.recycledLitter)) merged.recycledLitter = [];
       if (!Array.isArray(merged.purchasedDecorations)) merged.purchasedDecorations = [];
       if (!Array.isArray(merged.unlockedTrophies)) merged.unlockedTrophies = [];
       if (!Array.isArray(merged.coupons) || merged.coupons.length === 0) merged.coupons = def.coupons;
       if (!Array.isArray(merged.redeemedHistory)) merged.redeemedHistory = [];
+      merged.dailyMetrics = Object.assign(defaultDailyMetrics(), parsed.dailyMetrics || {});
       if (merged.dailyDate !== getTodayKey()) {
         merged.dailyDate = getTodayKey();
         merged.recycledLitter = [];
+        merged.studiedNatureToday = [];
+        merged.dailyMetrics = defaultDailyMetrics();
       }
       return merged;
     } catch {
@@ -77,6 +88,11 @@
   }
 
   let state = loadState();
+
+  function bumpDailyMetric(key, amount) {
+    if (!state.dailyMetrics) state.dailyMetrics = defaultDailyMetrics();
+    state.dailyMetrics[key] = (state.dailyMetrics[key] || 0) + (amount || 1);
+  }
 
   function saveState() {
     try {
@@ -145,7 +161,7 @@
   // ===================================================================
   let worldEngine = null;
   const MODAL_IDS = [
-    'avatarOverlay', 'checkInModal', 'journalModal', 'surauModal', 'schoolModal', 'artModal',
+    'avatarOverlay', 'checkInModal', 'tokKetuaModal', 'journalModal', 'surauModal', 'schoolModal', 'artModal',
     'fieldModal', 'gardenModal', 'natureModal', 'recycleModal', 'homeSleepModal',
     'hallModal', 'parentModal', 'softTimeoutModal', 'restOverlay', 'hardLockModal'
   ];
@@ -599,7 +615,9 @@
     document.getElementById('journalMoodText').textContent =
       `${moodLabels[state.lastMood] || '😊 Gembira'} • ${checked ? 'Sudah Check-In Hari Ini' : 'Belum Check-In (+10 XP)'}`;
 
+    const tk = getTokKetuaProgress();
     const rows = [
+      { ico: '👴', name: `Misi Khas Tok Ketua: ${tk.quest.title}`, desc: tk.quest.desc, done: tk.claimed },
       { ico: '🕌', name: 'Surau Kampung (Ustazah)', desc: 'Dengar Al-Quran Qari sebenar, Doa Harian & Tertib Wuduk', done: state.surauCompletedCount >= 1 },
       { ico: '🏫', name: 'Sekolah Ilmu (Cikgu)', desc: 'Jawab 1 pusingan Matematik Tanpa Had / Sains / BM & BI', done: state.schoolCompletedRounds >= 1 },
       { ico: '🎨', name: 'Pondok Seni (Motor Halus)', desc: 'Lakar sekurang-kurangnya 3 huruf Hijaiyah / nombor 1–9', done: state.completedTracingIds.length >= 3 },
@@ -715,6 +733,7 @@
       const repNote = repeat3Enabled ? ` • Ulang (${4 - ayahRepeatLeft}/3)` : '';
       document.getElementById('surauAudioStatus').textContent = `🔊 Sedang dibaca oleh Qari Mishary Alafasy${repNote}`;
       state.surauCompletedCount += 1;
+      bumpDailyMetric('surau');
       saveState();
       evaluateTrophies();
     }).catch(() => {
@@ -847,6 +866,7 @@
       btn.addEventListener('click', () => {
         playBling();
         state.surauCompletedCount += 1;
+        bumpDailyMetric('surau');
         grantXp(10);
         btn.disabled = true;
         btn.textContent = '✓ Alhamdulillah (+10 XP)';
@@ -965,6 +985,7 @@
     if (ok) {
       playCheer();
       state.surauCompletedCount += 1;
+      bumpDailyMetric('surau');
       grantXp(25);
       fb.classList.add('is-success');
       fb.textContent = '💧 Alhamdulillah! Tertib Wuduk tepat sekali! Kamu dapat +25 XP!';
@@ -997,6 +1018,8 @@
   let schoolScore = 0;
   let schoolOutcomes = [];
   let schoolAnswered = false;
+  let schoolEndlessMode = false;
+  let schoolEndlessAnswered = 0;
 
   function buildAnalogClockSvg(hour, minute) {
     const hourAngle = ((hour % 12) + minute / 60) * 30;
@@ -1064,20 +1087,26 @@
     return svg;
   }
 
-  function startSchoolRound(subject) {
+  function startSchoolRound(subject, endless) {
     schoolSubject = subject || schoolSubject;
+    schoolEndlessMode = Boolean(endless);
+    schoolEndlessAnswered = 0;
     document.querySelectorAll('#schoolSubjectTabs .pill-btn').forEach((b) => {
       b.classList.toggle('is-active', b.dataset.sub === schoolSubject);
     });
 
     const today = getTodayKey();
-    schoolQuestions = Data.getDailyQuizSet(schoolSubject, today, 5);
+    schoolQuestions = schoolEndlessMode
+      ? [Data.generatePracticeQuestion(schoolSubject)]
+      : Data.getDailyQuizSet(schoolSubject, today, 5);
     schoolIdx = 0;
     schoolScore = 0;
     schoolOutcomes = new Array(schoolQuestions.length).fill('pending');
 
-    document.getElementById('schoolDailySeedBadge').textContent =
-      schoolSubject === 'math' ? '♾️ Penjana Tanpa Had' : `🌱 Set Harian (${today})`;
+    document.getElementById('schoolDailySeedBadge').textContent = schoolEndlessMode
+      ? '♾️ Mod Tanpa Had (+5 XP/Betul)'
+      : (schoolSubject === 'math' ? '♾️ Penjana Tanpa Had' : `🌱 Set Harian (${today})`);
+    document.getElementById('btnSchoolFinishEndless').classList.toggle('hidden', !schoolEndlessMode);
     document.getElementById('schoolBody').classList.remove('hidden');
     document.getElementById('schoolSummary').classList.add('hidden');
     renderSchoolQuestion();
@@ -1086,11 +1115,15 @@
   function renderSchoolQuestion() {
     const q = schoolQuestions[schoolIdx];
     schoolAnswered = false;
-    document.getElementById('schoolScore').textContent = `Skor: ${schoolScore} / ${schoolQuestions.length}`;
+    document.getElementById('schoolScore').textContent = schoolEndlessMode
+      ? `Tanpa Had: ${schoolScore} / ${schoolEndlessAnswered}`
+      : `Skor: ${schoolScore} / ${schoolQuestions.length}`;
 
     const dots = document.getElementById('schoolDots');
     dots.innerHTML = '';
-    schoolOutcomes.forEach((st, i) => {
+    const dotSliceStart = Math.max(0, schoolOutcomes.length - 10);
+    schoolOutcomes.slice(dotSliceStart).forEach((st, offset) => {
+      const i = dotSliceStart + offset;
       const d = document.createElement('span');
       d.className = 'q-dot';
       if (st === 'correct') d.classList.add('is-correct');
@@ -1099,7 +1132,9 @@
       dots.appendChild(d);
     });
 
-    document.getElementById('schoolTopic').textContent = `Soalan ${schoolIdx + 1}/${schoolQuestions.length} • ${q.topic}`;
+    document.getElementById('schoolTopic').textContent = schoolEndlessMode
+      ? `Latihan #${schoolIdx + 1} • ${q.topic}`
+      : `Soalan ${schoolIdx + 1}/${schoolQuestions.length} • ${q.topic}`;
     document.getElementById('schoolQuestion').textContent = q.q;
 
     const clockWrap = document.getElementById('schoolClockWrap');
@@ -1142,24 +1177,46 @@
     if (chosen === q.ans) {
       schoolScore += 1;
       schoolOutcomes[schoolIdx] = 'correct';
+      bumpDailyMetric('schoolCorrect');
       playBling();
       fb.classList.add('is-success');
-      fb.textContent = `✅ Betul! ${q.exp}`;
+      if (schoolEndlessMode) {
+        grantXp(5);
+        fb.textContent = `✅ Betul! (+5 XP) ${q.exp}`;
+      } else {
+        saveState();
+        fb.textContent = `✅ Betul! ${q.exp}`;
+      }
     } else {
       schoolOutcomes[schoolIdx] = 'wrong';
+      saveState();
       playOops();
       fb.classList.add('is-error');
       fb.textContent = `💡 Jawapan tepat ialah "${q.opts[q.ans]}". ${q.exp}`;
     }
 
-    document.getElementById('schoolScore').textContent = `Skor: ${schoolScore} / ${schoolQuestions.length}`;
+    if (schoolEndlessMode) {
+      schoolEndlessAnswered += 1;
+      document.getElementById('schoolScore').textContent = `Tanpa Had: ${schoolScore} / ${schoolEndlessAnswered}`;
+    } else {
+      document.getElementById('schoolScore').textContent = `Skor: ${schoolScore} / ${schoolQuestions.length}`;
+    }
     const nextBtn = document.getElementById('btnSchoolNext');
-    nextBtn.textContent = schoolIdx + 1 >= schoolQuestions.length ? 'Lihat Keputusan 🏆' : 'Soalan Seterusnya ➔';
+    nextBtn.textContent = (!schoolEndlessMode && schoolIdx + 1 >= schoolQuestions.length)
+      ? 'Lihat Keputusan 🏆'
+      : 'Soalan Seterusnya ➔';
     nextBtn.classList.remove('hidden');
   }
 
   document.getElementById('btnSchoolNext').addEventListener('click', () => {
     playPop();
+    if (schoolEndlessMode) {
+      schoolQuestions.push(Data.generatePracticeQuestion(schoolSubject));
+      schoolOutcomes.push('pending');
+      schoolIdx += 1;
+      renderSchoolQuestion();
+      return;
+    }
     if (schoolIdx + 1 < schoolQuestions.length) {
       schoolIdx += 1;
       renderSchoolQuestion();
@@ -1178,9 +1235,19 @@
   });
 
   document.querySelectorAll('#schoolSubjectTabs .pill-btn').forEach((b) => {
-    b.addEventListener('click', () => { playPop(); startSchoolRound(b.dataset.sub); });
+    b.addEventListener('click', () => { playPop(); startSchoolRound(b.dataset.sub, schoolEndlessMode); });
   });
-  document.getElementById('btnSchoolReplay').addEventListener('click', () => { playPop(); startSchoolRound(schoolSubject); });
+  document.getElementById('btnSchoolReplay').addEventListener('click', () => { playPop(); startSchoolRound(schoolSubject, false); });
+  document.getElementById('btnSchoolEndless').addEventListener('click', () => { playPop(); startSchoolRound(schoolSubject, true); });
+  document.getElementById('btnSchoolFinishEndless').addEventListener('click', () => {
+    playCheer();
+    schoolEndlessMode = false;
+    document.getElementById('schoolBody').classList.add('hidden');
+    document.getElementById('schoolSummary').classList.remove('hidden');
+    document.getElementById('schoolSummaryTitle').textContent = 'Syabas, Juara Latihan Tanpa Had!';
+    document.getElementById('schoolSummaryDesc').textContent =
+      `Kamu telah menjawab ${schoolScore} daripada ${schoolEndlessAnswered} soalan dengan betul dalam Mod Tanpa Had!`;
+  });
   document.getElementById('btnCloseSchool').addEventListener('click', () => { playPop(); closeModal('schoolModal'); });
 
   // ===================================================================
@@ -1440,6 +1507,7 @@
       playCheer();
       const first = !state.completedTracingIds.includes(cur.id);
       if (first) state.completedTracingIds.push(cur.id);
+      bumpDailyMetric('art');
       grantXp(first ? 20 : 8);
       fb.classList.add('is-success');
       fb.textContent = first
@@ -1520,6 +1588,7 @@
     stopFieldTimer();
     playCheer();
     state.completedFieldCount += 1;
+    bumpDailyMetric('field');
     grantXp(25);
     const fb = document.getElementById('fieldFeedback');
     fb.classList.remove('hidden', 'is-info', 'is-error');
@@ -1565,6 +1634,7 @@
     if (state.lastGardenWaterDay === state.gameDay) return;
     state.lastGardenWaterDay = state.gameDay;
     state.gardenWaterCount += 1;
+    bumpDailyMetric('garden');
     playCheer();
     grantXp(15);
     openGardenModal();
@@ -1575,7 +1645,7 @@
   });
   document.getElementById('btnCloseGarden').addEventListener('click', () => { playPop(); closeModal('gardenModal'); });
 
-  // Pengesan Alam
+  // Pengesan Alam (Hilang daripada peta selepas dikaji hari ini)
   let activeCritter = null;
   function openNatureModal(critter) {
     activeCritter = critter;
@@ -1585,28 +1655,41 @@
     document.getElementById('natureProgressText').textContent =
       `${state.collectedCritters.length} / ${Data.NATURE_CRITTERS.length} Kad Dikumpul`;
 
-    const collected = state.collectedCritters.includes(critter.id);
+    const studiedToday = state.studiedNatureToday.includes(critter.id);
+    const alreadyCollected = state.collectedCritters.includes(critter.id);
     const btn = document.getElementById('btnNatureCollect');
-    btn.disabled = collected;
-    btn.textContent = collected ? '✅ Kad Fakta Sudah Dikumpul' : '🃏 Simpan Kad Fakta (+15 XP)';
+    btn.disabled = studiedToday;
+    if (studiedToday) {
+      btn.textContent = '✅ Sudah Dikaji Hari Ini';
+    } else if (alreadyCollected) {
+      btn.textContent = '🔍 Selesai Kaji Hari Ini (+5 XP)';
+    } else {
+      btn.textContent = '🃏 Simpan Kad Fakta (+15 XP)';
+    }
     document.getElementById('natureFeedback').classList.add('hidden');
     openModal('natureModal');
   }
 
   document.getElementById('btnNatureCollect').addEventListener('click', () => {
-    if (!activeCritter || state.collectedCritters.includes(activeCritter.id)) return;
-    state.collectedCritters.push(activeCritter.id);
+    if (!activeCritter || state.studiedNatureToday.includes(activeCritter.id)) return;
+    const isNew = !state.collectedCritters.includes(activeCritter.id);
+    if (isNew) state.collectedCritters.push(activeCritter.id);
+    state.studiedNatureToday.push(activeCritter.id);
+    bumpDailyMetric('nature');
+    const xpGain = isNew ? 15 : 5;
     playCheer();
-    grantXp(15);
+    grantXp(xpGain);
     openNatureModal(activeCritter);
     const fb = document.getElementById('natureFeedback');
     fb.classList.remove('hidden');
     fb.classList.add('is-success');
-    fb.textContent = '🃏 Kad Fakta Sains disimpan! (+15 XP)';
+    fb.textContent = isNew
+      ? `🃏 Kad Fakta "${activeCritter.name}" disimpan! (+15 XP)`
+      : `🔍 Kajian alam "${activeCritter.name}" selesai untuk hari ini! (+5 XP)`;
   });
   document.getElementById('btnCloseNature').addEventListener('click', () => { playPop(); closeModal('natureModal'); });
 
-  // Kitar Semula
+  // Kitar Semula (Hilang daripada peta selepas dimasukkan ke tong tepat)
   let activeLitter = null;
   function openRecycleModal(litter) {
     activeLitter = litter;
@@ -1626,6 +1709,7 @@
         if (!state.recycledLitter.includes(activeLitter.id)) {
           state.recycledLitter.push(activeLitter.id);
           state.totalRecycledCount += 1;
+          bumpDailyMetric('recycled');
         }
         playCheer();
         grantXp(15);
@@ -1641,11 +1725,11 @@
   });
   document.getElementById('btnCloseRecycle').addEventListener('click', () => { playPop(); closeModal('recycleModal'); });
 
-  // Rumah & Katil Tidur
+  // Rumah & Katil Tidur (Hari Baharu menjana set sampah & haiwan baharu)
   function openHomeSleepModal() {
     const phase = getDayPhaseInfo();
     document.getElementById('homeSleepPhaseMsg').textContent =
-      `Sekarang Hari ${state.gameDay} (${phase.label}). Tidur di katil akan menyimpan semua kemajuan dan memulakan Hari ${state.gameDay + 1} yang segar!`;
+      `Sekarang Hari ${state.gameDay} (${phase.label}). Tidur di katil akan menyimpan semua kemajuan dan memulakan Hari ${state.gameDay + 1} dengan misi, sampah & hidupan baharu!`;
     document.getElementById('homeSleepFeedback').classList.add('hidden');
     openModal('homeSleepModal');
   }
@@ -1654,6 +1738,8 @@
     playCheer();
     state.gameDay += 1;
     state.recycledLitter = [];
+    state.studiedNatureToday = [];
+    state.dailyMetrics = defaultDailyMetrics();
     sessionRemainingSec = (state.screenTimeLimitMins || 20) * 60;
     timeoutShown = false;
     timerPaused = false;
@@ -1665,6 +1751,72 @@
     updateHud();
   });
   document.getElementById('btnCloseHomeSleep').addEventListener('click', () => { playPop(); closeModal('homeSleepModal'); });
+
+  // Misi Khas Harian Tok Ketua
+  function getTokKetuaProgress() {
+    const quest = Data.getDailyTokKetuaQuest(state.dailyDate, state.gameDay);
+    const metrics = state.dailyMetrics || defaultDailyMetrics();
+    const rows = quest.goals.map((g) => {
+      const current = Math.min(g.target, metrics[g.metric] || 0);
+      return { label: g.label, current, target: g.target, met: (metrics[g.metric] || 0) >= g.target };
+    });
+    return {
+      quest,
+      rows,
+      allMet: rows.every((r) => r.met),
+      claimed: state.tokKetuaClaimedDay === state.gameDay
+    };
+  }
+
+  function openTokKetuaModal() {
+    const tk = getTokKetuaProgress();
+    document.getElementById('tokKetuaQuestTitle').textContent = tk.quest.title;
+    document.getElementById('tokKetuaQuestDesc').textContent = tk.quest.desc;
+
+    const goalsWrap = document.getElementById('tokKetuaGoals');
+    goalsWrap.innerHTML = '';
+    tk.rows.forEach((r) => {
+      const row = document.createElement('div');
+      row.className = `tk-goal-row${r.met ? ' is-met' : ''}`;
+      const lbl = document.createElement('span');
+      lbl.style.fontWeight = '700';
+      lbl.textContent = r.label;
+      const pill = document.createElement('span');
+      pill.className = 'zone-chip';
+      pill.style.marginBottom = '0';
+      pill.textContent = r.met ? `✓ ${r.target}/${r.target}` : `${r.current}/${r.target}`;
+      row.appendChild(lbl);
+      row.appendChild(pill);
+      goalsWrap.appendChild(row);
+    });
+
+    const btn = document.getElementById('btnTokKetuaClaim');
+    btn.disabled = tk.claimed || !tk.allMet;
+    if (tk.claimed) {
+      btn.textContent = '✅ Ganjaran Hari Ini Sudah Dituntut';
+    } else if (tk.allMet) {
+      btn.textContent = `🎁 Tuntut Ganjaran (+${tk.quest.rewardXp} XP)`;
+    } else {
+      btn.textContent = '⏳ Selesaikan Tugasan Di Atas Dahulu';
+    }
+
+    document.getElementById('tokKetuaFeedback').classList.add('hidden');
+    openModal('tokKetuaModal');
+  }
+
+  document.getElementById('btnTokKetuaClaim').addEventListener('click', () => {
+    const tk = getTokKetuaProgress();
+    if (tk.claimed || !tk.allMet) return;
+    state.tokKetuaClaimedDay = state.gameDay;
+    playCheer();
+    grantXp(tk.quest.rewardXp || 20);
+    openTokKetuaModal();
+    const fb = document.getElementById('tokKetuaFeedback');
+    fb.classList.remove('hidden', 'is-error');
+    fb.classList.add('is-success');
+    fb.textContent = `🎉 Syabas! Tok Ketua hadiahkan +${tk.quest.rewardXp || 20} XP kepada kamu!`;
+  });
+  document.getElementById('btnCloseTokKetua').addEventListener('click', () => { playPop(); closeModal('tokKetuaModal'); });
 
   // ===================================================================
   // 7. DEWAN TROFI, KEDAI HIAS KAMPUNG & KUPON IBU BAPA
@@ -2076,6 +2228,9 @@
         renderHallModal();
         openModal('hallModal');
         break;
+      case 'tok_ketua':
+        openTokKetuaModal();
+        break;
       default:
         break;
     }
@@ -2101,14 +2256,20 @@
     }
   });
 
-  worldEngine.setStateProvider(() => ({
-    avatar: state.avatar,
-    purchasedDecorations: state.purchasedDecorations,
-    collectedCritters: state.collectedCritters,
-    recycledLitter: state.recycledLitter,
-    gardenWaterCount: state.gardenWaterCount,
-    dayPhase: getDayPhaseInfo().key
-  }));
+  worldEngine.setStateProvider(() => {
+    const spawns = Data.getDailyWorldSpawns(state.dailyDate, state.gameDay);
+    return {
+      avatar: state.avatar,
+      purchasedDecorations: state.purchasedDecorations,
+      studiedNatureToday: state.studiedNatureToday,
+      recycledLitter: state.recycledLitter,
+      dailyCritters: spawns.dailyCritters,
+      dailyLitter: spawns.dailyLitter,
+      gardenWaterCount: state.gardenWaterCount,
+      dayPhase: getDayPhaseInfo().key,
+      tokKetuaClaimed: state.tokKetuaClaimedDay === state.gameDay
+    };
+  });
 
   document.getElementById('btnWorldInteract').addEventListener('click', () => {
     worldEngine.triggerInteraction();
