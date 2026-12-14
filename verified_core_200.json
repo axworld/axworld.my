@@ -54,11 +54,11 @@
     "carb_type": "Western",
     "budget_tier": "Mid (RM10-30)",
     "address": "PT117802-2A Jalan Ikhsan, Kampung Jalan Kebun, Seksyen 30, 40460 Shah Alam, Selangor",
-    "latitude": 2.971,
-    "longitude": 101.535,
+    "latitude": 2.9775774806058535,
+    "longitude": 101.53412669881725,
     "operating_hours": "05:00 PM - 01:00 AM",
     "closed_days": "Tiada Cuti",
-    "specialty_menu": "Cheesy Fried Chicken Chop, Crispy Chicken Burger, Mushroom Soup Garlic Bread & Mango Shake",
+    "specialty_menu": "Grilled & Cheesy Chicken Chop, Lamb Chop, Chicken Parmigiana, Spaghetti Carbonara, Korean Cheese Ramen & Mango Shake",
     "taste_tags": "pedas, sup",
     "is_halal_verified": 1,
     "is_active": 1,
@@ -4798,5 +4798,29 @@
     ],
     "contact_number": "Rujuk Google Maps (Warung Nasi Lemak Kukus Daun Pisang Sepang)",
     "maps_url": "https://www.google.com/maps/search/?api=1&query=Warung+Nasi+Lemak+Kukus+Daun+Pisang+Sepang+Premis+Warung+Nasi+Lemak+Kukus+Daun+Pisang+Sepang%2C+Pekan+Sepang%2C+Selangor"
+  },
+  {
+    "name": "Castury House (Southville City)",
+    "slug": "castury-house-southville",
+    "category": "Melayu / Nasi",
+    "carb_type": "Nasi",
+    "budget_tier": "Mid (RM10-30)",
+    "address": "A-G-43, Savanna Lifestyle Retail, Jalan BBLS 1, Southville City, Bandar Baru Lembah Selatan, 43800 Dengkil, Selangor",
+    "latitude": 2.902859,
+    "longitude": 101.7630732,
+    "operating_hours": "07:30 AM - 05:00 PM (Sab-Ahd 03:30 PM)",
+    "closed_days": "Jumaat",
+    "specialty_menu": "Nasi Lemak Ayam Goreng Crispy, Asam Pedas Ikan Siakap (Barramundi) & Masak Lemak Kampung",
+    "taste_tags": "masam, pedas, banjir",
+    "is_halal_verified": 1,
+    "is_active": 1,
+    "confidence_score": 100,
+    "verified_sources": [
+      "Google Maps Ground Truth",
+      "Community Suggestion & Live Review 2026",
+      "Foodpanda Listing Verified"
+    ],
+    "contact_number": "+60 13-700 7096",
+    "maps_url": "https://www.google.com/maps/place/Castury/@2.902859,101.7630732,17z/data=!3m1!4b1!4m6!3m5!1s0x31cdc900465b2237:0xa8f6f04f107d2d03!8m2!3d2.902859!4d101.7630732!16s%2Fg%2F11zh88hlhv"
   }
 ]

@@ -3,7 +3,7 @@
  * Co-Architects: Khairul Azzumie & Mia
  */
 
-const CACHE_NAME = 'makan-apa-v25-free-clean';
+const CACHE_NAME = 'makan-apa-v26-castury-aboy';
 
 const ASSETS_TO_CACHE = [
   './',
