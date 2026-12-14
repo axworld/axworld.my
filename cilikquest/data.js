@@ -317,14 +317,14 @@
   };
 
   const ACTIVE_MISSIONS = [
-    { emoji: '🤸', category: 'Kardio & Hafalan', title: 'Lompat bintang 5 kali sambil baca doa belajar', tip: 'Berdiri di kawasan lapang jauh daripada meja dan sebut doa jelas-jelas!' },
-    { emoji: '🔵', category: 'Pencari Warna', title: 'Cari 2 objek warna biru dalam rumah dalam 30 saat', tip: 'Contohnya cawan, bantal, pensel atau buku warna biru — tunjukkan kepada ibu atau ayah!' },
-    { emoji: '💧', category: 'Segar Badan', title: 'Minum 1 gelas air kosong sambil duduk & ucap Alhamdulillah', tip: 'Otak kita perlukan air supaya kekal fokus dan cergas.' },
-    { emoji: '🧘', category: 'Regangan Mata & Bahu', title: 'Pusing bahu ke belakang 8 kali dan pandang objek jauh 20 saat', tip: 'Membantu mata berehat daripada skrin.' },
-    { emoji: '🐸', category: 'Gerak Haiwan', title: 'Lompat katak 6 kali di ruang tamu dengan selamat', tip: 'Gunakan kedua-dua kaki dengan lembut dan senyum lebar!' },
-    { emoji: '🧹', category: 'Misi Kemas', title: 'Susun 3 barang di atas meja belajar atau rak mainan kamu', tip: 'Bilik yang kemas menjadikan minda tenang dan gembira.' },
-    { emoji: '🌳', category: 'Nafas Alam', title: 'Tarik nafas dalam 4 kiraan dan hembus perlahan 5 kali', tip: 'Bayangkan menghidu bau bunga yang harum di taman.' },
-    { emoji: '🤗', category: 'Adab Keluarga', title: 'Ucapkan terima kasih dan senyum kepada ibu, ayah atau ahli keluarga', tip: 'Ucapan baik membawa pahala dan menggembirakan hati keluarga.' }
+    { emoji: '🤸', category: 'Kardio Ceria', title: 'Lompat bintang 10 kali!', tip: 'Berdiri di ruang lapang dan kira kuat-kuat dari 1 hingga 10!' },
+    { emoji: '🙌', category: 'Regangan Tinggi', title: 'Regangan tangan tinggi ke langit 10 saat!', tip: 'Jengketkan kaki sedikit dan capai awan tinggi-tinggi!' },
+    { emoji: '🏃', category: 'Larian Laju', title: 'Lari setempat laju-laju selama 15 saat!', tip: 'Hayunkan tangan seiring dengan lutut seperti pelari pecut!' },
+    { emoji: '🐸', category: 'Gerak Haiwan', title: 'Lompat katak 6 kali di ruang lapang!', tip: 'Mendarat dengan kedua-dua kaki secara lembut dan senyum lebar!' },
+    { emoji: '💪', category: 'Regangan Bahu', title: 'Pusingkan bahu ke belakang 8 kali dan ke depan 8 kali!', tip: 'Membantu badan rasa ringan selepas duduk belajar.' },
+    { emoji: '🦩', category: 'Keseimbangan', title: 'Imbang badan atas sebelah kaki 10 saat, kemudian tukar kaki!', tip: 'Rentangkan kedua-dua tangan seperti burung flamingo supaya tidak jatuh.' },
+    { emoji: '🔵', category: 'Pencari Warna', title: 'Cari 2 objek warna biru dalam rumah dalam 30 saat!', tip: 'Contohnya cawan, bantal, pensel atau buku warna biru — tunjukkan kepada ibu atau ayah!' },
+    { emoji: '🌳', category: 'Nafas Tenang', title: 'Tarik nafas dalam 4 kiraan dan hembus perlahan 5 kali!', tip: 'Bayangkan menghidu bau bunga yang wangi di taman kampung.' }
   ];
 
   const NATURE_CRITTERS = [
@@ -404,8 +404,21 @@
     { id: 't_nature4', tier: 'silver', medal: '🥈', title: 'Pengesan Alam', desc: 'Kumpul 4 Kad Fakta Sains haiwan kampung.' },
     { id: 't_deco1', tier: 'gold', medal: '🥇', title: 'Penghias Kampung', desc: 'Beli dan pasang 1 item Hias Kampung di peta.' },
     { id: 't_sleep', tier: 'gold', medal: '🥇', title: 'Disiplin Masa', desc: 'Tidur di katil rumah untuk simpan kemajuan & mula hari baharu.' },
-    { id: 't_platinum', tier: 'platinum', medal: '💎', title: 'Juara Tahap!', desc: 'Buka kesemua 8 trofi Bronze, Silver & Gold!' }
+    { id: 't_platinum', tier: 'platinum', medal: '💎', title: 'Juara Tahap!', desc: 'Buka kesemua 8 trofi Gangsa, Perak & Emas!' }
   ];
+
+  const HEADWEAR_BY_GENDER = {
+    boy: [
+      { id: 'kopiah', icon: '🧢', label: 'Kopiah' },
+      { id: 'topi', icon: '👒', label: 'Topi' },
+      { id: 'biasa', icon: '👦', label: 'Biasa' }
+    ],
+    girl: [
+      { id: 'tudung', icon: '🧕', label: 'Tudung' },
+      { id: 'topi', icon: '👒', label: 'Topi' },
+      { id: 'reben', icon: '🎀', label: 'Reben' }
+    ]
+  };
 
   const DEFAULT_COUPONS = [
     { id: 'c_dinner', emoji: '🍽️', title: 'Pilih Menu Makan Malam', cost: 50 },
@@ -433,6 +446,7 @@
     LITTER_POOL,
     SHOP_DECORATIONS,
     TROPHIES,
+    HEADWEAR_BY_GENDER,
     DEFAULT_COUPONS,
     SHIRT_COLORS,
     getDailyQuizSet,

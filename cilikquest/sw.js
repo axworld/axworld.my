@@ -1,22 +1,35 @@
 /**
- * CilikQuest PWA v2.0 - Kampung Ilmu Service Worker
- * Auto-upgrades v1 caches cleanly to cilikquest-v2.
+ * CilikQuest PWA v2.2 - Network-First Service Worker
+ * Memastikan fail HTML/CSS/JS/Manifest sentiasa menerima kemas kini terkini.
  */
 
-const CACHE_NAME = 'cilikquest-v2.1';
+const CACHE_NAME = 'cilikquest-v2.2';
 
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
-  './style.css',
-  './data.js',
-  './world.js',
-  './app.js',
+  './style.css?v=2.2',
+  './data.js?v=2.2',
+  './world.js?v=2.2',
+  './app.js?v=2.2',
   './manifest.json',
   './icon.svg',
   './icon-192.png',
   './icon-512.png'
 ];
+
+function isNetworkFirstRequest(request) {
+  if (request.mode === 'navigate') return true;
+  const url = new URL(request.url);
+  const path = url.pathname.toLowerCase();
+  return (
+    path.endsWith('/') ||
+    path.endsWith('.html') ||
+    path.endsWith('.css') ||
+    path.endsWith('.js') ||
+    path.endsWith('manifest.json')
+  );
+}
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -39,8 +52,28 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
-  // External CDN audio (.mp3) uses normal network fetch without static pre-cache interference
   if (!event.request.url.startsWith(self.location.origin)) return;
+
+  if (isNetworkFirstRequest(event.request)) {
+    event.respondWith(
+      fetch(event.request).then((networkResponse) => {
+        if (networkResponse && networkResponse.status === 200) {
+          const clone = networkResponse.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+        }
+        return networkResponse;
+      }).catch(() => {
+        return caches.match(event.request, { ignoreSearch: true }).then((cached) => {
+          if (cached) return cached;
+          if (event.request.mode === 'navigate') {
+            return caches.match('./index.html');
+          }
+          return undefined;
+        });
+      })
+    );
+    return;
+  }
 
   event.respondWith(
     caches.match(event.request, { ignoreSearch: true }).then((cachedResponse) => {
@@ -52,12 +85,6 @@ self.addEventListener('fetch', (event) => {
         }
         return networkResponse;
       });
-    }).catch(() => {
-      const accept = event.request.headers.get('accept') || '';
-      if (accept.includes('text/html')) {
-        return caches.match('./index.html');
-      }
-      return undefined;
     })
   );
 });

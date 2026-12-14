@@ -171,8 +171,9 @@
   }
 
   // ===================================================================
-  // TROFI PLAYSTATION & XP
+  // KOLEKSI TROFI & XP
   // ===================================================================
+  const TIER_LABELS = { bronze: 'Gangsa', silver: 'Perak', gold: 'Emas', platinum: 'Berlian' };
   const toastQueue = [];
   let toastBusy = false;
 
@@ -187,7 +188,8 @@
     const item = toastQueue.shift();
     document.getElementById('trophyToastBadge').textContent = item.medal;
     document.getElementById('trophyToastTitle').textContent = item.title;
-    document.getElementById('trophyToastSub').textContent = `${item.tier.toUpperCase()} • ${item.desc}`;
+    const tierName = TIER_LABELS[item.tier] || item.tier;
+    document.getElementById('trophyToastSub').textContent = `${tierName.toUpperCase()} • ${item.desc}`;
     toast.classList.remove('hidden');
     playCheer();
 
@@ -267,7 +269,7 @@
   function updateHud() {
     const level = Math.floor(state.xp / 100) + 1;
     const name = (state.avatar && state.avatar.name) || 'Juara Cilik';
-    const headIcons = { kopiah: '🧢', tudung: '🧕', topi: '👒' };
+    const headIcons = { kopiah: '🧢', topi: '👒', biasa: '👦', tudung: '🧕', reben: '🎀' };
     document.getElementById('hudAvatarIcon').textContent = headIcons[(state.avatar && state.avatar.headwear) || 'kopiah'] || '🧢';
     document.getElementById('hudPlayerXp').textContent = `${name} • ${state.xp} XP • Tahap ${level}`;
 
@@ -357,10 +359,16 @@
   // ===================================================================
   // 1. AVATAR CREATOR & DAILY CHECK-IN MOOD
   // ===================================================================
+  function sanitizeHeadwearForGender(gender, headwear) {
+    const allowed = (Data.HEADWEAR_BY_GENDER && Data.HEADWEAR_BY_GENDER[gender]) || [];
+    if (allowed.some((opt) => opt.id === headwear)) return headwear;
+    return allowed.length ? allowed[0].id : 'kopiah';
+  }
+
   const avDraft = {
     name: state.avatar.name || 'Juara Cilik',
-    gender: state.avatar.gender || 'boy',
-    headwear: state.avatar.headwear || 'kopiah',
+    gender: state.avatar.gender === 'girl' ? 'girl' : 'boy',
+    headwear: sanitizeHeadwearForGender(state.avatar.gender === 'girl' ? 'girl' : 'boy', state.avatar.headwear),
     shirtColor: state.avatar.shirtColor || '#2563eb',
     pet: state.avatar.pet || 'cat',
     mood: state.lastMood || 'happy'
@@ -369,75 +377,90 @@
   function renderAvatarPreview() {
     const cvs = document.getElementById('avPreviewCanvas');
     const c = cvs.getContext('2d');
+    c.imageSmoothingEnabled = false;
     const w = cvs.width;
     const h = cvs.height;
     c.clearRect(0, 0, w, h);
 
-    // Latar bulatan comel
+    // Bingkai pixel latar
     c.fillStyle = '#0f172a';
-    c.beginPath();
-    c.arc(w / 2, h / 2, 74, 0, Math.PI * 2);
-    c.fill();
+    c.fillRect(10, 10, w - 20, h - 20);
     c.strokeStyle = '#14b8a6';
-    c.lineWidth = 3;
-    c.stroke();
+    c.lineWidth = 4;
+    c.strokeRect(10, 10, w - 20, h - 20);
 
     c.save();
-    c.translate(w / 2 - 12, h / 2 + 12);
-    c.scale(1.85, 1.85);
+    c.translate(Math.round(w / 2 - 14), Math.round(h / 2 + 18));
+    c.scale(2.2, 2.2);
 
-    // Baju
+    // Kaki pixel
+    c.fillStyle = '#1e293b';
+    c.fillRect(-7, 8, 5, 7);
+    c.fillRect(2, 8, 5, 7);
+
+    // Baju pixel
+    c.fillStyle = '#0f172a';
+    c.fillRect(-12, -8, 24, 18);
     c.fillStyle = avDraft.shirtColor;
-    c.beginPath();
-    if (typeof c.roundRect === 'function') c.roundRect(-11, -7, 22, 16, 6);
-    else c.rect(-11, -7, 22, 16);
-    c.fill();
-    c.strokeStyle = '#0f172a';
-    c.lineWidth = 1.6;
-    c.stroke();
+    c.fillRect(-10, -6, 20, 14);
+    c.fillRect(-14, -5, 4, 9);
+    c.fillRect(10, -5, 4, 9);
 
     if (avDraft.headwear === 'tudung') {
+      c.fillStyle = '#0f172a';
+      c.fillRect(-14, -28, 28, 28);
       c.fillStyle = '#14b8a6';
-      c.beginPath();
-      c.arc(0, -14, 14, Math.PI * 0.9, Math.PI * 2.1);
-      c.lineTo(13, 3);
-      c.quadraticCurveTo(0, 7, -13, 3);
-      c.closePath();
-      c.fill();
-      c.stroke();
+      c.fillRect(-12, -26, 24, 24);
     }
 
-    c.fillStyle = '#fde68a';
-    c.beginPath();
-    c.arc(0, -14, 11, 0, Math.PI * 2);
-    c.fill();
-    c.stroke();
-
+    // Muka pixel
     c.fillStyle = '#0f172a';
-    c.beginPath();
-    c.arc(-3.5, -15, 1.7, 0, Math.PI * 2);
-    c.arc(3.5, -15, 1.7, 0, Math.PI * 2);
-    c.fill();
+    c.fillRect(-11, -25, 22, 20);
+    c.fillStyle = '#fde68a';
+    c.fillRect(-9, -23, 18, 16);
 
+    // Mata & pipi
+    c.fillStyle = '#0f172a';
+    c.fillRect(-5, -17, 3, 4);
+    c.fillRect(2, -17, 3, 4);
+    c.fillStyle = '#fda4af';
+    c.fillRect(-7, -12, 3, 2);
+    c.fillRect(4, -12, 3, 2);
+
+    // Gaya Kepala Mengikut Jantina
     if (avDraft.headwear === 'kopiah') {
+      c.fillStyle = '#0f172a';
+      c.fillRect(-11, -32, 22, 10);
       c.fillStyle = '#f8fafc';
-      c.beginPath();
-      if (typeof c.roundRect === 'function') c.roundRect(-10, -28, 20, 8, 3);
-      else c.rect(-10, -28, 20, 8);
-      c.fill();
-      c.stroke();
+      c.fillRect(-9, -30, 18, 8);
     } else if (avDraft.headwear === 'topi') {
+      c.fillStyle = '#0f172a';
+      c.fillRect(-12, -31, 24, 11);
       c.fillStyle = '#facc15';
-      c.beginPath();
-      c.arc(0, -19, 11.5, Math.PI, Math.PI * 2);
-      c.fill();
-      c.stroke();
+      c.fillRect(-10, -29, 20, 7);
+      c.fillStyle = '#eab308';
+      c.fillRect(-4, -24, 18, 3);
+    } else if (avDraft.headwear === 'biasa') {
+      c.fillStyle = '#3e2723';
+      c.fillRect(-10, -28, 20, 7);
+      c.fillRect(-6, -23, 4, 3);
+      c.fillRect(2, -23, 4, 3);
+    } else if (avDraft.headwear === 'reben') {
+      c.fillStyle = '#3e2723';
+      c.fillRect(-10, -28, 20, 7);
+      c.fillRect(-11, -22, 3, 10);
+      c.fillRect(8, -22, 3, 10);
+      c.fillStyle = '#f472b6';
+      c.fillRect(-7, -33, 6, 5);
+      c.fillRect(1, -33, 6, 5);
+      c.fillStyle = '#be185d';
+      c.fillRect(-1, -32, 3, 3);
     }
     c.restore();
 
-    // Pet preview di sebelah kanan
+    // Pet pixel di sebelah kanan
     c.save();
-    c.translate(w / 2 + 38, h / 2 + 28);
+    c.translate(Math.round(w / 2 + 40), Math.round(h / 2 + 32));
     c.font = '32px serif';
     c.textAlign = 'center';
     c.textBaseline = 'middle';
@@ -446,6 +469,28 @@
 
     const petLabel = avDraft.pet === 'bird' ? 'Burung' : 'Kucing';
     document.getElementById('avPreviewCaption').textContent = `${avDraft.name || 'Juara Cilik'} & ${petLabel}`;
+  }
+
+  function renderAvatarHeadwearOptions() {
+    const headRow = document.getElementById('avHeadRow');
+    headRow.innerHTML = '';
+    const options = (Data.HEADWEAR_BY_GENDER && Data.HEADWEAR_BY_GENDER[avDraft.gender]) || [];
+    avDraft.headwear = sanitizeHeadwearForGender(avDraft.gender, avDraft.headwear);
+
+    options.forEach((opt) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `pill-btn${opt.id === avDraft.headwear ? ' is-active' : ''}`;
+      btn.dataset.head = opt.id;
+      btn.textContent = `${opt.icon} ${opt.label}`;
+      btn.addEventListener('click', () => {
+        playPop();
+        avDraft.headwear = opt.id;
+        headRow.querySelectorAll('.pill-btn').forEach((x) => x.classList.toggle('is-active', x === btn));
+        renderAvatarPreview();
+      });
+      headRow.appendChild(btn);
+    });
   }
 
   function initAvatarCreatorUi() {
@@ -474,28 +519,16 @@
     document.querySelectorAll('#avGenderRow .pill-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         playPop();
-        avDraft.gender = btn.dataset.gender;
+        avDraft.gender = btn.dataset.gender === 'girl' ? 'girl' : 'boy';
         document.querySelectorAll('#avGenderRow .pill-btn').forEach((x) => x.classList.toggle('is-active', x === btn));
-        if (avDraft.gender === 'girl' && avDraft.headwear === 'kopiah') {
-          avDraft.headwear = 'tudung';
-        } else if (avDraft.gender === 'boy' && avDraft.headwear === 'tudung') {
-          avDraft.headwear = 'kopiah';
-        }
-        document.querySelectorAll('#avHeadRow .pill-btn').forEach((x) => {
-          x.classList.toggle('is-active', x.dataset.head === avDraft.headwear);
-        });
+        const validList = Data.HEADWEAR_BY_GENDER[avDraft.gender] || [];
+        avDraft.headwear = validList.length ? validList[0].id : 'kopiah';
+        renderAvatarHeadwearOptions();
         renderAvatarPreview();
       });
     });
 
-    document.querySelectorAll('#avHeadRow .pill-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        playPop();
-        avDraft.headwear = btn.dataset.head;
-        document.querySelectorAll('#avHeadRow .pill-btn').forEach((x) => x.classList.toggle('is-active', x === btn));
-        renderAvatarPreview();
-      });
-    });
+    renderAvatarHeadwearOptions();
 
     document.querySelectorAll('#avPetRow .pill-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -1307,8 +1340,26 @@
     const cur = getCurrentArtItem();
     const fb = document.getElementById('artFeedback');
     fb.classList.remove('hidden', 'is-success', 'is-error', 'is-info');
-    const totalPts = artStrokes.reduce((sum, s) => sum + s.points.length, 0);
-    if (totalPts < 10) {
+
+    // Pensampelan padat setiap ~3px sepanjang strok pengguna untuk ketepatan adil
+    const sampledPts = [];
+    artStrokes.forEach((s) => {
+      for (let i = 0; i < s.points.length; i++) {
+        const p1 = s.points[i];
+        sampledPts.push(p1);
+        if (i + 1 < s.points.length) {
+          const p2 = s.points[i + 1];
+          const segLen = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+          const steps = Math.floor(segLen / 3);
+          for (let k = 1; k < steps; k++) {
+            const t = k / steps;
+            sampledPts.push({ x: p1.x + (p2.x - p1.x) * t, y: p1.y + (p2.y - p1.y) * t });
+          }
+        }
+      }
+    });
+
+    if (sampledPts.length < 22) {
       playOops();
       fb.classList.add('is-info');
       fb.textContent = 'Ikut garisan huruf atau nombor di kanvas dahulu ya!';
@@ -1317,43 +1368,88 @@
 
     const w = artCanvas.width;
     const h = artCanvas.height;
-    const off = document.createElement('canvas');
-    off.width = w;
-    off.height = h;
-    const oCtx = off.getContext('2d');
     const fontPx = Math.round(h * (cur.boxScale || 0.66));
     const fontFamily = artMode === 'hijaiyah' ? '"Amiri", serif' : '"Fredoka", sans-serif';
-    oCtx.font = `700 ${fontPx}px ${fontFamily}`;
-    oCtx.textAlign = 'center';
-    oCtx.textBaseline = 'middle';
-    oCtx.lineWidth = 26;
-    oCtx.strokeStyle = '#fff';
-    oCtx.fillStyle = '#fff';
-    oCtx.fillText(cur.char, w / 2, h / 2 + 6);
-    oCtx.strokeText(cur.char, w / 2, h / 2 + 6);
 
-    const img = oCtx.getImageData(0, 0, w, h).data;
+    // 1. Jalur toleransi sasaran (ketepatan strok pengguna >= 65%)
+    const guideOff = document.createElement('canvas');
+    guideOff.width = w;
+    guideOff.height = h;
+    const gCtx = guideOff.getContext('2d');
+    gCtx.font = `700 ${fontPx}px ${fontFamily}`;
+    gCtx.textAlign = 'center';
+    gCtx.textBaseline = 'middle';
+    gCtx.lineWidth = 22;
+    gCtx.strokeStyle = '#ffffff';
+    gCtx.fillStyle = '#ffffff';
+    gCtx.fillText(cur.char, w / 2, h / 2 + 6);
+    gCtx.strokeText(cur.char, w / 2, h / 2 + 6);
+    const guideImg = gCtx.getImageData(0, 0, w, h).data;
+
     let hits = 0;
-    artStrokes.forEach((s) => {
-      s.points.forEach((pt) => {
-        const px = Math.max(0, Math.min(w - 1, Math.round(pt.x)));
-        const py = Math.max(0, Math.min(h - 1, Math.round(pt.y)));
-        if (img[(py * w + px) * 4 + 3] > 15) hits += 1;
-      });
+    sampledPts.forEach((pt) => {
+      const px = Math.max(0, Math.min(w - 1, Math.round(pt.x)));
+      const py = Math.max(0, Math.min(h - 1, Math.round(pt.y)));
+      if (guideImg[(py * w + px) * 4 + 3] > 20) hits += 1;
     });
+    const precision = hits / sampledPts.length;
 
-    if (hits / totalPts >= 0.24) {
+    // 2. Liputan bahagian utama huruf/nombor (>= 42% bentuk teras diliputi)
+    const coreOff = document.createElement('canvas');
+    coreOff.width = w;
+    coreOff.height = h;
+    const cCtx = coreOff.getContext('2d');
+    cCtx.font = `700 ${fontPx}px ${fontFamily}`;
+    cCtx.textAlign = 'center';
+    cCtx.textBaseline = 'middle';
+    cCtx.lineWidth = 8;
+    cCtx.strokeStyle = '#ffffff';
+    cCtx.fillStyle = '#ffffff';
+    cCtx.fillText(cur.char, w / 2, h / 2 + 6);
+    cCtx.strokeText(cur.char, w / 2, h / 2 + 6);
+    const coreImg = cCtx.getImageData(0, 0, w, h).data;
+
+    const userOff = document.createElement('canvas');
+    userOff.width = w;
+    userOff.height = h;
+    const uCtx = userOff.getContext('2d');
+    uCtx.lineCap = 'round';
+    uCtx.lineJoin = 'round';
+    uCtx.strokeStyle = '#ffffff';
+    uCtx.lineWidth = 26;
+    artStrokes.forEach((s) => {
+      if (s.points.length < 2) return;
+      uCtx.beginPath();
+      uCtx.moveTo(s.points[0].x, s.points[0].y);
+      for (let i = 1; i < s.points.length; i++) uCtx.lineTo(s.points[i].x, s.points[i].y);
+      uCtx.stroke();
+    });
+    const userImg = uCtx.getImageData(0, 0, w, h).data;
+
+    let corePixels = 0;
+    let coveredPixels = 0;
+    for (let idx = 3; idx < coreImg.length; idx += 16) {
+      if (coreImg[idx] > 40) {
+        corePixels += 1;
+        if (userImg[idx] > 20) coveredPixels += 1;
+      }
+    }
+    const coverage = corePixels > 0 ? coveredPixels / corePixels : 0;
+
+    if (precision >= 0.65 && coverage >= 0.42) {
       playCheer();
       const first = !state.completedTracingIds.includes(cur.id);
       if (first) state.completedTracingIds.push(cur.id);
       grantXp(first ? 20 : 8);
       fb.classList.add('is-success');
-      fb.textContent = first ? `✍️ Kemas sekali! "${cur.name}" berjaya (+20 XP)!` : `🌟 Latihan ulang "${cur.name}" berjaya (+8 XP)!`;
+      fb.textContent = first
+        ? `✍️ Kemas sekali (${Math.round(precision * 100)}% tepat)! "${cur.name}" berjaya (+20 XP)!`
+        : `🌟 Latihan ulang "${cur.name}" berjaya (+8 XP)!`;
       renderArtCharList();
     } else {
       playOops();
       fb.classList.add('is-error');
-      fb.textContent = 'Cuba ikut lebih rapat pada garisan putus-putus ya!';
+      fb.textContent = 'Hampir tepat! Cuba ikut garisan putus-putus perlahan-lahan ya!';
     }
   });
 
@@ -1380,7 +1476,7 @@
     ring.style.strokeDasharray = String(RING_CIRCUMFERENCE);
     ring.style.strokeDashoffset = String(RING_CIRCUMFERENCE * (1 - fieldSec / 60));
     ring.style.stroke = fieldSec <= 10 ? '#facc15' : '#14b8a6';
-    document.getElementById('btnFieldStart').textContent = fieldRunning ? '⏸️ Jeda' : '▶️ Mula 60s';
+    document.getElementById('btnFieldStart').textContent = fieldRunning ? '⏸️ Rehat Kejap' : '▶️ Mula 60s';
   }
 
   function stopFieldTimer() {
@@ -1598,7 +1694,8 @@
       const ds = document.createElement('div');
       ds.style.fontSize = '0.78rem';
       ds.style.color = '#cbd5e1';
-      ds.textContent = `${t.tier.toUpperCase()} • ${t.desc}`;
+      const tierName = TIER_LABELS[t.tier] || t.tier;
+      ds.textContent = `${tierName.toUpperCase()} • ${t.desc}`;
       info.appendChild(nm);
       info.appendChild(ds);
       card.appendChild(ico);

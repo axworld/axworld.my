@@ -7,23 +7,23 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="description" content="CilikQuest v2.0 — Kampung Ilmu (2D Open World): Kembara Ilmu, Al-Quran & Minda Cergas." />
-  <title>CilikQuest v2.0 — Kampung Ilmu</title>
+  <title>CilikQuest v2.2 — Kampung Ilmu</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" href="icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="icon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="style.css?v=2.2" />
 </head>
 <body>
-  <!-- PlayStation-Style Trophy Toast -->
+  <!-- Notis Koleksi Trofi -->
   <aside id="trophyToast" class="trophy-toast hidden" role="status" aria-live="polite">
     <div id="trophyToastBadge" class="trophy-toast-badge">🏆</div>
     <div>
-      <div class="trophy-toast-kicker">TROFI PLAYSTATION DIBUKA!</div>
+      <div class="trophy-toast-kicker">KOLEKSI TROFI DIBUKA!</div>
       <div id="trophyToastTitle" class="trophy-toast-title">Langkah Pertama</div>
-      <div id="trophyToastSub" class="trophy-toast-sub">Bronze • Kembara Kampung</div>
+      <div id="trophyToastSub" class="trophy-toast-sub">Gangsa • Kembara Kampung</div>
     </div>
   </aside>
 
@@ -35,7 +35,7 @@
         <div class="hud-identity">
           <div class="hud-title-line">
             <span class="hud-app-name">CilikQuest</span>
-            <span class="hud-ver-tag">v2.0</span>
+            <span class="hud-ver-tag">v2.2</span>
           </div>
           <div id="hudPlayerXp" class="hud-sub-xp">Juara Cilik • 0 XP • Tahap 1</div>
         </div>
@@ -105,7 +105,7 @@
     <div class="modal-card modal-wide">
       <div class="safe-chip">🛡️ 100% Selamat • Tiada Iklan • Simpanan Tempatan</div>
       <h1 id="avatarModalTitle" class="modal-title">✨ Selamat Datang ke Kampung Ilmu!</h1>
-      <p class="modal-copy">Cipta watak pengembara kamu untuk memulakan kembara CilikQuest v2.0.</p>
+      <p class="modal-copy">Cipta watak pengembara kamu untuk memulakan kembara CilikQuest v2.2.</p>
 
       <div class="avatar-creator-grid">
         <div class="avatar-preview-box">
@@ -138,11 +138,7 @@
 
           <div class="form-field">
             <span class="field-label">Gaya Kepala:</span>
-            <div class="pill-row" id="avHeadRow">
-              <button type="button" class="pill-btn is-active" data-head="kopiah">🧢 Kopiah</button>
-              <button type="button" class="pill-btn" data-head="tudung">🧕 Tudung</button>
-              <button type="button" class="pill-btn" data-head="topi">👒 Topi</button>
-            </div>
+            <div class="pill-row" id="avHeadRow"></div>
           </div>
 
           <div class="form-field">
@@ -465,14 +461,14 @@
     <div class="modal-card modal-wide">
       <div class="modal-top-bar">
         <div>
-          <span class="zone-chip">🏆 DEWAN TROFI &amp; KEDAI KAMPUNG</span>
-          <h2 id="hallModalTitle" class="modal-title">Trofi, Hias Kampung &amp; Kupon</h2>
+          <span class="zone-chip">🏆 DEWAN TROFI CILIKQUEST &amp; KEDAI</span>
+          <h2 id="hallModalTitle" class="modal-title">Koleksi Trofi, Hias Kampung &amp; Kupon</h2>
         </div>
         <button type="button" id="btnCloseHall" class="close-modal-btn" aria-label="Tutup">✕</button>
       </div>
 
       <div class="pill-row" id="hallTabs">
-        <button type="button" class="pill-btn is-active" data-ht="trophies">🏆 Trofi PlayStation</button>
+        <button type="button" class="pill-btn is-active" data-ht="trophies">🏆 Koleksi Trofi</button>
         <button type="button" class="pill-btn" data-ht="shop">🏡 Kedai Hias Kampung</button>
         <button type="button" class="pill-btn" data-ht="coupons">🎟️ Kupon Ibu Bapa</button>
       </div>
@@ -480,10 +476,10 @@
       <!-- Tab Trofi -->
       <div id="hallPanelTrophies" class="hall-panel">
         <div class="tier-grid">
-          <div class="tier-box"><div>🥉</div><strong id="hallBronze">0/3</strong><span>Bronze</span></div>
-          <div class="tier-box"><div>🥈</div><strong id="hallSilver">0/3</strong><span>Silver</span></div>
-          <div class="tier-box"><div>🥇</div><strong id="hallGold">0/2</strong><span>Gold</span></div>
-          <div class="tier-box tier-plat"><div>💎</div><strong id="hallPlatinum">0/1</strong><span>Platinum</span></div>
+          <div class="tier-box"><div>🥉</div><strong id="hallBronze">0/3</strong><span>Gangsa</span></div>
+          <div class="tier-box"><div>🥈</div><strong id="hallSilver">0/3</strong><span>Perak</span></div>
+          <div class="tier-box"><div>🥇</div><strong id="hallGold">0/2</strong><span>Emas</span></div>
+          <div class="tier-box tier-plat"><div>💎</div><strong id="hallPlatinum">0/1</strong><span>Berlian</span></div>
         </div>
         <div id="hallTrophyGrid" class="trophy-grid"></div>
       </div>
@@ -671,8 +667,8 @@
     </div>
   </div>
 
-  <script src="data.js"></script>
-  <script src="world.js"></script>
-  <script src="app.js"></script>
+  <script src="data.js?v=2.2"></script>
+  <script src="world.js?v=2.2"></script>
+  <script src="app.js?v=2.2"></script>
 </body>
 </html>

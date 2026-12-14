@@ -209,7 +209,14 @@ h1, h2, h3,
   display: block;
   width: 100%;
   height: 100%;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
   touch-action: none;
+}
+
+#avPreviewCanvas {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
 }
 
 .world-guide-pill {
@@ -283,8 +290,8 @@ h1, h2, h3,
 /* Interact Cluster (Bottom Right) */
 .interact-cluster {
   position: absolute;
-  right: 16px;
-  bottom: 18px;
+  right: max(12px, env(safe-area-inset-right));
+  bottom: max(14px, env(safe-area-inset-bottom));
   display: flex;
   flex-direction: column;
   align-items: flex-end;
@@ -342,7 +349,7 @@ h1, h2, h3,
   border-radius: 999px;
 }
 
-/* PlayStation Trophy Toast */
+/* Notis Koleksi Trofi */
 .trophy-toast {
   position: fixed;
   top: 64px;
@@ -1178,13 +1185,22 @@ h1, h2, h3,
 
 @media (max-width: 540px) {
   .hide-xs { display: none; }
-  .world-hud { top: max(6px, env(safe-area-inset-top)); left: 8px; right: 8px; gap: 4px; }
-  .hud-pill, .hud-action-pill, .hud-icon-btn { padding: 5px 8px; font-size: 0.72rem; }
-  .hud-av-badge { width: 24px; height: 24px; font-size: 0.86rem; }
+  .world-hud {
+    top: max(6px, env(safe-area-inset-top));
+    left: 6px;
+    right: 6px;
+    gap: 4px;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+  }
+  .hud-avatar-pill { padding: 4px 8px; }
+  .hud-app-name { font-size: 0.82rem; }
+  .hud-sub-xp { font-size: 0.68rem; }
+  .hud-pill, .hud-action-pill, .hud-icon-btn { padding: 5px 8px; font-size: 0.72rem; min-height: 34px; }
+  .hud-av-badge { width: 22px; height: 22px; font-size: 0.82rem; }
   .hud-ver-tag { display: none; }
-  .dpad-cluster { width: 120px; height: 120px; left: 10px; bottom: 10px; }
-  .interact-cluster { right: 10px; bottom: 12px; }
-  .interact-btn { min-height: 48px; padding: 11px 16px; font-size: 0.94rem; }
-  .world-guide-pill { top: calc(max(6px, env(safe-area-inset-top)) + 44px); font-size: 0.72rem; }
+  .dpad-cluster { width: 124px; height: 124px; left: max(10px, env(safe-area-inset-left)); bottom: max(14px, env(safe-area-inset-bottom)); }
+  .interact-cluster { right: max(10px, env(safe-area-inset-right)); bottom: max(14px, env(safe-area-inset-bottom)); }
+  .interact-btn { min-height: 50px; padding: 12px 17px; font-size: 0.94rem; }
+  .world-guide-pill { top: calc(max(6px, env(safe-area-inset-top)) + 44px); max-width: calc(100vw - 16px); font-size: 0.72rem; }
   .coupon-add-row { grid-template-columns: 56px 1fr; }
 }
