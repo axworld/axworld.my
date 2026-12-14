@@ -3,7 +3,7 @@
  * Auto-upgrades v1 caches cleanly to cilikquest-v2.
  */
 
-const CACHE_NAME = 'cilikquest-v2';
+const CACHE_NAME = 'cilikquest-v2.1';
 
 const ASSETS_TO_CACHE = [
   './',

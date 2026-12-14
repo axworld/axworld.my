@@ -298,8 +298,8 @@
       const parent = canvas.parentElement;
       if (!parent) return;
       const rect = parent.getBoundingClientRect();
-      const targetW = Math.max(360, Math.min(1100, Math.round(rect.width)));
-      const targetH = Math.max(260, Math.min(760, Math.round(rect.height)));
+      const targetW = Math.max(320, Math.min(WORLD_W, Math.round(rect.width)));
+      const targetH = Math.max(240, Math.min(WORLD_H, Math.round(rect.height)));
       if (canvas.width !== targetW || canvas.height !== targetH) {
         canvas.width = targetW;
         canvas.height = targetH;
@@ -1044,10 +1044,10 @@
     }
 
     function drawMinimap() {
-      const mw = 136;
-      const mh = 94;
+      const mw = 132;
+      const mh = 90;
       const mx = canvas.width - mw - 12;
-      const my = 12;
+      const my = 66;
       const sx = mw / WORLD_W;
       const sy = mh / WORLD_H;
 
@@ -1106,8 +1106,8 @@
 
       ctx.restore();
 
-      // Minimap di sudut kanan atas kanvas
-      if (canvas.width >= 420) {
+      // Minimap di sudut kanan atas di bawah HUD terapung
+      if (canvas.width >= 520) {
         drawMinimap();
       }
     }

@@ -145,7 +145,7 @@
   // ===================================================================
   let worldEngine = null;
   const MODAL_IDS = [
-    'avatarOverlay', 'checkInModal', 'surauModal', 'schoolModal', 'artModal',
+    'avatarOverlay', 'checkInModal', 'journalModal', 'surauModal', 'schoolModal', 'artModal',
     'fieldModal', 'gardenModal', 'natureModal', 'recycleModal', 'homeSleepModal',
     'hallModal', 'parentModal', 'softTimeoutModal', 'restOverlay', 'hardLockModal'
   ];
@@ -267,7 +267,9 @@
   function updateHud() {
     const level = Math.floor(state.xp / 100) + 1;
     const name = (state.avatar && state.avatar.name) || 'Juara Cilik';
-    document.getElementById('hudPlayerXp').textContent = `${name} • ${state.xp} XP (Tahap ${level})`;
+    const headIcons = { kopiah: '🧢', tudung: '🧕', topi: '👒' };
+    document.getElementById('hudAvatarIcon').textContent = headIcons[(state.avatar && state.avatar.headwear) || 'kopiah'] || '🧢';
+    document.getElementById('hudPlayerXp').textContent = `${name} • ${state.xp} XP • Tahap ${level}`;
 
     const phase = getDayPhaseInfo();
     const pill = document.getElementById('hudTimerPill');
@@ -277,8 +279,6 @@
     pill.classList.toggle('is-senja', phase.key === 'senja');
     pill.classList.toggle('is-malam', phase.key === 'malam');
 
-    const moodIcons = { happy: '😊', energetic: '⚡', tired: '😴' };
-    document.getElementById('hudMoodBadge').textContent = moodIcons[state.lastMood] || '😊';
     document.getElementById('btnSoundToggle').textContent = state.soundEnabled ? '🔊' : '🔇';
   }
 
@@ -559,7 +559,65 @@
     openModal('checkInModal');
   }
 
-  document.getElementById('btnOpenCheckIn').addEventListener('click', () => { playPop(); openCheckInModal(); });
+  function renderJournalModal() {
+    const moodLabels = { happy: '😊 Gembira', energetic: '⚡ Bertenaga', tired: '😴 Penat' };
+    const today = getTodayKey();
+    const checked = state.checkInDays.includes(today);
+    document.getElementById('journalMoodText').textContent =
+      `${moodLabels[state.lastMood] || '😊 Gembira'} • ${checked ? 'Sudah Check-In Hari Ini' : 'Belum Check-In (+10 XP)'}`;
+
+    const rows = [
+      { ico: '🕌', name: 'Surau Kampung (Ustazah)', desc: 'Dengar Al-Quran Qari sebenar, Doa Harian & Tertib Wuduk', done: state.surauCompletedCount >= 1 },
+      { ico: '🏫', name: 'Sekolah Ilmu (Cikgu)', desc: 'Jawab 1 pusingan Matematik Tanpa Had / Sains / BM & BI', done: state.schoolCompletedRounds >= 1 },
+      { ico: '🎨', name: 'Pondok Seni (Motor Halus)', desc: 'Lakar sekurang-kurangnya 3 huruf Hijaiyah / nombor 1–9', done: state.completedTracingIds.length >= 3 },
+      { ico: '🏃', name: 'Padang Cergas (Jurulatih)', desc: 'Selesaikan cabaran luar skrin Misi Cergas 60 Saat', done: state.completedFieldCount >= 1 },
+      { ico: '🌱', name: 'Kebun Mini', desc: `Siram anak pokok hari ini (Pertumbuhan Tahap ${Math.min(4, state.gardenWaterCount)}/4)`, done: state.lastGardenWaterDay === state.gameDay },
+      { ico: '🦋', name: 'Pengesan Alam', desc: `Kumpul Kad Fakta Sains haiwan kampung (${state.collectedCritters.length}/${Data.NATURE_CRITTERS.length})`, done: state.collectedCritters.length >= Data.NATURE_CRITTERS.length },
+      { ico: '♻️', name: 'Kitar Semula Kampung', desc: `Asingkan sampah jalanan ke Tong Biru/Coklat/Jingga (${state.totalRecycledCount} dikitar)`, done: state.totalRecycledCount >= 3 }
+    ];
+
+    const wrap = document.getElementById('journalMissionList');
+    wrap.innerHTML = '';
+    rows.forEach((r) => {
+      const row = document.createElement('div');
+      row.className = `journal-row${r.done ? ' is-done' : ''}`;
+
+      const left = document.createElement('div');
+      const title = document.createElement('div');
+      title.style.fontWeight = '800';
+      title.textContent = `${r.ico} ${r.name}`;
+      const desc = document.createElement('div');
+      desc.style.fontSize = '0.8rem';
+      desc.style.color = '#cbd5e1';
+      desc.textContent = r.desc;
+      left.appendChild(title);
+      left.appendChild(desc);
+
+      const pill = document.createElement('span');
+      pill.className = 'zone-chip';
+      pill.style.marginBottom = '0';
+      pill.textContent = r.done ? '✓ Selesai' : 'Kembara';
+
+      row.appendChild(left);
+      row.appendChild(pill);
+      wrap.appendChild(row);
+    });
+  }
+
+  document.getElementById('btnOpenJournal').addEventListener('click', () => {
+    playPop();
+    renderJournalModal();
+    openModal('journalModal');
+  });
+  document.getElementById('btnCloseJournal').addEventListener('click', () => {
+    playPop();
+    closeModal('journalModal');
+  });
+  document.getElementById('btnJournalOpenCheckIn').addEventListener('click', () => {
+    playPop();
+    closeModal('journalModal');
+    openCheckInModal();
+  });
   document.getElementById('btnCloseCheckIn').addEventListener('click', () => { playPop(); closeModal('checkInModal'); });
 
   document.querySelectorAll('#modalMoodGrid .mood-tile').forEach((tile) => {
@@ -1934,10 +1992,12 @@
       const prompt = document.getElementById('worldPromptText');
       if (nearest) {
         btn.disabled = false;
+        btn.classList.add('is-ready');
         lbl.textContent = nearest.btnText || 'Interaksi';
         prompt.textContent = `Berhampiran: ${nearest.label} — Tekan Interaksi / Space!`;
       } else {
         btn.disabled = true;
+        btn.classList.remove('is-ready');
         lbl.textContent = 'Interaksi';
         prompt.textContent = 'Teroka Kampung Ilmu! Jalan ke Surau, Sekolah, Kebun atau kutip sampah kitar semula.';
       }
