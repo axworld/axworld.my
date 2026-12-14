@@ -1,195 +1,9 @@
 (function () {
   'use strict';
 
-  const STORAGE_KEY = 'cilikquest_v1_state';
-  const RING_CIRCUMFERENCE = 2 * Math.PI * 58; // 364.42
-
-  const LEVEL_TITLES = [
-    'Penjelajah Muda',
-    'Bintang Cilik',
-    'Pencari Ilmu',
-    'Wira KSSR',
-    'Sahabat Al-Quran',
-    'Juara Berakhlak',
-    'Minda Gemilang'
-  ];
-
-  const TAHFIZ_MODULES = [
-    {
-      id: 'doa_belajar',
-      category: 'Doa Harian',
-      title: 'Doa Sebelum Belajar',
-      arabic: 'رَبِّ زِدْنِي عِلْمًا وَارْزُقْنِي فَهْمًا',
-      speechText: 'Rabbi zidni ilman warzuqni fahman',
-      rumi: 'Rabbi zidni ‘ilman, warzuqni fahman',
-      meaning: '“Ya Tuhanku, tambahkanlah kepadaku ilmu dan kurniakanlah kefahaman yang baik.”',
-      adabTip: 'Duduk tegak, mulakan dengan Bismillah dan niat belajar untuk jadi anak yang berguna.',
-      youtubeUrl: 'https://www.youtube.com/results?search_query=doa+sebelum+belajar+kartun+kanak+kanak',
-      tokens: ['Rabbi', 'zidni', '‘ilman,', 'warzuqni', 'fahman']
-    },
-    {
-      id: 'surah_ikhlas',
-      category: 'Surah Lazim',
-      title: 'Surah Al-Ikhlas (Ayat 1–4)',
-      arabic: 'قُلْ هُوَ اللَّهُ أَحَدٌ ۝ اللَّهُ الصَّمَدُ ۝ لَمْ يَلِدْ وَلَمْ يُولَدْ ۝ وَلَمْ يَكُن لَّهُ كُفُوًا أَحَدٌ',
-      speechText: 'Qul huwallahu ahad. Allahus samad. Lam yalid walam yulad. Walam yakul lahu kufuwan ahad.',
-      rumi: 'Qul huwallāhu aḥad • Allāhuṣ-ṣamad • Lam yalid wa lam yūlad • Wa lam yakul lahū kufuwan aḥad',
-      meaning: 'Allah Maha Esa, tempat bergantung segala makhluk, tiada yang setara dengan-Nya.',
-      adabTip: 'Baca dengan tartil dan perlahan-lahan; Surah Al-Ikhlas mengajar kita mengenal keesaan Allah.',
-      youtubeUrl: 'https://www.youtube.com/results?search_query=surah+al+ikhlas+bacaan+kanak+kanak',
-      tokens: ['Qul huwallāhu aḥad', 'Allāhuṣ-ṣamad', 'Lam yalid wa lam yūlad', 'Wa lam yakul lahū kufuwan aḥad']
-    },
-    {
-      id: 'doa_ibu_bapa',
-      category: 'Adab & Kasih Sayang',
-      title: 'Doa Untuk Ibu Bapa',
-      arabic: 'رَبِّ اغْفِرْ لِي وَلِوَالِدَيَّ وَارْحَمْهُمَا كَمَا رَبَّيَانِي صَغِيرًا',
-      speechText: 'Rabbighfir li waliwalidayya warhamhuma kama rabbayani saghira',
-      rumi: 'Rabbighfir lī waliwālidayya warḥamhumā kamā rabbayānī ṣaghīrā',
-      meaning: '“Ya Allah, ampunilah dosaku dan dosa kedua ibu bapaku serta kasihanilah mereka sebagaimana mereka mendidikku sejak kecil.”',
-      adabTip: 'Selepas solat atau sebelum tidur, doakan ibu dan ayah serta cium tangan mereka dengan hormat.',
-      youtubeUrl: 'https://www.youtube.com/results?search_query=doa+untuk+ibu+bapa+kanak+kanak',
-      tokens: ['Rabbighfir lī', 'waliwālidayya', 'warḥamhumā', 'kamā rabbayānī', 'ṣaghīrā']
-    },
-    {
-      id: 'doa_makan',
-      category: 'Adab Makan',
-      title: 'Doa Sebelum Makan',
-      arabic: 'اللَّهُمَّ بَارِكْ لَنَا فِيمَا رَزَقْتَنَا وَقِنَا عَذَابَ النَّارِ',
-      speechText: 'Allahumma barik lana fima razaqtana waqina azabannar',
-      rumi: 'Allāhumma bārik lanā fīmā razaqtanā wa qinā ‘adhāban-nār',
-      meaning: '“Ya Allah, berkatilah rezeki yang Engkau kurniakan kepada kami dan peliharalah kami dari azab neraka.”',
-      adabTip: 'Basuh tangan dahulu, duduk dengan sopan, makan guna tangan kanan dan habiskan makanan tanpa membazir.',
-      youtubeUrl: 'https://www.youtube.com/results?search_query=doa+sebelum+makan+kanak+kanak',
-      tokens: ['Allāhumma', 'bārik lanā', 'fīmā razaqtanā', 'wa qinā', '‘adhāban-nār']
-    }
-  ];
-
-  const KSSR_BANK = {
-    math: [
-      { topic: 'Tambah Pantas', q: '14 + 9 = ?', opts: ['21', '23', '24', '25'], ans: 1, exp: '14 + 6 = 20, tambah baki 3 = 23!' },
-      { topic: 'Tolak Asas', q: '32 - 8 = ?', opts: ['22', '24', '26', '28'], ans: 1, exp: '32 - 2 = 30, tolak 6 lagi = 24.' },
-      { topic: 'Sifir 2', q: '7 × 2 = ?', opts: ['12', '14', '16', '18'], ans: 1, exp: '7 kumpulan berdua bersamaan 7 + 7 = 14.' },
-      { topic: 'Sifir 5', q: '4 × 5 = ?', opts: ['15', '20', '25', '30'], ans: 1, exp: 'Gandaan 5: 5, 10, 15, 20!' },
-      { topic: 'Sifir 3', q: '6 × 3 = ?', opts: ['15', '18', '21', '24'], ans: 1, exp: '6 × 3 = 3 + 3 + 3 + 3 + 3 + 3 = 18.' },
-      { topic: 'Nilai Tempat', q: 'Apakah nilai digit 4 dalam nombor 47?', opts: ['4', '40', '7', '70'], ans: 1, exp: 'Digit 4 berada di rumah puluh, jadi nilainya 40.' },
-      { topic: 'Masalah Harian', q: 'Ali ada 18 biji guli. Dia beri 5 kepada adik. Berapa baki guli Ali?', opts: ['11', '12', '13', '14'], ans: 2, exp: '18 - 5 = 13 biji guli.' },
-      { topic: 'Sifir 4', q: '3 × 4 = ?', opts: ['8', '10', '12', '16'], ans: 2, exp: '3 kumpulan empat = 4 + 4 + 4 = 12.' }
-    ],
-    english: [
-      { topic: 'Vocabulary', q: 'Which animal says "Moo" and gives us fresh milk?', opts: ['Cat', 'Cow', 'Duck', 'Frog'], ans: 1, exp: 'A cow (lembu) says "Moo" and gives us milk.' },
-      { topic: 'Grammar (Articles)', q: 'She eats ___ apple every morning.', opts: ['a', 'an', 'the', 'two'], ans: 1, exp: 'Use "an" before vowel sounds like "apple".' },
-      { topic: 'Polite Words', q: 'What do you say when someone helps you?', opts: ['Goodbye', 'Thank you', 'Sorry', 'Sleep well'], ans: 1, exp: 'Saying "Thank you" shows good manners!' },
-      { topic: 'Opposites', q: 'What is the opposite of "HOT"?', opts: ['Warm', 'Cold', 'Big', 'Fast'], ans: 1, exp: 'The opposite of hot (panas) is cold (sejuk).' },
-      { topic: 'Days of the Week', q: 'Which day comes right after Monday?', opts: ['Sunday', 'Tuesday', 'Friday', 'Wednesday'], ans: 1, exp: 'Monday is followed by Tuesday!' },
-      { topic: 'Action Verbs', q: 'We use our eyes to ___ storybooks.', opts: ['eat', 'read', 'jump', 'sing'], ans: 1, exp: 'We read books with our eyes.' },
-      { topic: 'Colors', q: 'What color is the sky on a bright sunny day?', opts: ['Blue', 'Purple', 'Brown', 'Black'], ans: 0, exp: 'The daytime sky is bright blue!' }
-    ],
-    science: [
-      { topic: 'Deria Manusia', q: 'Organ deria manakah digunakan untuk menghidu bau bunga?', opts: ['Mata', 'Hidung', 'Telinga', 'Lidah'], ans: 1, exp: 'Hidung ialah organ deria bau.' },
-      { topic: 'Keperluan Asas', q: 'Manakah keperluan asas tumbuhan hijau untuk hidup subur?', opts: ['Baterinya', 'Cahaya matahari & air', 'Plastik', 'Batu besar'], ans: 1, exp: 'Tumbuhan memerlukan air, udara dan cahaya matahari.' },
-      { topic: 'Haiwan & Habitat', q: 'Haiwan manakah yang bernafas menggunakan insang di dalam air?', opts: ['Ikan', 'Kucing', 'Burung', 'Gajah'], ans: 0, exp: 'Ikan menggunakan insang untuk bernafas dalam air.' },
-      { topic: 'Magnet', q: 'Objek manakah yang akan ditarik oleh magnet?', opts: ['Pemadam getah', 'Klip kertas besi', 'Kertas tisu', 'Pensel kayu'], ans: 1, exp: 'Magnet menarik bahan daripada besi atau keluli.' },
-      { topic: 'Bentuk Bumi', q: 'Apakah sumber cahaya semula jadi utama pada waktu siang?', opts: ['Lampu tidur', 'Matahari', 'Lilin', 'Cermin'], ans: 1, exp: 'Matahari menerangi Bumi pada waktu siang.' },
-      { topic: 'Timbul & Tenggelam', q: 'Objek manakah yang biasanya timbul di atas permukaan air?', opts: ['Batu berat', 'Botol plastik kosong', 'Syiling besi', 'Kunci logam'], ans: 1, exp: 'Botol plastik kosong lebih ringan dan mengandungi udara.' }
-    ]
-  };
-
-  const TRACING_SETS = {
-    hijaiyah: [
-      { id: 'alif', char: 'ا', name: 'Alif', speak: 'Alif', hint: 'Tarik garisan lurus dari titik emas ke bawah.', start: [0.5, 0.2], boxScale: 0.72 },
-      { id: 'ba', char: 'ب', name: 'Ba', speak: 'Ba', hint: 'Lengkung dari kanan ke kiri, tambah satu titik di bawah.', start: [0.72, 0.42], boxScale: 0.65 },
-      { id: 'ta', char: 'ت', name: 'Ta', speak: 'Ta', hint: 'Lengkung seperti Ba dengan dua titik di atas.', start: [0.72, 0.44], boxScale: 0.65 },
-      { id: 'jim', char: 'ج', name: 'Jim', speak: 'Jim', hint: 'Lukis bahu atas lalu lengkung bulat ke bawah.', start: [0.38, 0.28], boxScale: 0.64 },
-      { id: 'dal', char: 'د', name: 'Dal', speak: 'Dal', hint: 'Condong dari atas kanan dan belok rata ke kiri.', start: [0.56, 0.34], boxScale: 0.66 },
-      { id: 'ra', char: 'ر', name: 'Ra', speak: 'Ra', hint: 'Luncur lengkung lembut ke bawah kiri.', start: [0.58, 0.34], boxScale: 0.66 },
-      { id: 'sin', char: 'س', name: 'Sin', speak: 'Sin', hint: 'Buat 3 gigi kecil dari kanan diikuti mangkuk besar.', start: [0.74, 0.42], boxScale: 0.6 },
-      { id: 'mim', char: 'م', name: 'Mim', speak: 'Mim', hint: 'Bulatan kecil di atas dan ekor lurus ke bawah.', start: [0.56, 0.36], boxScale: 0.64 },
-      { id: 'nun', char: 'ن', name: 'Nun', speak: 'Nun', hint: 'Lengkung mangkuk dalam dengan satu titik di tengah.', start: [0.68, 0.38], boxScale: 0.64 },
-      { id: 'wau', char: 'و', name: 'Wau', speak: 'Wau', hint: 'Kepala bulat kecil kemudian turun ekor melengkung.', start: [0.54, 0.36], boxScale: 0.66 }
-    ],
-    numbers: [
-      { id: '1', char: '1', name: 'Nombor 1 (Satu)', speak: 'Satu', hint: 'Garisan tegak dari atas ke bawah.', start: [0.46, 0.24], boxScale: 0.68 },
-      { id: '2', char: '2', name: 'Nombor 2 (Dua)', speak: 'Dua', hint: 'Lengkung atas ke bawah kiri, lalu garis rata ke kanan.', start: [0.35, 0.32], boxScale: 0.68 },
-      { id: '3', char: '3', name: 'Nombor 3 (Tiga)', speak: 'Tiga', hint: 'Dua lengkung kembar menghadap ke kiri.', start: [0.36, 0.28], boxScale: 0.68 },
-      { id: '4', char: '4', name: 'Nombor 4 (Empat)', speak: 'Empat', hint: 'Turun serong ke kiri, garis rata kanan, potong tegak.', start: [0.56, 0.22], boxScale: 0.68 },
-      { id: '5', char: '5', name: 'Nombor 5 (Lima)', speak: 'Lima', hint: 'Garis atas ke kiri, turun sedikit, dan perut bulat.', start: [0.62, 0.24], boxScale: 0.68 },
-      { id: '6', char: '6', name: 'Nombor 6 (Enam)', speak: 'Enam', hint: 'Turun melengkung dari atas dan pusing bulatan bawah.', start: [0.58, 0.24], boxScale: 0.68 },
-      { id: '7', char: '7', name: 'Nombor 7 (Tujuh)', speak: 'Tujuh', hint: 'Garis rata ke kanan kemudian serong ke bawah kiri.', start: [0.34, 0.24], boxScale: 0.68 },
-      { id: '8', char: '8', name: 'Nombor 8 (Lapan)', speak: 'Lapan', hint: 'Pusing huruf S dan sambung semula ke atas.', start: [0.5, 0.22], boxScale: 0.68 },
-      { id: '9', char: '9', name: 'Nombor 9 (Sembilan)', speak: 'Sembilan', hint: 'Bulatan atas dahulu kemudian turun ekornya.', start: [0.62, 0.32], boxScale: 0.68 }
-    ]
-  };
-
-  const ACTIVE_MISSIONS = [
-    {
-      emoji: '🤸',
-      category: 'Kardio & Hafalan',
-      title: 'Lompat bintang 5 kali sambil baca doa belajar',
-      tip: 'Berdiri di kawasan lapang jauh daripada meja, lompat ceria dan sebut doa jelas-jelas!'
-    },
-    {
-      emoji: '🔵',
-      category: 'Pencari Warna',
-      title: 'Cari 2 objek warna biru dalam rumah dalam 30 saat',
-      tip: 'Contohnya cawan, bantal, pensel atau buku warna biru — tunjukkan kepada ibu atau ayah!'
-    },
-    {
-      emoji: '💧',
-      category: 'Segar Badan',
-      title: 'Minum 1 gelas air kosong sambil duduk & ucap Alhamdulillah',
-      tip: 'Otak kita perlukan air supaya kekal fokus dan cergas sepanjang hari.'
-    },
-    {
-      emoji: '🧘',
-      category: 'Regangan Mata & Bahu',
-      title: 'Pusing bahu ke belakang 8 kali dan pandang objek jauh selama 20 saat',
-      tip: 'Teknik 20-20-20 membantu mata berehat daripada skrin.'
-    },
-    {
-      emoji: '🐸',
-      category: 'Gerak Haiwan',
-      title: 'Lompat katak 6 kali dari satu hujung ruang tamu ke hujung satu lagi',
-      tip: 'Gunakan kedua-dua kaki dengan lembut dan senyum lebar!'
-    },
-    {
-      emoji: '🧹',
-      category: 'Misi Kemas',
-      title: 'Susun 3 barang di atas meja belajar atau rak mainan kamu',
-      tip: 'Anak yang kemas biliknya akan rasa lebih tenang dan gembira.'
-    },
-    {
-      emoji: '🌳',
-      category: 'Nafas Alam',
-      title: 'Tarik nafas dalam 4 kiraan dan hembus perlahan sebanyak 5 kali',
-      tip: 'Bayangkan kamu menghidu bau bunga yang wangi di taman.'
-    },
-    {
-      emoji: '🤗',
-      category: 'Adab Keluarga',
-      title: 'Berikan senyuman dan ucapan terima kasih kepada ibu, ayah atau ahli keluarga',
-      tip: 'Ucapan yang baik membawa pahala dan menggembirakan hati keluarga.'
-    }
-  ];
-
-  const TROPHIES = [
-    { id: 't_checkin', tier: 'bronze', medal: '🥉', title: 'Langkah Pertama', desc: 'Selesaikan Daily Check-In pertama kamu.' },
-    { id: 't_tahfiz1', tier: 'bronze', medal: '🥉', title: 'Pencinta Doa', desc: 'Susun 1 modul Tahfiz & Adab dengan tepat.' },
-    { id: 't_active1', tier: 'bronze', medal: '🥉', title: 'Si Cergas', desc: 'Lengkapkan 1 Misi Cergas 60 Saat.' },
-    { id: 't_kssr1', tier: 'silver', medal: '🥈', title: 'Bintang KSSR', desc: 'Tamatkan 1 pusingan Kuiz KSSR.' },
-    { id: 't_trace3', tier: 'silver', medal: '🥈', title: 'Jari Emas', desc: 'Sahkan 3 lakaran di Zon Motor Halus.' },
-    { id: 't_tahfiz_all', tier: 'silver', medal: '🥈', title: 'Hafiz Cilik', desc: 'Selesaikan kesemua 4 modul Tahfiz & Adab.' },
-    { id: 't_daily4', tier: 'gold', medal: '🥇', title: 'Penakluk 4 Zon', desc: 'Lengkapkan kesemua 4 zon misi dalam satu hari.' },
-    { id: 't_xp250', tier: 'gold', medal: '🥇', title: 'Pengumpul 250 XP', desc: 'Kumpul jumlah 250 XP keseluruhan.' },
-    { id: 't_platinum', tier: 'platinum', medal: '💎', title: 'Juara Tahap!', desc: 'Buka semua 8 trofi Bronze, Silver & Gold!' }
-  ];
-
-  const DEFAULT_COUPONS = [
-    { id: 'c_dinner', emoji: '🍽️', title: 'Pilih Menu Makan Malam', cost: 50 },
-    { id: 'c_park', emoji: '🛝', title: 'Main Taman 30 Minit', cost: 80 },
-    { id: 'c_story', emoji: '📖', title: 'Pilih Cerita Sebelum Tidur', cost: 40 },
-    { id: 'c_craft', emoji: '🎨', title: 'Masa Kraf Bersama Keluarga', cost: 100 }
-  ];
+  const STORAGE_KEY = 'cilikquest_v2_state';
+  const RING_CIRCUMFERENCE = 2 * Math.PI * 58;
+  const Data = window.CQData;
 
   function getTodayKey() {
     const d = new Date();
@@ -201,9 +15,18 @@
 
   function createDefaultState() {
     return {
-      childName: 'Juara Cilik',
+      version: 2,
+      avatarCreated: false,
+      avatar: {
+        name: 'Juara Cilik',
+        gender: 'boy',
+        headwear: 'kopiah',
+        shirtColor: '#2563eb',
+        pet: 'cat'
+      },
       xp: 0,
       spentXp: 0,
+      gameDay: 1,
       soundEnabled: true,
       parentPin: '1234',
       screenTimeLimitMins: 20,
@@ -211,13 +34,18 @@
       checkInDays: [],
       lastMood: 'happy',
       dailyDate: getTodayKey(),
-      dailyZones: { tahfiz: false, kssr: false, tracing: false, active: false },
-      completedTahfizIds: [],
+      surauCompletedCount: 0,
+      schoolCompletedRounds: 0,
       completedTracingIds: [],
-      completedActiveCount: 0,
-      completedKssrRounds: 0,
+      completedFieldCount: 0,
+      gardenWaterCount: 0,
+      lastGardenWaterDay: 0,
+      collectedCritters: [],
+      recycledLitter: [],
+      totalRecycledCount: 0,
+      purchasedDecorations: [],
       unlockedTrophies: [],
-      coupons: DEFAULT_COUPONS.map((c) => Object.assign({}, c)),
+      coupons: Data.DEFAULT_COUPONS.map((c) => Object.assign({}, c)),
       redeemedHistory: []
     };
   }
@@ -229,16 +57,18 @@
       if (!raw) return def;
       const parsed = JSON.parse(raw);
       const merged = Object.assign({}, def, parsed);
-      merged.dailyZones = Object.assign({}, def.dailyZones, parsed.dailyZones || {});
+      merged.avatar = Object.assign({}, def.avatar, parsed.avatar || {});
       if (!Array.isArray(merged.checkInDays)) merged.checkInDays = [];
-      if (!Array.isArray(merged.completedTahfizIds)) merged.completedTahfizIds = [];
       if (!Array.isArray(merged.completedTracingIds)) merged.completedTracingIds = [];
+      if (!Array.isArray(merged.collectedCritters)) merged.collectedCritters = [];
+      if (!Array.isArray(merged.recycledLitter)) merged.recycledLitter = [];
+      if (!Array.isArray(merged.purchasedDecorations)) merged.purchasedDecorations = [];
       if (!Array.isArray(merged.unlockedTrophies)) merged.unlockedTrophies = [];
       if (!Array.isArray(merged.coupons) || merged.coupons.length === 0) merged.coupons = def.coupons;
       if (!Array.isArray(merged.redeemedHistory)) merged.redeemedHistory = [];
       if (merged.dailyDate !== getTodayKey()) {
         merged.dailyDate = getTodayKey();
-        merged.dailyZones = { tahfiz: false, kssr: false, tracing: false, active: false };
+        merged.recycledLitter = [];
       }
       return merged;
     } catch {
@@ -252,16 +82,15 @@
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     } catch {
-      // Abaikan jika storage penuh atau mod privasi
+      // Abaikan jika localStorage disekat
     }
   }
 
   // ===================================================================
-  // AUDIO (WEB AUDIO LOCENG LEMBUT & WEB SPEECH BACAAN)
+  // WEB AUDIO SFX (POP, BLING, SORAKAN, LOCENG LEMBUT)
   // ===================================================================
   let audioCtx = null;
-
-  function ensureAudioCtx() {
+  function getAudioCtx() {
     if (!audioCtx) {
       const Ctx = window.AudioContext || window.webkitAudioContext;
       if (Ctx) audioCtx = new Ctx();
@@ -272,1327 +101,1893 @@
     return audioCtx;
   }
 
-  function playNotes(notes) {
+  function playNotes(list) {
     if (!state.soundEnabled) return;
-    const ctx = ensureAudioCtx();
+    const ctx = getAudioCtx();
     if (!ctx) return;
-    const now = ctx.currentTime;
-    notes.forEach(([freq, startOffset, dur, vol, type]) => {
+    const t = ctx.currentTime;
+    list.forEach(([freq, offset, dur, vol, type]) => {
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
       osc.type = type || 'sine';
-      osc.frequency.setValueAtTime(freq, now + startOffset);
-      gain.gain.setValueAtTime(0.0001, now + startOffset);
-      gain.gain.exponentialRampToValueAtTime(vol || 0.14, now + startOffset + 0.02);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + startOffset + dur);
+      osc.frequency.setValueAtTime(freq, t + offset);
+      gain.gain.setValueAtTime(0.0001, t + offset);
+      gain.gain.exponentialRampToValueAtTime(vol || 0.12, t + offset + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + offset + dur);
       osc.connect(gain);
       gain.connect(ctx.destination);
-      osc.start(now + startOffset);
-      osc.stop(now + startOffset + dur + 0.03);
+      osc.start(t + offset);
+      osc.stop(t + offset + dur + 0.03);
     });
   }
 
+  function playPop() { playNotes([[640, 0, 0.08, 0.07, 'sine']]); }
+  function playBling() { playNotes([[783.99, 0, 0.12, 0.1, 'triangle'], [1046.5, 0.08, 0.22, 0.11, 'sine']]); }
+  function playCheer() {
+    playNotes([
+      [523.25, 0, 0.14, 0.12, 'triangle'],
+      [659.25, 0.09, 0.14, 0.12, 'triangle'],
+      [783.99, 0.18, 0.18, 0.13, 'triangle'],
+      [1046.5, 0.28, 0.4, 0.15, 'sine']
+    ]);
+  }
+  function playOops() { playNotes([[320, 0, 0.13, 0.08, 'sine'], [260, 0.11, 0.2, 0.08, 'sine']]); }
   function playGentleBell() {
     playNotes([
-      [587.33, 0, 0.55, 0.14, 'sine'],
-      [880.0, 0.22, 0.75, 0.12, 'triangle'],
-      [1174.66, 0.45, 0.9, 0.09, 'sine']
+      [587.33, 0, 0.5, 0.14, 'sine'],
+      [880.0, 0.2, 0.7, 0.12, 'triangle'],
+      [1174.66, 0.42, 0.9, 0.09, 'sine']
     ]);
-  }
-
-  function playCelebrationChime() {
-    playNotes([
-      [523.25, 0, 0.18, 0.13, 'triangle'],
-      [659.25, 0.11, 0.18, 0.13, 'triangle'],
-      [783.99, 0.22, 0.22, 0.14, 'triangle'],
-      [1046.5, 0.34, 0.45, 0.16, 'sine']
-    ]);
-  }
-
-  function playTapTone() {
-    playNotes([[660, 0, 0.08, 0.06, 'sine']]);
-  }
-
-  function playOopsTone() {
-    playNotes([
-      [330, 0, 0.14, 0.08, 'sine'],
-      [277.18, 0.12, 0.22, 0.08, 'sine']
-    ]);
-  }
-
-  function speakText(text, lang) {
-    if (!state.soundEnabled) return;
-    if (!('speechSynthesis' in window)) {
-      playTapTone();
-      return;
-    }
-    try {
-      window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(text);
-      utter.lang = lang || 'ms-MY';
-      utter.rate = 0.88;
-      utter.pitch = 1.05;
-      window.speechSynthesis.speak(utter);
-    } catch {
-      playTapTone();
-    }
   }
 
   // ===================================================================
-  // HELPER UMUM: XP, TAHAP, TROFI ALA PLAYSTATION
+  // KAWALAN MODAL & PAUSE DUNIA 2D
+  // ===================================================================
+  let worldEngine = null;
+  const MODAL_IDS = [
+    'avatarOverlay', 'checkInModal', 'surauModal', 'schoolModal', 'artModal',
+    'fieldModal', 'gardenModal', 'natureModal', 'recycleModal', 'homeSleepModal',
+    'hallModal', 'parentModal', 'softTimeoutModal', 'restOverlay', 'hardLockModal'
+  ];
+
+  function refreshModalLockState() {
+    const anyOpen = MODAL_IDS.some((id) => {
+      const el = document.getElementById(id);
+      return el && !el.classList.contains('hidden');
+    });
+    if (worldEngine) worldEngine.setModalOpen(anyOpen);
+  }
+
+  function openModal(id) {
+    const el = document.getElementById(id);
+    if (el) el.classList.remove('hidden');
+    refreshModalLockState();
+  }
+
+  function closeModal(id) {
+    const el = document.getElementById(id);
+    if (el) el.classList.add('hidden');
+    refreshModalLockState();
+  }
+
+  // ===================================================================
+  // TROFI PLAYSTATION & XP
   // ===================================================================
   const toastQueue = [];
-  let toastActive = false;
+  let toastBusy = false;
 
-  function showNextToast() {
-    const toastEl = document.getElementById('trophyToast');
-    if (!toastEl) return;
-    if (toastQueue.length === 0) {
-      toastActive = false;
-      toastEl.classList.add('hidden');
+  function showNextTrophyToast() {
+    const toast = document.getElementById('trophyToast');
+    if (!toastQueue.length) {
+      toastBusy = false;
+      toast.classList.add('hidden');
       return;
     }
-    toastActive = true;
+    toastBusy = true;
     const item = toastQueue.shift();
     document.getElementById('trophyToastBadge').textContent = item.medal;
     document.getElementById('trophyToastTitle').textContent = item.title;
-    const tierCap = item.tier.charAt(0).toUpperCase() + item.tier.slice(1);
-    document.getElementById('trophyToastSub').textContent = `${tierCap} • ${item.desc}`;
-    toastEl.classList.remove('hidden');
-    playCelebrationChime();
+    document.getElementById('trophyToastSub').textContent = `${item.tier.toUpperCase()} • ${item.desc}`;
+    toast.classList.remove('hidden');
+    playCheer();
 
     setTimeout(() => {
-      toastEl.classList.add('hidden');
-      setTimeout(showNextToast, 220);
-    }, 3600);
-  }
-
-  function queueTrophyToast(trophy) {
-    toastQueue.push(trophy);
-    if (!toastActive) showNextToast();
+      toast.classList.add('hidden');
+      setTimeout(showNextTrophyToast, 220);
+    }, 3400);
   }
 
   function evaluateTrophies() {
-    const conds = {
+    const checks = {
       t_checkin: state.checkInDays.length >= 1,
-      t_tahfiz1: state.completedTahfizIds.length >= 1,
-      t_active1: state.completedActiveCount >= 1,
-      t_kssr1: state.completedKssrRounds >= 1,
-      t_trace3: state.completedTracingIds.length >= 3,
-      t_tahfiz_all: state.completedTahfizIds.length >= TAHFIZ_MODULES.length,
-      t_daily4: Object.values(state.dailyZones).every(Boolean),
-      t_xp250: state.xp >= 250
+      t_surau1: state.surauCompletedCount >= 1,
+      t_recycle3: state.totalRecycledCount >= 3,
+      t_school1: state.schoolCompletedRounds >= 1,
+      t_art3: state.completedTracingIds.length >= 3,
+      t_nature4: state.collectedCritters.length >= 4,
+      t_deco1: state.purchasedDecorations.length >= 1,
+      t_sleep: state.gameDay >= 2
     };
 
-    let unlockedAny = false;
-    Object.keys(conds).forEach((id) => {
-      if (conds[id] && !state.unlockedTrophies.includes(id)) {
+    let changed = false;
+    Object.keys(checks).forEach((id) => {
+      if (checks[id] && !state.unlockedTrophies.includes(id)) {
         state.unlockedTrophies.push(id);
-        unlockedAny = true;
-        const t = TROPHIES.find((x) => x.id === id);
-        if (t) queueTrophyToast(t);
+        changed = true;
+        const found = Data.TROPHIES.find((t) => t.id === id);
+        if (found) {
+          toastQueue.push(found);
+          if (!toastBusy) showNextTrophyToast();
+        }
       }
     });
 
-    const nonPlatinumIds = TROPHIES.filter((t) => t.tier !== 'platinum').map((t) => t.id);
-    const hasAll = nonPlatinumIds.every((id) => state.unlockedTrophies.includes(id));
-    if (hasAll && !state.unlockedTrophies.includes('t_platinum')) {
+    const nonPlat = Data.TROPHIES.filter((t) => t.tier !== 'platinum').map((t) => t.id);
+    if (nonPlat.every((id) => state.unlockedTrophies.includes(id)) && !state.unlockedTrophies.includes('t_platinum')) {
       state.unlockedTrophies.push('t_platinum');
-      unlockedAny = true;
-      const plat = TROPHIES.find((x) => x.id === 't_platinum');
-      if (plat) queueTrophyToast(plat);
+      changed = true;
+      const plat = Data.TROPHIES.find((t) => t.id === 't_platinum');
+      if (plat) {
+        toastQueue.push(plat);
+        if (!toastBusy) showNextTrophyToast();
+      }
     }
 
-    if (unlockedAny) saveState();
+    if (changed) saveState();
   }
 
-  function addXp(amount) {
+  function grantXp(amount) {
     state.xp += amount;
     saveState();
     evaluateTrophies();
-    updateGlobalHud();
-    renderRewardsView();
+    updateHud();
   }
 
-  function markZoneDone(zoneKey) {
-    if (state.dailyDate !== getTodayKey()) {
-      state.dailyDate = getTodayKey();
-      state.dailyZones = { tahfiz: false, kssr: false, tracing: false, active: false };
-    }
-    state.dailyZones[zoneKey] = true;
-    saveState();
-    evaluateTrophies();
-    updateGlobalHud();
+  // ===================================================================
+  // KITARAN MASA 1 HARI = 20 MINIT (PAGI, PETANG, SENJA, MALAM)
+  // ===================================================================
+  let sessionRemainingSec = (state.screenTimeLimitMins || 20) * 60;
+  let timerPaused = false;
+  let timeoutShown = false;
+
+  function getDayPhaseInfo() {
+    const total = Math.max(60, (state.screenTimeLimitMins || 20) * 60);
+    const elapsedRatio = Math.max(0, Math.min(1, 1 - sessionRemainingSec / total));
+    if (elapsedRatio < 0.30) return { key: 'pagi', icon: '🌅', label: 'Pagi' };
+    if (elapsedRatio < 0.70) return { key: 'petang', icon: '☀️', label: 'Petang' };
+    if (elapsedRatio < 0.90) return { key: 'senja', icon: '🌇', label: 'Senja' };
+    return { key: 'malam', icon: '🌙', label: 'Malam' };
   }
 
-  function getLevelInfo(xp) {
-    const level = Math.floor(xp / 100) + 1;
-    const progress = xp % 100;
-    const title = LEVEL_TITLES[Math.min(level - 1, LEVEL_TITLES.length - 1)];
-    return { level, progress, title };
+  function formatMmSs(sec) {
+    const safe = Math.max(0, sec);
+    return `${String(Math.floor(safe / 60)).padStart(2, '0')}:${String(safe % 60).padStart(2, '0')}`;
   }
 
-  function updateGlobalHud() {
-    const { level, progress, title } = getLevelInfo(state.xp);
-    document.getElementById('hudXpText').textContent = `${state.xp} XP • Tahap ${level}`;
-    document.getElementById('childNameDisplay').textContent = state.childName || 'Juara Cilik';
-    document.getElementById('levelTitleDisplay').textContent = `Tahap ${level}: ${title}`;
-    document.getElementById('xpNextDisplay').textContent = `${progress} / 100 XP`;
-    document.getElementById('xpBarFill').style.width = `${progress}%`;
+  function updateHud() {
+    const level = Math.floor(state.xp / 100) + 1;
+    const name = (state.avatar && state.avatar.name) || 'Juara Cilik';
+    document.getElementById('hudPlayerXp').textContent = `${name} • ${state.xp} XP (Tahap ${level})`;
 
-    const doneCount = Object.values(state.dailyZones).filter(Boolean).length;
-    document.getElementById('dailyZonesCount').textContent = `${doneCount} / 4`;
+    const phase = getDayPhaseInfo();
+    const pill = document.getElementById('hudTimerPill');
+    document.getElementById('hudPhaseIcon').textContent = phase.icon;
+    document.getElementById('hudDayPhaseText').textContent = `Hari ${state.gameDay} • ${phase.label}`;
+    document.getElementById('hudTimerText').textContent = formatMmSs(sessionRemainingSec);
+    pill.classList.toggle('is-senja', phase.key === 'senja');
+    pill.classList.toggle('is-malam', phase.key === 'malam');
 
-    const dotKeys = ['tahfiz', 'kssr', 'tracing', 'active'];
-    const dots = document.querySelectorAll('#dailyZoneDots .z-dot');
-    dots.forEach((dot, idx) => {
-      dot.classList.toggle('is-done', Boolean(state.dailyZones[dotKeys[idx]]));
-    });
-
-    const badgeMap = {
-      tahfiz: 'badgeZoneTahfiz',
-      kssr: 'badgeZoneKssr',
-      tracing: 'badgeZoneTracing',
-      active: 'badgeZoneActive'
-    };
-    Object.keys(badgeMap).forEach((k) => {
-      const el = document.getElementById(badgeMap[k]);
-      if (!el) return;
-      const done = Boolean(state.dailyZones[k]);
-      el.textContent = done ? '✓ Selesai' : 'Belum Mula';
-      el.classList.toggle('is-done', done);
-    });
-
-    document.getElementById('totalDaysText').textContent = `${state.checkInDays.length} Hari Aktif`;
+    const moodIcons = { happy: '😊', energetic: '⚡', tired: '😴' };
+    document.getElementById('hudMoodBadge').textContent = moodIcons[state.lastMood] || '😊';
     document.getElementById('btnSoundToggle').textContent = state.soundEnabled ? '🔊' : '🔇';
   }
 
-  // ===================================================================
-  // NAVIGASI TAB (TIADA INFINITE SCROLL)
-  // ===================================================================
-  function switchView(viewId) {
-    document.querySelectorAll('.view-panel').forEach((panel) => {
-      panel.classList.toggle('is-active', panel.id === viewId);
-    });
-    document.querySelectorAll('#mainNav .nav-tab').forEach((tab) => {
-      tab.classList.toggle('is-active', tab.dataset.view === viewId);
-    });
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-    if (viewId === 'viewTracing') {
-      setTimeout(renderTracingGuide, 40);
-    }
-    if (viewId === 'viewRewards') {
-      renderRewardsView();
-    }
-  }
-
-  document.querySelectorAll('#mainNav .nav-tab').forEach((tab) => {
-    tab.addEventListener('click', () => {
-      playTapTone();
-      switchView(tab.dataset.view);
-    });
-  });
-
-  document.querySelectorAll('[data-jump]').forEach((card) => {
-    card.addEventListener('click', () => {
-      playTapTone();
-      switchView(card.dataset.jump);
-    });
-  });
-
-  document.getElementById('btnSoundToggle').addEventListener('click', () => {
-    state.soundEnabled = !state.soundEnabled;
-    saveState();
-    updateGlobalHud();
-    if (state.soundEnabled) playTapTone();
-  });
-
-  // ===================================================================
-  // 1. DAILY CHECK-IN & MOOD EMOJI
-  // ===================================================================
-  let selectedMood = state.lastMood || 'happy';
-
-  function renderMoodCheckIn() {
-    document.querySelectorAll('#moodGrid .mood-btn').forEach((btn) => {
-      btn.classList.toggle('is-selected', btn.dataset.mood === selectedMood);
-    });
-
-    const today = getTodayKey();
-    const alreadyChecked = state.checkInDays.includes(today);
-    const btnCheck = document.getElementById('btnDailyCheckIn');
-    const msgEl = document.getElementById('checkInStatusMsg');
-
-    const moodMap = {
-      happy: '😊 Gembira',
-      energetic: '⚡ Bertenaga',
-      tired: '😴 Penat (rehat bila perlu ya!)'
-    };
-
-    if (alreadyChecked) {
-      btnCheck.textContent = '✅ Check-In Hari Ini Selesai!';
-      btnCheck.disabled = true;
-      msgEl.textContent = `Mood hari ini: ${moodMap[selectedMood] || '😊 Gembira'}. Hebat! Teruskan kembara zon misi.`;
-    } else {
-      btnCheck.textContent = '✨ Check-In Hari Ini (+10 XP)';
-      btnCheck.disabled = false;
-      msgEl.textContent = `Mood dipilih: ${moodMap[selectedMood]}. Tekan Check-In untuk bonus +10 XP!`;
-    }
-  }
-
-  document.querySelectorAll('#moodGrid .mood-btn').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      playTapTone();
-      selectedMood = btn.dataset.mood;
-      state.lastMood = selectedMood;
-      saveState();
-      renderMoodCheckIn();
-    });
-  });
-
-  document.getElementById('btnDailyCheckIn').addEventListener('click', () => {
-    const today = getTodayKey();
-    if (state.checkInDays.includes(today)) return;
-    state.checkInDays.push(today);
-    state.lastMood = selectedMood;
-    saveState();
-    playCelebrationChime();
-    addXp(10);
-    renderMoodCheckIn();
-  });
-
-  // ===================================================================
-  // 2. ZON TAHFIZ & ADAB (NOTA + AUDIO + SUSUN AYAT)
-  // ===================================================================
-  let currentTahfizIdx = 0;
-  let tahfizBankItems = [];
-  let tahfizPlacedItems = [];
-
-  function shuffleArray(arr) {
-    const copy = arr.slice();
-    for (let i = copy.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      const tmp = copy[i];
-      copy[i] = copy[j];
-      copy[j] = tmp;
-    }
-    return copy;
-  }
-
-  function initTahfizScramble() {
-    const mod = TAHFIZ_MODULES[currentTahfizIdx];
-    const items = mod.tokens.map((text, idx) => ({ id: `${mod.id}_${idx}`, text }));
-    let shuffled = shuffleArray(items);
-    if (shuffled.length > 1 && shuffled.every((item, i) => item.text === mod.tokens[i])) {
-      shuffled.reverse();
-    }
-    tahfizBankItems = shuffled;
-    tahfizPlacedItems = [];
-    const fb = document.getElementById('tahfizFeedback');
-    fb.classList.add('hidden');
-    renderTahfizScramble();
-  }
-
-  function renderTahfizScramble() {
-    const builtEl = document.getElementById('tahfizBuiltSlots');
-    const bankEl = document.getElementById('tahfizWordBank');
-    builtEl.innerHTML = '';
-    bankEl.innerHTML = '';
-
-    if (tahfizPlacedItems.length === 0) {
-      const hint = document.createElement('span');
-      hint.className = 'scramble-zone-label';
-      hint.textContent = 'Ketik potongan ayat di bawah untuk menyusun di sini...';
-      builtEl.appendChild(hint);
-    } else {
-      tahfizPlacedItems.forEach((item, pos) => {
-        const chip = document.createElement('button');
-        chip.type = 'button';
-        chip.className = 'word-chip is-placed';
-        chip.textContent = item.text;
-        chip.title = 'Ketik untuk keluarkan';
-        chip.addEventListener('click', () => {
-          playTapTone();
-          const removed = tahfizPlacedItems.splice(pos, 1)[0];
-          tahfizBankItems.push(removed);
-          renderTahfizScramble();
-        });
-        builtEl.appendChild(chip);
-      });
-    }
-
-    tahfizBankItems.forEach((item, pos) => {
-      const chip = document.createElement('button');
-      chip.type = 'button';
-      chip.className = 'word-chip';
-      chip.textContent = item.text;
-      chip.addEventListener('click', () => {
-        playTapTone();
-        const picked = tahfizBankItems.splice(pos, 1)[0];
-        tahfizPlacedItems.push(picked);
-        renderTahfizScramble();
-      });
-      bankEl.appendChild(chip);
-    });
-  }
-
-  function renderTahfizView() {
-    const selector = document.getElementById('tahfizSelector');
-    selector.innerHTML = '';
-    TAHFIZ_MODULES.forEach((mod, idx) => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = `pill-tab${idx === currentTahfizIdx ? ' is-active' : ''}`;
-      const doneMark = state.completedTahfizIds.includes(mod.id) ? '✓ ' : '';
-      btn.textContent = `${doneMark}${mod.title}`;
-      btn.addEventListener('click', () => {
-        playTapTone();
-        currentTahfizIdx = idx;
-        renderTahfizView();
-      });
-      selector.appendChild(btn);
-    });
-
-    const mod = TAHFIZ_MODULES[currentTahfizIdx];
-    const isDone = state.completedTahfizIds.includes(mod.id);
-    document.getElementById('tahfizCategoryTag').textContent = mod.category;
-    document.getElementById('tahfizTitle').textContent = mod.title;
-    const pill = document.getElementById('tahfizDonePill');
-    pill.textContent = isDone ? '✓ Selesai' : 'Belum Selesai';
-    pill.classList.toggle('is-done', isDone);
-
-    document.getElementById('tahfizArabic').textContent = mod.arabic;
-    document.getElementById('tahfizRumi').textContent = mod.rumi;
-    document.getElementById('tahfizMeaning').textContent = mod.meaning;
-    document.getElementById('tahfizAdabTip').textContent = mod.adabTip;
-    document.getElementById('btnTahfizYoutube').href = mod.youtubeUrl;
-
-    initTahfizScramble();
-  }
-
-  document.getElementById('btnTahfizSpeak').addEventListener('click', () => {
-    const mod = TAHFIZ_MODULES[currentTahfizIdx];
-    speakText(mod.speechText, 'ms-MY');
-  });
-
-  document.getElementById('btnTahfizUndo').addEventListener('click', () => {
-    if (tahfizPlacedItems.length === 0) return;
-    playTapTone();
-    tahfizBankItems.push(tahfizPlacedItems.pop());
-    renderTahfizScramble();
-  });
-
-  document.getElementById('btnTahfizReset').addEventListener('click', () => {
-    playTapTone();
-    initTahfizScramble();
-  });
-
-  document.getElementById('btnTahfizCheck').addEventListener('click', () => {
-    const mod = TAHFIZ_MODULES[currentTahfizIdx];
-    const fb = document.getElementById('tahfizFeedback');
-    fb.classList.remove('hidden', 'is-success', 'is-error', 'is-info');
-
-    if (tahfizPlacedItems.length < mod.tokens.length) {
-      playOopsTone();
-      fb.classList.add('is-info');
-      fb.textContent = 'Susun semua potongan ayat dahulu sebelum menyemak ya!';
-      return;
-    }
-
-    const isExact = tahfizPlacedItems.every((item, idx) => item.text === mod.tokens[idx]);
-    if (isExact) {
-      playCelebrationChime();
-      const firstClear = !state.completedTahfizIds.includes(mod.id);
-      if (firstClear) {
-        state.completedTahfizIds.push(mod.id);
-      }
-      markZoneDone('tahfiz');
-      addXp(firstClear ? 25 : 10);
-      fb.classList.add('is-success');
-      fb.textContent = firstClear
-        ? `🎉 Masya-Allah! Susunan tepat sekali! Kamu dapat +25 XP!`
-        : `🌟 Susunan tepat! Bonus ulang kaji +10 XP diberikan.`;
-      renderTahfizView();
-      document.getElementById('tahfizFeedback').classList.remove('hidden', 'is-error', 'is-info');
-      document.getElementById('tahfizFeedback').classList.add('is-success');
-      document.getElementById('tahfizFeedback').textContent = fb.textContent;
-    } else {
-      playOopsTone();
-      fb.classList.add('is-error');
-      fb.textContent = 'Hampir tepat! Cuba semak semula susunan mengikut bacaan Rumi di sebelah.';
-    }
-  });
-
-  // ===================================================================
-  // 3. ZON KEBANGSAAN (KUIZ KSSR)
-  // ===================================================================
-  let currentKssrSubject = 'math';
-  let kssrRoundQuestions = [];
-  let kssrIndex = 0;
-  let kssrScore = 0;
-  let kssrAnswered = false;
-  let kssrOutcomes = [];
-
-  const SUBJECT_META = {
-    math: 'Matematik Asas',
-    english: 'Bahasa Inggeris',
-    science: 'Sains Tahap 1'
-  };
-
-  function startKssrRound(subject) {
-    currentKssrSubject = subject || currentKssrSubject;
-    document.querySelectorAll('#kssrSubjectTabs .pill-tab').forEach((btn) => {
-      btn.classList.toggle('is-active', btn.dataset.subject === currentKssrSubject);
-    });
-
-    kssrRoundQuestions = shuffleArray(KSSR_BANK[currentKssrSubject]).slice(0, 5);
-    kssrIndex = 0;
-    kssrScore = 0;
-    kssrAnswered = false;
-    kssrOutcomes = new Array(kssrRoundQuestions.length).fill('pending');
-
-    document.getElementById('kssrSubjectBadge').textContent = SUBJECT_META[currentKssrSubject];
-    document.getElementById('kssrQuizBody').classList.remove('hidden');
-    document.getElementById('kssrRoundSummary').classList.add('hidden');
-    renderKssrQuestion();
-  }
-
-  function renderKssrQuestion() {
-    const total = kssrRoundQuestions.length;
-    const item = kssrRoundQuestions[kssrIndex];
-    kssrAnswered = false;
-
-    document.getElementById('kssrScoreBadge').textContent = `Skor: ${kssrScore} / ${total}`;
-    const dotsWrap = document.getElementById('kssrProgressDots');
-    dotsWrap.innerHTML = '';
-    for (let i = 0; i < total; i++) {
-      const d = document.createElement('span');
-      d.className = 'q-dot';
-      if (kssrOutcomes[i] === 'correct') d.classList.add('is-correct');
-      else if (kssrOutcomes[i] === 'wrong') d.classList.add('is-wrong');
-      else if (i === kssrIndex) d.classList.add('is-current');
-      dotsWrap.appendChild(d);
-    }
-
-    document.getElementById('kssrTopicLabel').textContent = `Soalan ${kssrIndex + 1} daripada ${total} • ${item.topic}`;
-    document.getElementById('kssrQuestionText').textContent = item.q;
-
-    const fb = document.getElementById('kssrFeedback');
-    fb.classList.add('hidden');
-    document.getElementById('btnKssrNext').classList.add('hidden');
-
-    const grid = document.getElementById('kssrOptionsGrid');
-    grid.innerHTML = '';
-    item.opts.forEach((optText, optIdx) => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'quiz-opt-btn';
-      btn.textContent = optText;
-      btn.addEventListener('click', () => handleKssrAnswer(optIdx));
-      grid.appendChild(btn);
-    });
-  }
-
-  function handleKssrAnswer(chosenIdx) {
-    if (kssrAnswered) return;
-    kssrAnswered = true;
-    const item = kssrRoundQuestions[kssrIndex];
-    const buttons = document.querySelectorAll('#kssrOptionsGrid .quiz-opt-btn');
-
-    buttons.forEach((b, idx) => {
-      b.disabled = true;
-      if (idx === item.ans) b.classList.add('is-correct');
-      else if (idx === chosenIdx) b.classList.add('is-wrong');
-    });
-
-    const fb = document.getElementById('kssrFeedback');
-    fb.classList.remove('hidden', 'is-success', 'is-error', 'is-info');
-
-    if (chosenIdx === item.ans) {
-      kssrScore += 1;
-      kssrOutcomes[kssrIndex] = 'correct';
-      playCelebrationChime();
-      fb.classList.add('is-success');
-      fb.textContent = `✅ Tepat sekali! ${item.exp}`;
-    } else {
-      kssrOutcomes[kssrIndex] = 'wrong';
-      playOopsTone();
-      fb.classList.add('is-error');
-      fb.textContent = `💡 Jawapan tepat ialah "${item.opts[item.ans]}". ${item.exp}`;
-    }
-
-    document.getElementById('kssrScoreBadge').textContent = `Skor: ${kssrScore} / ${kssrRoundQuestions.length}`;
-    const dots = document.querySelectorAll('#kssrProgressDots .q-dot');
-    if (dots[kssrIndex]) {
-      dots[kssrIndex].classList.remove('is-current');
-      dots[kssrIndex].classList.add(kssrOutcomes[kssrIndex] === 'correct' ? 'is-correct' : 'is-wrong');
-    }
-
-    const nextBtn = document.getElementById('btnKssrNext');
-    nextBtn.textContent = kssrIndex + 1 >= kssrRoundQuestions.length ? 'Lihat Keputusan 🏆' : 'Soalan Seterusnya ➔';
-    nextBtn.classList.remove('hidden');
-  }
-
-  document.getElementById('btnKssrNext').addEventListener('click', () => {
-    playTapTone();
-    if (kssrIndex + 1 < kssrRoundQuestions.length) {
-      kssrIndex += 1;
-      renderKssrQuestion();
-    } else {
-      finishKssrRound();
-    }
-  });
-
-  function finishKssrRound() {
-    document.getElementById('kssrQuizBody').classList.add('hidden');
-    document.getElementById('kssrRoundSummary').classList.remove('hidden');
-
-    const total = kssrRoundQuestions.length;
-    const earned = kssrScore >= 3 ? 30 : 15;
-    state.completedKssrRounds += 1;
-    markZoneDone('kssr');
-    addXp(earned);
-    playCelebrationChime();
-
-    document.getElementById('kssrSummaryTitle').textContent =
-      kssrScore >= 4 ? 'Cemerlang, Juara KSSR!' : 'Bagus! Terus Berlatih!';
-    document.getElementById('kssrSummaryDesc').textContent =
-      `Kamu mendapat ${kssrScore} / ${total} dalam ${SUBJECT_META[currentKssrSubject]} dan memperoleh +${earned} XP!`;
-  }
-
-  document.querySelectorAll('#kssrSubjectTabs .pill-tab').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      playTapTone();
-      startKssrRound(btn.dataset.subject);
-    });
-  });
-
-  document.getElementById('btnKssrReplay').addEventListener('click', () => {
-    playTapTone();
-    startKssrRound(currentKssrSubject);
-  });
-
-  document.getElementById('btnKssrSwitchSubject').addEventListener('click', () => {
-    playTapTone();
-    const order = ['math', 'english', 'science'];
-    const nextSubject = order[(order.indexOf(currentKssrSubject) + 1) % order.length];
-    startKssrRound(nextSubject);
-  });
-
-  // ===================================================================
-  // 4. ZON MOTOR HALUS (TRACING CANVAS HIJAIYAH & NOMBOR 1-9)
-  // ===================================================================
-  let currentTracingMode = 'hijaiyah';
-  let currentTracingIdx = 0;
-  let tracePenColor = '#facc15';
-  let isDrawingTrace = false;
-  let userStrokes = [];
-  let activeStroke = null;
-
-  const tracingCanvas = document.getElementById('tracingCanvas');
-  const tCtx = tracingCanvas.getContext('2d');
-
-  function getCurrentTraceItem() {
-    return TRACING_SETS[currentTracingMode][currentTracingIdx];
-  }
-
-  function renderTracingCharList() {
-    const items = TRACING_SETS[currentTracingMode];
-    const grid = document.getElementById('tracingCharList');
-    grid.innerHTML = '';
-
-    let doneInMode = 0;
-    items.forEach((item, idx) => {
-      const done = state.completedTracingIds.includes(item.id);
-      if (done) doneInMode += 1;
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = `char-btn${idx === currentTracingIdx ? ' is-active' : ''}${done ? ' is-done' : ''}`;
-      btn.textContent = item.char;
-      btn.addEventListener('click', () => {
-        playTapTone();
-        currentTracingIdx = idx;
-        userStrokes = [];
-        document.getElementById('tracingFeedback').classList.add('hidden');
-        renderTracingCharList();
-        renderTracingGuide();
-      });
-      grid.appendChild(btn);
-    });
-
-    document.getElementById('tracingCountLabel').textContent = `${doneInMode} / ${items.length}`;
-    const cur = getCurrentTraceItem();
-    document.getElementById('tracingBigLabel').textContent = cur.char;
-    document.getElementById('tracingCharName').textContent = cur.name;
-    document.getElementById('tracingCharHint').textContent = cur.hint;
-  }
-
-  function renderTracingGuide() {
-    const cur = getCurrentTraceItem();
-    const w = tracingCanvas.width;
-    const h = tracingCanvas.height;
-
-    tCtx.clearRect(0, 0, w, h);
-
-    // Garis panduan kotak latihan
-    tCtx.save();
-    tCtx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
-    tCtx.lineWidth = 1.5;
-    tCtx.setLineDash([6, 6]);
-    tCtx.beginPath();
-    tCtx.moveTo(0, h / 2);
-    tCtx.lineTo(w, h / 2);
-    tCtx.moveTo(w / 2, 0);
-    tCtx.lineTo(w / 2, h);
-    tCtx.stroke();
-    tCtx.restore();
-
-    // Huruf / nombor panduan putus-putus
-    const fontPx = Math.round(h * (cur.boxScale || 0.66));
-    const fontFamily = currentTracingMode === 'hijaiyah' ? '"Amiri", serif' : '"Fredoka", sans-serif';
-    tCtx.save();
-    tCtx.font = `700 ${fontPx}px ${fontFamily}`;
-    tCtx.textAlign = 'center';
-    tCtx.textBaseline = 'middle';
-    tCtx.fillStyle = 'rgba(20, 184, 166, 0.12)';
-    tCtx.fillText(cur.char, w / 2, h / 2 + 8);
-    tCtx.setLineDash([8, 7]);
-    tCtx.lineWidth = 3;
-    tCtx.strokeStyle = 'rgba(94, 234, 212, 0.58)';
-    tCtx.strokeText(cur.char, w / 2, h / 2 + 8);
-    tCtx.restore();
-
-    // Titik permulaan emas
-    const sx = w * cur.start[0];
-    const sy = h * cur.start[1];
-    tCtx.save();
-    tCtx.fillStyle = '#facc15';
-    tCtx.beginPath();
-    tCtx.arc(sx, sy, 9, 0, Math.PI * 2);
-    tCtx.fill();
-    tCtx.strokeStyle = '#0f172a';
-    tCtx.lineWidth = 2;
-    tCtx.stroke();
-    tCtx.restore();
-
-    // Lukis semula strok kanak-kanak
-    userStrokes.forEach((stroke) => {
-      if (stroke.points.length < 2) return;
-      tCtx.save();
-      tCtx.strokeStyle = stroke.color;
-      tCtx.lineWidth = 15;
-      tCtx.lineCap = 'round';
-      tCtx.lineJoin = 'round';
-      tCtx.beginPath();
-      tCtx.moveTo(stroke.points[0].x, stroke.points[0].y);
-      for (let i = 1; i < stroke.points.length; i++) {
-        tCtx.lineTo(stroke.points[i].x, stroke.points[i].y);
-      }
-      tCtx.stroke();
-      tCtx.restore();
-    });
-  }
-
-  function getCanvasPos(ev) {
-    const rect = tracingCanvas.getBoundingClientRect();
-    const scaleX = tracingCanvas.width / rect.width;
-    const scaleY = tracingCanvas.height / rect.height;
-    return {
-      x: (ev.clientX - rect.left) * scaleX,
-      y: (ev.clientY - rect.top) * scaleY
-    };
-  }
-
-  tracingCanvas.addEventListener('pointerdown', (ev) => {
-    ev.preventDefault();
-    if (tracingCanvas.setPointerCapture) {
-      try { tracingCanvas.setPointerCapture(ev.pointerId); } catch {}
-    }
-    isDrawingTrace = true;
-    const pt = getCanvasPos(ev);
-    activeStroke = { color: tracePenColor, points: [pt, { x: pt.x + 0.5, y: pt.y + 0.5 }] };
-    userStrokes.push(activeStroke);
-    renderTracingGuide();
-  });
-
-  tracingCanvas.addEventListener('pointermove', (ev) => {
-    if (!isDrawingTrace || !activeStroke) return;
-    ev.preventDefault();
-    activeStroke.points.push(getCanvasPos(ev));
-    renderTracingGuide();
-  });
-
-  function stopTraceDrawing() {
-    isDrawingTrace = false;
-    activeStroke = null;
-  }
-
-  tracingCanvas.addEventListener('pointerup', stopTraceDrawing);
-  tracingCanvas.addEventListener('pointercancel', stopTraceDrawing);
-
-  document.querySelectorAll('#tracingModeTabs .pill-tab').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      playTapTone();
-      currentTracingMode = btn.dataset.tmode;
-      currentTracingIdx = 0;
-      userStrokes = [];
-      document.querySelectorAll('#tracingModeTabs .pill-tab').forEach((b) => {
-        b.classList.toggle('is-active', b === btn);
-      });
-      document.getElementById('tracingFeedback').classList.add('hidden');
-      renderTracingCharList();
-      renderTracingGuide();
-    });
-  });
-
-  document.querySelectorAll('#swatchRow .swatch-btn').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      playTapTone();
-      tracePenColor = btn.dataset.color;
-      document.querySelectorAll('#swatchRow .swatch-btn').forEach((b) => {
-        b.classList.toggle('is-active', b === btn);
-      });
-    });
-  });
-
-  document.getElementById('btnTraceClear').addEventListener('click', () => {
-    playTapTone();
-    userStrokes = [];
-    document.getElementById('tracingFeedback').classList.add('hidden');
-    renderTracingGuide();
-  });
-
-  document.getElementById('btnTraceSpeak').addEventListener('click', () => {
-    const cur = getCurrentTraceItem();
-    speakText(cur.speak, 'ms-MY');
-  });
-
-  document.getElementById('btnTraceVerify').addEventListener('click', () => {
-    const cur = getCurrentTraceItem();
-    const fb = document.getElementById('tracingFeedback');
-    fb.classList.remove('hidden', 'is-success', 'is-error', 'is-info');
-
-    const totalPts = userStrokes.reduce((acc, s) => acc + s.points.length, 0);
-    if (totalPts < 10) {
-      playOopsTone();
-      fb.classList.add('is-info');
-      fb.textContent = 'Cuba ikut garisan putus-putus di kanvas dahulu dengan jari atau tetikus ya!';
-      return;
-    }
-
-    // Semakan bertindih ringan menggunakan kanvas luar skrin
-    const w = tracingCanvas.width;
-    const h = tracingCanvas.height;
-    const guideOff = document.createElement('canvas');
-    guideOff.width = w;
-    guideOff.height = h;
-    const gCtx = guideOff.getContext('2d');
-    const fontPx = Math.round(h * (cur.boxScale || 0.66));
-    const fontFamily = currentTracingMode === 'hijaiyah' ? '"Amiri", serif' : '"Fredoka", sans-serif';
-    gCtx.font = `700 ${fontPx}px ${fontFamily}`;
-    gCtx.textAlign = 'center';
-    gCtx.textBaseline = 'middle';
-    gCtx.lineWidth = 26;
-    gCtx.strokeStyle = '#ffffff';
-    gCtx.fillStyle = '#ffffff';
-    gCtx.fillText(cur.char, w / 2, h / 2 + 8);
-    gCtx.strokeText(cur.char, w / 2, h / 2 + 8);
-
-    const data = gCtx.getImageData(0, 0, w, h).data;
-    let hitCount = 0;
-    userStrokes.forEach((stroke) => {
-      stroke.points.forEach((pt) => {
-        const px = Math.max(0, Math.min(w - 1, Math.round(pt.x)));
-        const py = Math.max(0, Math.min(h - 1, Math.round(pt.y)));
-        const alpha = data[(py * w + px) * 4 + 3];
-        if (alpha > 15) hitCount += 1;
-      });
-    });
-
-    const hitRatio = hitCount / totalPts;
-    if (hitRatio >= 0.25) {
-      playCelebrationChime();
-      const firstClear = !state.completedTracingIds.includes(cur.id);
-      if (firstClear) state.completedTracingIds.push(cur.id);
-      markZoneDone('tracing');
-      addXp(firstClear ? 20 : 8);
-      fb.classList.add('is-success');
-      fb.textContent = firstClear
-        ? `✍️ Lakaran "${cur.name}" kemas! Kamu dapat +20 XP!`
-        : `🌟 Latihan semula "${cur.name}" berjaya! +8 XP.`;
-      renderTracingCharList();
-    } else {
-      playOopsTone();
-      fb.classList.add('is-error');
-      fb.textContent = 'Cuba ikut lebih rapat pada garisan putus-putus ya! Tekan Padam jika mahu cuba lagi.';
-    }
-  });
-
-  // ===================================================================
-  // 5. ZON MISI CERGAS 60 SAAT (GERAK BADAN LUAR SKRIN)
-  // ===================================================================
-  let activeMissionIdx = 0;
-  let activeSecondsLeft = 60;
-  let activeInterval = null;
-  let activeRunning = false;
-
-  function renderActiveMission() {
-    const m = ACTIVE_MISSIONS[activeMissionIdx];
-    document.getElementById('activeMissionCategory').textContent = m.category;
-    document.getElementById('activeMissionCounter').textContent = `Cabaran ${activeMissionIdx + 1} / ${ACTIVE_MISSIONS.length}`;
-    document.getElementById('activeMissionEmoji').textContent = m.emoji;
-    document.getElementById('activeMissionTitle').textContent = m.title;
-    document.getElementById('activeMissionTip').textContent = m.tip;
-    updateActiveTimerVisual();
-  }
-
-  function updateActiveTimerVisual() {
-    document.getElementById('activeTimerSeconds').textContent = String(activeSecondsLeft);
-    const ratio = Math.max(0, Math.min(1, activeSecondsLeft / 60));
-    const offset = RING_CIRCUMFERENCE * (1 - ratio);
-    const ring = document.getElementById('activeRingProgress');
-    ring.style.strokeDasharray = String(RING_CIRCUMFERENCE);
-    ring.style.strokeDashoffset = String(offset);
-    ring.style.stroke = activeSecondsLeft <= 10 ? '#facc15' : '#14b8a6';
-    document.getElementById('btnActiveStart').textContent = activeRunning ? '⏸️ Jeda Pemasa' : '▶️ Mula Pemasa 60s';
-  }
-
-  function stopActiveCountdown() {
-    activeRunning = false;
-    if (activeInterval) {
-      clearInterval(activeInterval);
-      activeInterval = null;
-    }
-    updateActiveTimerVisual();
-  }
-
-  document.getElementById('btnActiveStart').addEventListener('click', () => {
-    playTapTone();
-    if (activeRunning) {
-      stopActiveCountdown();
-      return;
-    }
-    if (activeSecondsLeft <= 0) activeSecondsLeft = 60;
-    activeRunning = true;
-    updateActiveTimerVisual();
-    activeInterval = setInterval(() => {
-      activeSecondsLeft -= 1;
-      if (activeSecondsLeft <= 0) {
-        activeSecondsLeft = 0;
-        stopActiveCountdown();
-        playGentleBell();
-        const fb = document.getElementById('activeFeedback');
-        fb.classList.remove('hidden', 'is-success', 'is-error', 'is-info');
-        fb.classList.add('is-info');
-        fb.textContent = '🔔 Masa 60 saat tamat! Tekan "Saya Dah Buat!" untuk tuntut bonus XP.';
-      } else {
-        updateActiveTimerVisual();
-      }
-    }, 1000);
-  });
-
-  document.getElementById('btnActiveNext').addEventListener('click', () => {
-    playTapTone();
-    stopActiveCountdown();
-    activeSecondsLeft = 60;
-    activeMissionIdx = (activeMissionIdx + 1) % ACTIVE_MISSIONS.length;
-    document.getElementById('activeFeedback').classList.add('hidden');
-    renderActiveMission();
-  });
-
-  document.getElementById('btnActiveDone').addEventListener('click', () => {
-    stopActiveCountdown();
-    playCelebrationChime();
-    state.completedActiveCount += 1;
-    markZoneDone('active');
-    addXp(25);
-    const fb = document.getElementById('activeFeedback');
-    fb.classList.remove('hidden', 'is-success', 'is-error', 'is-info');
-    fb.classList.add('is-success');
-    fb.textContent = '🎉 Hebat! Badan sihat, minda cergas! Kamu dapat +25 XP!';
-    activeSecondsLeft = 60;
-    updateActiveTimerVisual();
-  });
-
-  // ===================================================================
-  // 6. TROFI ALA PLAYSTATION & KUPON HADIAH IBU BAPA
-  // ===================================================================
-  function renderRewardsView() {
-    document.getElementById('rewardsTotalPointsPill').textContent = `🌟 ${state.xp} XP Terkumpul`;
-
-    const tiers = { bronze: [0, 0], silver: [0, 0], gold: [0, 0], platinum: [0, 0] };
-    const grid = document.getElementById('trophyGrid');
-    grid.innerHTML = '';
-
-    TROPHIES.forEach((t) => {
-      const unlocked = state.unlockedTrophies.includes(t.id);
-      tiers[t.tier][1] += 1;
-      if (unlocked) tiers[t.tier][0] += 1;
-
-      const card = document.createElement('div');
-      card.className = `trophy-card is-${t.tier}${unlocked ? ' is-unlocked' : ''}`;
-
-      const badge = document.createElement('div');
-      badge.className = 'trophy-badge';
-      badge.textContent = unlocked ? t.medal : '🔒';
-
-      const body = document.createElement('div');
-      const tierTag = document.createElement('div');
-      tierTag.className = 'trophy-tier-tag';
-      tierTag.textContent = unlocked ? `${t.tier.toUpperCase()} • TERBUKA` : `${t.tier.toUpperCase()} • TERKUNCI`;
-
-      const name = document.createElement('div');
-      name.className = 'trophy-name';
-      name.textContent = t.title;
-
-      const desc = document.createElement('div');
-      desc.className = 'trophy-desc';
-      desc.textContent = t.desc;
-
-      body.appendChild(tierTag);
-      body.appendChild(name);
-      body.appendChild(desc);
-      card.appendChild(badge);
-      card.appendChild(body);
-      grid.appendChild(card);
-    });
-
-    document.getElementById('countBronze').textContent = `${tiers.bronze[0]} / ${tiers.bronze[1]}`;
-    document.getElementById('countSilver').textContent = `${tiers.silver[0]} / ${tiers.silver[1]}`;
-    document.getElementById('countGold').textContent = `${tiers.gold[0]} / ${tiers.gold[1]}`;
-    document.getElementById('countPlatinum').textContent = `${tiers.platinum[0]} / ${tiers.platinum[1]}`;
-
-    const availableXp = Math.max(0, state.xp - state.spentXp);
-    document.getElementById('redeemablePointsText').textContent = `${availableXp} XP`;
-
-    const couponGrid = document.getElementById('couponGrid');
-    couponGrid.innerHTML = '';
-    state.coupons.forEach((c) => {
-      const card = document.createElement('div');
-      card.className = 'coupon-card';
-
-      const info = document.createElement('div');
-      info.className = 'coupon-info';
-      const emo = document.createElement('span');
-      emo.className = 'coupon-emoji';
-      emo.textContent = c.emoji || '🎁';
-
-      const txt = document.createElement('div');
-      const title = document.createElement('div');
-      title.className = 'coupon-title';
-      title.textContent = c.title;
-      const cost = document.createElement('div');
-      cost.className = 'coupon-cost';
-      cost.textContent = `${c.cost} XP`;
-
-      txt.appendChild(title);
-      txt.appendChild(cost);
-      info.appendChild(emo);
-      info.appendChild(txt);
-
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'btn btn-gold btn-sm';
-      btn.textContent = '🎁 Tebus';
-      btn.disabled = availableXp < c.cost;
-      btn.addEventListener('click', () => {
-        const curAvail = Math.max(0, state.xp - state.spentXp);
-        if (curAvail < c.cost) return;
-        state.spentXp += c.cost;
-        const stamp = new Date().toLocaleTimeString('ms-MY', { hour: '2-digit', minute: '2-digit' });
-        state.redeemedHistory.unshift(`${c.emoji} ${c.title} (${c.cost} XP) — ${getTodayKey()} ${stamp}`);
-        state.redeemedHistory = state.redeemedHistory.slice(0, 12);
-        saveState();
-        playCelebrationChime();
-        renderRewardsView();
-      });
-
-      card.appendChild(info);
-      card.appendChild(btn);
-      couponGrid.appendChild(card);
-    });
-
-    const logList = document.getElementById('redeemedLogList');
-    logList.innerHTML = '';
-    if (state.redeemedHistory.length === 0) {
-      const li = document.createElement('li');
-      li.textContent = 'Belum ada kupon ditebus. Kumpul XP dan pilih ganjaran bersama ibu bapa!';
-      logList.appendChild(li);
-    } else {
-      state.redeemedHistory.forEach((entry) => {
-        const li = document.createElement('li');
-        li.textContent = entry;
-        logList.appendChild(li);
-      });
-    }
-  }
-
-  // ===================================================================
-  // 7. KAWALAN SCREEN TIME LEMBUT & MOD KUNCI PIN PILIHAN
-  // ===================================================================
-  let sessionRemainingSec = (state.screenTimeLimitMins || 20) * 60;
-  let sessionTimerPaused = false;
-  let timeoutModalShown = false;
-
-  function formatMmSs(totalSec) {
-    const safe = Math.max(0, totalSec);
-    const m = String(Math.floor(safe / 60)).padStart(2, '0');
-    const s = String(safe % 60).padStart(2, '0');
-    return `${m}:${s}`;
-  }
-
-  function updateSessionTimerHud() {
-    const pill = document.getElementById('hudTimerPill');
-    const txt = document.getElementById('hudTimerText');
-    txt.textContent = formatMmSs(sessionRemainingSec);
-    pill.classList.toggle('is-warning', sessionRemainingSec <= 120);
-  }
-
-  function handleSessionTimeout() {
-    if (timeoutModalShown) return;
-    timeoutModalShown = true;
-    sessionTimerPaused = true;
-    playGentleBell();
-
-    if (state.hardLockOnTimeout) {
-      document.getElementById('hardLockPinInput').value = '';
-      document.getElementById('hardLockError').classList.add('hidden');
-      document.getElementById('hardLockModal').classList.remove('hidden');
-    } else {
-      document.getElementById('softTimeoutModal').classList.remove('hidden');
-    }
-  }
-
   setInterval(() => {
-    if (sessionTimerPaused) return;
+    const modalBlocking = !document.getElementById('avatarOverlay').classList.contains('hidden') ||
+      !document.getElementById('parentModal').classList.contains('hidden') ||
+      !document.getElementById('restOverlay').classList.contains('hidden');
+    if (timerPaused || modalBlocking) return;
+
     if (sessionRemainingSec > 0) {
       sessionRemainingSec -= 1;
-      updateSessionTimerHud();
-      if (sessionRemainingSec <= 0) {
-        handleSessionTimeout();
+      updateHud();
+      if (sessionRemainingSec <= 0 && !timeoutShown) {
+        timeoutShown = true;
+        timerPaused = true;
+        playGentleBell();
+        if (state.hardLockOnTimeout) {
+          document.getElementById('hardLockPinInput').value = '';
+          document.getElementById('hardLockError').classList.add('hidden');
+          openModal('hardLockModal');
+        } else {
+          openModal('softTimeoutModal');
+        }
       }
     }
   }, 1000);
 
   document.getElementById('btnSoftRest').addEventListener('click', () => {
-    playTapTone();
-    document.getElementById('softTimeoutModal').classList.add('hidden');
-    document.getElementById('restOverlay').classList.remove('hidden');
-    sessionTimerPaused = true;
+    playPop();
+    closeModal('softTimeoutModal');
+    openModal('restOverlay');
   });
 
   document.getElementById('btnSoftExtend').addEventListener('click', () => {
-    playTapTone();
-    document.getElementById('softTimeoutModal').classList.add('hidden');
+    playPop();
+    closeModal('softTimeoutModal');
     sessionRemainingSec = 5 * 60;
-    timeoutModalShown = false;
-    sessionTimerPaused = false;
-    updateSessionTimerHud();
+    timeoutShown = false;
+    timerPaused = false;
+    updateHud();
   });
 
-  document.getElementById('btnRestResumeNew').addEventListener('click', () => {
-    playTapTone();
-    document.getElementById('restOverlay').classList.add('hidden');
+  document.getElementById('btnRestResume').addEventListener('click', () => {
+    playPop();
+    closeModal('restOverlay');
     sessionRemainingSec = (state.screenTimeLimitMins || 20) * 60;
-    timeoutModalShown = false;
-    sessionTimerPaused = false;
-    updateSessionTimerHud();
+    timeoutShown = false;
+    timerPaused = false;
+    updateHud();
   });
 
   document.getElementById('btnHardLockUnlock').addEventListener('click', () => {
-    const val = document.getElementById('hardLockPinInput').value.trim();
+    const pin = document.getElementById('hardLockPinInput').value.trim();
     const err = document.getElementById('hardLockError');
-    if (val === (state.parentPin || '1234')) {
-      playCelebrationChime();
+    if (pin === (state.parentPin || '1234')) {
+      playCheer();
       err.classList.add('hidden');
-      document.getElementById('hardLockModal').classList.add('hidden');
+      closeModal('hardLockModal');
       sessionRemainingSec = (state.screenTimeLimitMins || 20) * 60;
-      timeoutModalShown = false;
-      sessionTimerPaused = false;
-      updateSessionTimerHud();
+      timeoutShown = false;
+      timerPaused = false;
+      updateHud();
     } else {
-      playOopsTone();
+      playOops();
       err.classList.remove('hidden');
     }
   });
 
-  // ===================================================================
-  // 8. ZON IBU BAPA (BER-PIN + EDITOR KUPON + TETAPAN)
-  // ===================================================================
-  let draftLimitMins = state.screenTimeLimitMins || 20;
+  document.getElementById('btnSoundToggle').addEventListener('click', () => {
+    state.soundEnabled = !state.soundEnabled;
+    saveState();
+    updateHud();
+    if (state.soundEnabled) playPop();
+  });
 
-  function renderParentCouponEditor() {
-    const list = document.getElementById('parentCouponList');
-    list.innerHTML = '';
+  // ===================================================================
+  // 1. AVATAR CREATOR & DAILY CHECK-IN MOOD
+  // ===================================================================
+  const avDraft = {
+    name: state.avatar.name || 'Juara Cilik',
+    gender: state.avatar.gender || 'boy',
+    headwear: state.avatar.headwear || 'kopiah',
+    shirtColor: state.avatar.shirtColor || '#2563eb',
+    pet: state.avatar.pet || 'cat',
+    mood: state.lastMood || 'happy'
+  };
 
+  function renderAvatarPreview() {
+    const cvs = document.getElementById('avPreviewCanvas');
+    const c = cvs.getContext('2d');
+    const w = cvs.width;
+    const h = cvs.height;
+    c.clearRect(0, 0, w, h);
+
+    // Latar bulatan comel
+    c.fillStyle = '#0f172a';
+    c.beginPath();
+    c.arc(w / 2, h / 2, 74, 0, Math.PI * 2);
+    c.fill();
+    c.strokeStyle = '#14b8a6';
+    c.lineWidth = 3;
+    c.stroke();
+
+    c.save();
+    c.translate(w / 2 - 12, h / 2 + 12);
+    c.scale(1.85, 1.85);
+
+    // Baju
+    c.fillStyle = avDraft.shirtColor;
+    c.beginPath();
+    if (typeof c.roundRect === 'function') c.roundRect(-11, -7, 22, 16, 6);
+    else c.rect(-11, -7, 22, 16);
+    c.fill();
+    c.strokeStyle = '#0f172a';
+    c.lineWidth = 1.6;
+    c.stroke();
+
+    if (avDraft.headwear === 'tudung') {
+      c.fillStyle = '#14b8a6';
+      c.beginPath();
+      c.arc(0, -14, 14, Math.PI * 0.9, Math.PI * 2.1);
+      c.lineTo(13, 3);
+      c.quadraticCurveTo(0, 7, -13, 3);
+      c.closePath();
+      c.fill();
+      c.stroke();
+    }
+
+    c.fillStyle = '#fde68a';
+    c.beginPath();
+    c.arc(0, -14, 11, 0, Math.PI * 2);
+    c.fill();
+    c.stroke();
+
+    c.fillStyle = '#0f172a';
+    c.beginPath();
+    c.arc(-3.5, -15, 1.7, 0, Math.PI * 2);
+    c.arc(3.5, -15, 1.7, 0, Math.PI * 2);
+    c.fill();
+
+    if (avDraft.headwear === 'kopiah') {
+      c.fillStyle = '#f8fafc';
+      c.beginPath();
+      if (typeof c.roundRect === 'function') c.roundRect(-10, -28, 20, 8, 3);
+      else c.rect(-10, -28, 20, 8);
+      c.fill();
+      c.stroke();
+    } else if (avDraft.headwear === 'topi') {
+      c.fillStyle = '#facc15';
+      c.beginPath();
+      c.arc(0, -19, 11.5, Math.PI, Math.PI * 2);
+      c.fill();
+      c.stroke();
+    }
+    c.restore();
+
+    // Pet preview di sebelah kanan
+    c.save();
+    c.translate(w / 2 + 38, h / 2 + 28);
+    c.font = '32px serif';
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    c.fillText(avDraft.pet === 'bird' ? '🐦' : '🐱', 0, 0);
+    c.restore();
+
+    const petLabel = avDraft.pet === 'bird' ? 'Burung' : 'Kucing';
+    document.getElementById('avPreviewCaption').textContent = `${avDraft.name || 'Juara Cilik'} & ${petLabel}`;
+  }
+
+  function initAvatarCreatorUi() {
+    const colorRow = document.getElementById('avColorRow');
+    colorRow.innerHTML = '';
+    Data.SHIRT_COLORS.forEach((col) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = `swatch-btn${col.hex === avDraft.shirtColor ? ' is-active' : ''}`;
+      b.style.background = col.hex;
+      b.setAttribute('aria-label', col.name);
+      b.addEventListener('click', () => {
+        playPop();
+        avDraft.shirtColor = col.hex;
+        colorRow.querySelectorAll('.swatch-btn').forEach((x) => x.classList.toggle('is-active', x === b));
+        renderAvatarPreview();
+      });
+      colorRow.appendChild(b);
+    });
+
+    document.getElementById('avInputName').addEventListener('input', (e) => {
+      avDraft.name = e.target.value.trim() || 'Juara Cilik';
+      renderAvatarPreview();
+    });
+
+    document.querySelectorAll('#avGenderRow .pill-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        playPop();
+        avDraft.gender = btn.dataset.gender;
+        document.querySelectorAll('#avGenderRow .pill-btn').forEach((x) => x.classList.toggle('is-active', x === btn));
+        if (avDraft.gender === 'girl' && avDraft.headwear === 'kopiah') {
+          avDraft.headwear = 'tudung';
+        } else if (avDraft.gender === 'boy' && avDraft.headwear === 'tudung') {
+          avDraft.headwear = 'kopiah';
+        }
+        document.querySelectorAll('#avHeadRow .pill-btn').forEach((x) => {
+          x.classList.toggle('is-active', x.dataset.head === avDraft.headwear);
+        });
+        renderAvatarPreview();
+      });
+    });
+
+    document.querySelectorAll('#avHeadRow .pill-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        playPop();
+        avDraft.headwear = btn.dataset.head;
+        document.querySelectorAll('#avHeadRow .pill-btn').forEach((x) => x.classList.toggle('is-active', x === btn));
+        renderAvatarPreview();
+      });
+    });
+
+    document.querySelectorAll('#avPetRow .pill-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        playPop();
+        avDraft.pet = btn.dataset.pet;
+        document.querySelectorAll('#avPetRow .pill-btn').forEach((x) => x.classList.toggle('is-active', x === btn));
+        renderAvatarPreview();
+      });
+    });
+
+    document.querySelectorAll('#avMoodGrid .pill-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        playPop();
+        avDraft.mood = btn.dataset.mood;
+        document.querySelectorAll('#avMoodGrid .pill-btn').forEach((x) => x.classList.toggle('is-active', x === btn));
+      });
+    });
+
+    document.getElementById('btnSaveAvatar').addEventListener('click', () => {
+      const nameVal = document.getElementById('avInputName').value.trim() || 'Juara Cilik';
+      state.avatarCreated = true;
+      state.avatar = {
+        name: nameVal,
+        gender: avDraft.gender,
+        headwear: avDraft.headwear,
+        shirtColor: avDraft.shirtColor,
+        pet: avDraft.pet
+      };
+      state.lastMood = avDraft.mood;
+      const today = getTodayKey();
+      if (!state.checkInDays.includes(today)) {
+        state.checkInDays.push(today);
+        state.xp += 10;
+      }
+      saveState();
+      playCheer();
+      closeModal('avatarOverlay');
+      evaluateTrophies();
+      updateHud();
+    });
+
+    renderAvatarPreview();
+  }
+
+  // Daily Check-In Modal
+  let modalMoodChoice = state.lastMood || 'happy';
+  function openCheckInModal() {
+    modalMoodChoice = state.lastMood || 'happy';
+    document.querySelectorAll('#modalMoodGrid .mood-tile').forEach((t) => {
+      t.classList.toggle('is-selected', t.dataset.mood === modalMoodChoice);
+    });
+    const today = getTodayKey();
+    const done = state.checkInDays.includes(today);
+    const btn = document.getElementById('btnClaimCheckIn');
+    const msg = document.getElementById('checkInModalMsg');
+    btn.disabled = done;
+    btn.textContent = done ? '✅ Sudah Check-In Hari Ini' : '✨ Check-In Hari Ini (+10 XP)';
+    msg.textContent = done
+      ? `Check-In hari ini (${today}) selesai! Jumlah hari aktif: ${state.checkInDays.length}.`
+      : 'Pilih mood kamu dan tekan Check-In untuk bonus +10 XP!';
+    openModal('checkInModal');
+  }
+
+  document.getElementById('btnOpenCheckIn').addEventListener('click', () => { playPop(); openCheckInModal(); });
+  document.getElementById('btnCloseCheckIn').addEventListener('click', () => { playPop(); closeModal('checkInModal'); });
+
+  document.querySelectorAll('#modalMoodGrid .mood-tile').forEach((tile) => {
+    tile.addEventListener('click', () => {
+      playPop();
+      modalMoodChoice = tile.dataset.mood;
+      state.lastMood = modalMoodChoice;
+      saveState();
+      updateHud();
+      document.querySelectorAll('#modalMoodGrid .mood-tile').forEach((x) => {
+        x.classList.toggle('is-selected', x === tile);
+      });
+    });
+  });
+
+  document.getElementById('btnClaimCheckIn').addEventListener('click', () => {
+    const today = getTodayKey();
+    if (state.checkInDays.includes(today)) return;
+    state.checkInDays.push(today);
+    state.lastMood = modalMoodChoice;
+    saveState();
+    playCheer();
+    grantXp(10);
+    openCheckInModal();
+  });
+
+  // ===================================================================
+  // 2. SURAU KAMPUNG (AUDIO QARI .MP3 SEBENAR + DOA + TERTIB WUDUK)
+  // ===================================================================
+  const qariAudio = new Audio();
+  let currentSurahIdx = 0;
+  let repeat3Enabled = false;
+  let playQueue = [];
+  let queuePos = 0;
+  let ayahRepeatLeft = 0;
+  let activePlayingGlobalId = null;
+
+  function stopQariAudio() {
+    qariAudio.pause();
+    qariAudio.currentTime = 0;
+    playQueue = [];
+    queuePos = 0;
+    ayahRepeatLeft = 0;
+    activePlayingGlobalId = null;
+    document.getElementById('surauAudioStatus').textContent = 'Audio Qari Mishary Alafasy (.mp3)';
+    highlightPlayingAyah();
+  }
+
+  function highlightPlayingAyah() {
+    document.querySelectorAll('#surauAyahList .ayah-card').forEach((card) => {
+      const gid = Number(card.dataset.gid);
+      card.classList.toggle('is-playing', gid === activePlayingGlobalId);
+    });
+  }
+
+  function playAyahGlobalId(globalId) {
+    activePlayingGlobalId = globalId;
+    highlightPlayingAyah();
+    document.getElementById('surauAudioStatus').textContent = `⏳ Memuatkan bacaan Qari (Ayat #${globalId})...`;
+    qariAudio.src = `${Data.QARI_CDN}${globalId}.mp3`;
+    qariAudio.play().then(() => {
+      const repNote = repeat3Enabled ? ` • Ulang (${4 - ayahRepeatLeft}/3)` : '';
+      document.getElementById('surauAudioStatus').textContent = `🔊 Sedang dibaca oleh Qari Mishary Alafasy${repNote}`;
+      state.surauCompletedCount += 1;
+      saveState();
+      evaluateTrophies();
+    }).catch(() => {
+      document.getElementById('surauAudioStatus').textContent = '⚠️ Audio memerlukan sambungan internet aktif ke CDN Qari.';
+    });
+  }
+
+  qariAudio.addEventListener('ended', () => {
+    if (ayahRepeatLeft > 1) {
+      ayahRepeatLeft -= 1;
+      playAyahGlobalId(activePlayingGlobalId);
+      return;
+    }
+    if (playQueue.length > 0 && queuePos + 1 < playQueue.length) {
+      queuePos += 1;
+      ayahRepeatLeft = repeat3Enabled ? 3 : 1;
+      playAyahGlobalId(playQueue[queuePos]);
+      return;
+    }
+    activePlayingGlobalId = null;
+    highlightPlayingAyah();
+    document.getElementById('surauAudioStatus').textContent = '✅ Bacaan selesai! Barakallahu fiikum.';
+    grantXp(10);
+  });
+
+  function renderSurauSurahPanel() {
+    const tabsWrap = document.getElementById('surauSurahTabs');
+    tabsWrap.innerHTML = '';
+    Data.SURAHS.forEach((s, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `pill-btn${idx === currentSurahIdx ? ' is-active' : ''}`;
+      btn.textContent = s.title;
+      btn.addEventListener('click', () => {
+        playPop();
+        stopQariAudio();
+        currentSurahIdx = idx;
+        renderSurauSurahPanel();
+      });
+      tabsWrap.appendChild(btn);
+    });
+
+    const surah = Data.SURAHS[currentSurahIdx];
+    const listWrap = document.getElementById('surauAyahList');
+    listWrap.innerHTML = '';
+
+    surah.ayat.forEach((a) => {
+      const card = document.createElement('div');
+      card.className = 'ayah-card';
+      card.dataset.gid = String(a.globalId);
+
+      const top = document.createElement('div');
+      top.className = 'ayah-top';
+
+      const tag = document.createElement('span');
+      tag.className = 'zone-chip';
+      tag.textContent = `${surah.title} • Ayat ${a.num}`;
+
+      const playBtn = document.createElement('button');
+      playBtn.type = 'button';
+      playBtn.className = 'btn btn-blue btn-sm';
+      playBtn.textContent = '🔊 Dengar Ayat';
+      playBtn.addEventListener('click', () => {
+        playQueue = [];
+        queuePos = 0;
+        ayahRepeatLeft = repeat3Enabled ? 3 : 1;
+        playAyahGlobalId(a.globalId);
+      });
+
+      top.appendChild(tag);
+      top.appendChild(playBtn);
+
+      const ar = document.createElement('div');
+      ar.className = 'ayah-ar';
+      ar.setAttribute('dir', 'rtl');
+      ar.setAttribute('lang', 'ar');
+      ar.textContent = a.ar;
+
+      const rumi = document.createElement('div');
+      rumi.className = 'ayah-rumi';
+      rumi.textContent = a.rumi;
+
+      const ms = document.createElement('div');
+      ms.className = 'ayah-ms';
+      ms.textContent = a.ms;
+
+      card.appendChild(top);
+      card.appendChild(ar);
+      card.appendChild(rumi);
+      card.appendChild(ms);
+      listWrap.appendChild(card);
+    });
+
+    highlightPlayingAyah();
+  }
+
+  function renderSurauDoaPanel() {
+    const wrap = document.getElementById('surauDoaList');
+    wrap.innerHTML = '';
+    Data.DOAS.forEach((d) => {
+      const card = document.createElement('div');
+      card.className = 'doa-card';
+
+      const title = document.createElement('h4');
+      title.style.margin = '0 0 6px';
+      title.style.color = '#facc15';
+      title.textContent = d.title;
+
+      const ar = document.createElement('div');
+      ar.className = 'ayah-ar';
+      ar.setAttribute('dir', 'rtl');
+      ar.textContent = d.ar;
+
+      const rumi = document.createElement('div');
+      rumi.className = 'ayah-rumi';
+      rumi.textContent = d.rumi;
+
+      const ms = document.createElement('div');
+      ms.className = 'ayah-ms';
+      ms.textContent = d.ms;
+
+      const tip = document.createElement('div');
+      tip.className = 'adab-note-box';
+      tip.textContent = `💡 Adab: ${d.tip}`;
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn btn-teal btn-sm';
+      btn.textContent = '🤲 Saya Sudah Baca Doa (+10 XP)';
+      btn.addEventListener('click', () => {
+        playBling();
+        state.surauCompletedCount += 1;
+        grantXp(10);
+        btn.disabled = true;
+        btn.textContent = '✓ Alhamdulillah (+10 XP)';
+      });
+
+      card.appendChild(title);
+      card.appendChild(ar);
+      card.appendChild(rumi);
+      card.appendChild(ms);
+      card.appendChild(tip);
+      card.appendChild(btn);
+      wrap.appendChild(card);
+    });
+  }
+
+  // Tertib Wuduk Scramble
+  let wudukBank = [];
+  let wudukBuilt = [];
+
+  function initWudukScramble() {
+    const items = Data.WUDUK_STEPS.map((text, idx) => ({ idx, text }));
+    wudukBank = Data.shuffleWithRng(items, Math.random);
+    if (wudukBank.every((item, i) => item.idx === i)) wudukBank.reverse();
+    wudukBuilt = [];
+    document.getElementById('wudukFeedback').classList.add('hidden');
+    renderWudukScramble();
+  }
+
+  function renderWudukScramble() {
+    const builtEl = document.getElementById('wudukBuilt');
+    const bankEl = document.getElementById('wudukBank');
+    builtEl.innerHTML = '';
+    bankEl.innerHTML = '';
+
+    wudukBuilt.forEach((item, pos) => {
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'word-chip is-placed';
+      chip.textContent = item.text;
+      chip.addEventListener('click', () => {
+        playPop();
+        wudukBank.push(wudukBuilt.splice(pos, 1)[0]);
+        renderWudukScramble();
+      });
+      builtEl.appendChild(chip);
+    });
+
+    wudukBank.forEach((item, pos) => {
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'word-chip';
+      chip.textContent = item.text;
+      chip.addEventListener('click', () => {
+        playPop();
+        wudukBuilt.push(wudukBank.splice(pos, 1)[0]);
+        renderWudukScramble();
+      });
+      bankEl.appendChild(chip);
+    });
+  }
+
+  document.getElementById('btnSurauPlayAll').addEventListener('click', () => {
+    const surah = Data.SURAHS[currentSurahIdx];
+    playQueue = surah.ayat.map((a) => a.globalId);
+    queuePos = 0;
+    ayahRepeatLeft = repeat3Enabled ? 3 : 1;
+    playAyahGlobalId(playQueue[0]);
+  });
+
+  document.getElementById('btnSurauRepeat3').addEventListener('click', () => {
+    playPop();
+    repeat3Enabled = !repeat3Enabled;
+    const btn = document.getElementById('btnSurauRepeat3');
+    btn.setAttribute('aria-pressed', repeat3Enabled ? 'true' : 'false');
+    btn.textContent = repeat3Enabled ? '🔁 Ulang 3x: HIDUP' : '🔁 Ulang 3x: MATI';
+    btn.classList.toggle('btn-gold', repeat3Enabled);
+    btn.classList.toggle('btn-outline', !repeat3Enabled);
+  });
+
+  document.getElementById('btnSurauStop').addEventListener('click', () => {
+    playPop();
+    stopQariAudio();
+  });
+
+  document.querySelectorAll('#surauMainTabs .pill-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      playPop();
+      const target = btn.dataset.st;
+      document.querySelectorAll('#surauMainTabs .pill-btn').forEach((b) => b.classList.toggle('is-active', b === btn));
+      document.getElementById('surauPanelSurah').classList.toggle('hidden', target !== 'surah');
+      document.getElementById('surauPanelDoa').classList.toggle('hidden', target !== 'doa');
+      document.getElementById('surauPanelWuduk').classList.toggle('hidden', target !== 'wuduk');
+    });
+  });
+
+  document.getElementById('btnWudukUndo').addEventListener('click', () => {
+    if (!wudukBuilt.length) return;
+    playPop();
+    wudukBank.push(wudukBuilt.pop());
+    renderWudukScramble();
+  });
+  document.getElementById('btnWudukReset').addEventListener('click', () => {
+    playPop();
+    initWudukScramble();
+  });
+  document.getElementById('btnWudukCheck').addEventListener('click', () => {
+    const fb = document.getElementById('wudukFeedback');
+    fb.classList.remove('hidden', 'is-success', 'is-error', 'is-info');
+    if (wudukBuilt.length < Data.WUDUK_STEPS.length) {
+      playOops();
+      fb.classList.add('is-info');
+      fb.textContent = 'Susun kesemua 6 langkah wuduk dahulu ya!';
+      return;
+    }
+    const ok = wudukBuilt.every((item, idx) => item.idx === idx);
+    if (ok) {
+      playCheer();
+      state.surauCompletedCount += 1;
+      grantXp(25);
+      fb.classList.add('is-success');
+      fb.textContent = '💧 Alhamdulillah! Tertib Wuduk tepat sekali! Kamu dapat +25 XP!';
+    } else {
+      playOops();
+      fb.classList.add('is-error');
+      fb.textContent = 'Cuba semak nombor dan susunan anggota wuduk dari muka hingga kaki.';
+    }
+  });
+
+  function openSurauModal() {
+    renderSurauSurahPanel();
+    renderSurauDoaPanel();
+    initWudukScramble();
+    openModal('surauModal');
+  }
+
+  document.getElementById('btnCloseSurau').addEventListener('click', () => {
+    playPop();
+    stopQariAudio();
+    closeModal('surauModal');
+  });
+
+  // ===================================================================
+  // 3. SEKOLAH ILMU (PENJANA MATEMATIK TANPA HAD & DAILY SEED)
+  // ===================================================================
+  let schoolSubject = 'math';
+  let schoolQuestions = [];
+  let schoolIdx = 0;
+  let schoolScore = 0;
+  let schoolOutcomes = [];
+  let schoolAnswered = false;
+
+  function buildAnalogClockSvg(hour, minute) {
+    const hourAngle = ((hour % 12) + minute / 60) * 30;
+    const minAngle = minute * 6;
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', '0 0 120 120');
+    svg.setAttribute('width', '118');
+    svg.setAttribute('height', '118');
+    svg.setAttribute('aria-label', `Jam analog menunjukkan pukul ${hour}:${String(minute).padStart(2, '0')}`);
+
+    const face = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    face.setAttribute('cx', '60');
+    face.setAttribute('cy', '60');
+    face.setAttribute('r', '52');
+    face.setAttribute('fill', '#0f172a');
+    face.setAttribute('stroke', '#facc15');
+    face.setAttribute('stroke-width', '4');
+    svg.appendChild(face);
+
+    for (let h = 1; h <= 12; h++) {
+      const ang = ((h * 30) - 90) * Math.PI / 180;
+      const tx = 60 + Math.cos(ang) * 40;
+      const ty = 60 + Math.sin(ang) * 40;
+      const txt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      txt.setAttribute('x', String(tx));
+      txt.setAttribute('y', String(ty));
+      txt.setAttribute('fill', '#e2e8f0');
+      txt.setAttribute('font-size', '9');
+      txt.setAttribute('font-weight', '700');
+      txt.setAttribute('text-anchor', 'middle');
+      txt.setAttribute('dominant-baseline', 'central');
+      txt.textContent = String(h);
+      svg.appendChild(txt);
+    }
+
+    const minHand = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    minHand.setAttribute('x1', '60');
+    minHand.setAttribute('y1', '60');
+    minHand.setAttribute('x2', '60');
+    minHand.setAttribute('y2', '24');
+    minHand.setAttribute('stroke', '#14b8a6');
+    minHand.setAttribute('stroke-width', '3.5');
+    minHand.setAttribute('stroke-linecap', 'round');
+    minHand.setAttribute('transform', `rotate(${minAngle} 60 60)`);
+    svg.appendChild(minHand);
+
+    const hrHand = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    hrHand.setAttribute('x1', '60');
+    hrHand.setAttribute('y1', '60');
+    hrHand.setAttribute('x2', '60');
+    hrHand.setAttribute('y2', '34');
+    hrHand.setAttribute('stroke', '#facc15');
+    hrHand.setAttribute('stroke-width', '5');
+    hrHand.setAttribute('stroke-linecap', 'round');
+    hrHand.setAttribute('transform', `rotate(${hourAngle} 60 60)`);
+    svg.appendChild(hrHand);
+
+    const centerDot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    centerDot.setAttribute('cx', '60');
+    centerDot.setAttribute('cy', '60');
+    centerDot.setAttribute('r', '4');
+    centerDot.setAttribute('fill', '#ffffff');
+    svg.appendChild(centerDot);
+
+    return svg;
+  }
+
+  function startSchoolRound(subject) {
+    schoolSubject = subject || schoolSubject;
+    document.querySelectorAll('#schoolSubjectTabs .pill-btn').forEach((b) => {
+      b.classList.toggle('is-active', b.dataset.sub === schoolSubject);
+    });
+
+    const today = getTodayKey();
+    schoolQuestions = Data.getDailyQuizSet(schoolSubject, today, 5);
+    schoolIdx = 0;
+    schoolScore = 0;
+    schoolOutcomes = new Array(schoolQuestions.length).fill('pending');
+
+    document.getElementById('schoolDailySeedBadge').textContent =
+      schoolSubject === 'math' ? '♾️ Penjana Tanpa Had' : `🌱 Set Harian (${today})`;
+    document.getElementById('schoolBody').classList.remove('hidden');
+    document.getElementById('schoolSummary').classList.add('hidden');
+    renderSchoolQuestion();
+  }
+
+  function renderSchoolQuestion() {
+    const q = schoolQuestions[schoolIdx];
+    schoolAnswered = false;
+    document.getElementById('schoolScore').textContent = `Skor: ${schoolScore} / ${schoolQuestions.length}`;
+
+    const dots = document.getElementById('schoolDots');
+    dots.innerHTML = '';
+    schoolOutcomes.forEach((st, i) => {
+      const d = document.createElement('span');
+      d.className = 'q-dot';
+      if (st === 'correct') d.classList.add('is-correct');
+      else if (st === 'wrong') d.classList.add('is-wrong');
+      else if (i === schoolIdx) d.classList.add('is-current');
+      dots.appendChild(d);
+    });
+
+    document.getElementById('schoolTopic').textContent = `Soalan ${schoolIdx + 1}/${schoolQuestions.length} • ${q.topic}`;
+    document.getElementById('schoolQuestion').textContent = q.q;
+
+    const clockWrap = document.getElementById('schoolClockWrap');
+    clockWrap.innerHTML = '';
+    if (q.clock) {
+      clockWrap.classList.remove('hidden');
+      clockWrap.appendChild(buildAnalogClockSvg(q.clock.hour, q.clock.minute));
+    } else {
+      clockWrap.classList.add('hidden');
+    }
+
+    document.getElementById('schoolFeedback').classList.add('hidden');
+    document.getElementById('btnSchoolNext').classList.add('hidden');
+
+    const optWrap = document.getElementById('schoolOptions');
+    optWrap.innerHTML = '';
+    q.opts.forEach((text, i) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'quiz-opt-btn';
+      btn.textContent = text;
+      btn.addEventListener('click', () => handleSchoolAnswer(i));
+      optWrap.appendChild(btn);
+    });
+  }
+
+  function handleSchoolAnswer(chosen) {
+    if (schoolAnswered) return;
+    schoolAnswered = true;
+    const q = schoolQuestions[schoolIdx];
+    const btns = document.querySelectorAll('#schoolOptions .quiz-opt-btn');
+    btns.forEach((b, idx) => {
+      b.disabled = true;
+      if (idx === q.ans) b.classList.add('is-correct');
+      else if (idx === chosen) b.classList.add('is-wrong');
+    });
+
+    const fb = document.getElementById('schoolFeedback');
+    fb.classList.remove('hidden', 'is-success', 'is-error');
+    if (chosen === q.ans) {
+      schoolScore += 1;
+      schoolOutcomes[schoolIdx] = 'correct';
+      playBling();
+      fb.classList.add('is-success');
+      fb.textContent = `✅ Betul! ${q.exp}`;
+    } else {
+      schoolOutcomes[schoolIdx] = 'wrong';
+      playOops();
+      fb.classList.add('is-error');
+      fb.textContent = `💡 Jawapan tepat ialah "${q.opts[q.ans]}". ${q.exp}`;
+    }
+
+    document.getElementById('schoolScore').textContent = `Skor: ${schoolScore} / ${schoolQuestions.length}`;
+    const nextBtn = document.getElementById('btnSchoolNext');
+    nextBtn.textContent = schoolIdx + 1 >= schoolQuestions.length ? 'Lihat Keputusan 🏆' : 'Soalan Seterusnya ➔';
+    nextBtn.classList.remove('hidden');
+  }
+
+  document.getElementById('btnSchoolNext').addEventListener('click', () => {
+    playPop();
+    if (schoolIdx + 1 < schoolQuestions.length) {
+      schoolIdx += 1;
+      renderSchoolQuestion();
+    } else {
+      document.getElementById('schoolBody').classList.add('hidden');
+      document.getElementById('schoolSummary').classList.remove('hidden');
+      const bonus = schoolScore >= 3 ? 30 : 15;
+      state.schoolCompletedRounds += 1;
+      grantXp(bonus);
+      playCheer();
+      document.getElementById('schoolSummaryTitle').textContent =
+        schoolScore >= 4 ? 'Cemerlang, Pelajar Pintar!' : 'Usaha Yang Bagus!';
+      document.getElementById('schoolSummaryDesc').textContent =
+        `Skor kamu ${schoolScore} / ${schoolQuestions.length}. Kamu menerima +${bonus} XP!`;
+    }
+  });
+
+  document.querySelectorAll('#schoolSubjectTabs .pill-btn').forEach((b) => {
+    b.addEventListener('click', () => { playPop(); startSchoolRound(b.dataset.sub); });
+  });
+  document.getElementById('btnSchoolReplay').addEventListener('click', () => { playPop(); startSchoolRound(schoolSubject); });
+  document.getElementById('btnCloseSchool').addEventListener('click', () => { playPop(); closeModal('schoolModal'); });
+
+  // ===================================================================
+  // 4. PONDOK SENI (TRACING CANVAS TOUCH-ACTION: NONE)
+  // ===================================================================
+  let artMode = 'hijaiyah';
+  let artIdx = 0;
+  let artColor = '#facc15';
+  let artDrawing = false;
+  let artStrokes = [];
+  let artCurrentStroke = null;
+  const artCanvas = document.getElementById('artTracingCanvas');
+  const artCtx = artCanvas.getContext('2d');
+
+  function getCurrentArtItem() {
+    return Data.TRACING_SETS[artMode][artIdx];
+  }
+
+  function renderArtCharList() {
+    const list = Data.TRACING_SETS[artMode];
+    const grid = document.getElementById('artCharList');
+    grid.innerHTML = '';
+    list.forEach((item, idx) => {
+      const done = state.completedTracingIds.includes(item.id);
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = `char-btn${idx === artIdx ? ' is-active' : ''}${done ? ' is-done' : ''}`;
+      b.textContent = item.char;
+      b.addEventListener('click', () => {
+        playPop();
+        artIdx = idx;
+        artStrokes = [];
+        document.getElementById('artFeedback').classList.add('hidden');
+        renderArtCharList();
+        renderArtCanvas();
+      });
+      grid.appendChild(b);
+    });
+    const cur = getCurrentArtItem();
+    document.getElementById('artBigChar').textContent = cur.char;
+    document.getElementById('artCharName').textContent = cur.name;
+    document.getElementById('artCharHint').textContent = cur.hint;
+  }
+
+  function renderArtCanvas() {
+    const cur = getCurrentArtItem();
+    const w = artCanvas.width;
+    const h = artCanvas.height;
+    artCtx.clearRect(0, 0, w, h);
+
+    artCtx.save();
+    artCtx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
+    artCtx.lineWidth = 1.5;
+    artCtx.setLineDash([5, 5]);
+    artCtx.beginPath();
+    artCtx.moveTo(0, h / 2); artCtx.lineTo(w, h / 2);
+    artCtx.moveTo(w / 2, 0); artCtx.lineTo(w / 2, h);
+    artCtx.stroke();
+    artCtx.restore();
+
+    const fontPx = Math.round(h * (cur.boxScale || 0.66));
+    const fontFamily = artMode === 'hijaiyah' ? '"Amiri", serif' : '"Fredoka", sans-serif';
+    artCtx.save();
+    artCtx.font = `700 ${fontPx}px ${fontFamily}`;
+    artCtx.textAlign = 'center';
+    artCtx.textBaseline = 'middle';
+    artCtx.fillStyle = 'rgba(20, 184, 166, 0.14)';
+    artCtx.fillText(cur.char, w / 2, h / 2 + 6);
+    artCtx.setLineDash([7, 6]);
+    artCtx.lineWidth = 3;
+    artCtx.strokeStyle = 'rgba(94, 234, 212, 0.62)';
+    artCtx.strokeText(cur.char, w / 2, h / 2 + 6);
+    artCtx.restore();
+
+    artCtx.save();
+    artCtx.fillStyle = '#facc15';
+    artCtx.beginPath();
+    artCtx.arc(w * cur.start[0], h * cur.start[1], 8, 0, Math.PI * 2);
+    artCtx.fill();
+    artCtx.restore();
+
+    artStrokes.forEach((s) => {
+      if (s.points.length < 2) return;
+      artCtx.save();
+      artCtx.strokeStyle = s.color;
+      artCtx.lineWidth = 13;
+      artCtx.lineCap = 'round';
+      artCtx.lineJoin = 'round';
+      artCtx.beginPath();
+      artCtx.moveTo(s.points[0].x, s.points[0].y);
+      for (let i = 1; i < s.points.length; i++) artCtx.lineTo(s.points[i].x, s.points[i].y);
+      artCtx.stroke();
+      artCtx.restore();
+    });
+  }
+
+  function getArtPt(ev) {
+    const rect = artCanvas.getBoundingClientRect();
+    return {
+      x: ((ev.clientX - rect.left) / rect.width) * artCanvas.width,
+      y: ((ev.clientY - rect.top) / rect.height) * artCanvas.height
+    };
+  }
+
+  artCanvas.addEventListener('pointerdown', (ev) => {
+    ev.preventDefault();
+    if (artCanvas.setPointerCapture) {
+      try { artCanvas.setPointerCapture(ev.pointerId); } catch {}
+    }
+    artDrawing = true;
+    const p = getArtPt(ev);
+    artCurrentStroke = { color: artColor, points: [p, { x: p.x + 0.5, y: p.y + 0.5 }] };
+    artStrokes.push(artCurrentStroke);
+    renderArtCanvas();
+  });
+
+  artCanvas.addEventListener('pointermove', (ev) => {
+    if (!artDrawing || !artCurrentStroke) return;
+    ev.preventDefault();
+    artCurrentStroke.points.push(getArtPt(ev));
+    renderArtCanvas();
+  });
+
+  const endArtStroke = () => { artDrawing = false; artCurrentStroke = null; };
+  artCanvas.addEventListener('pointerup', endArtStroke);
+  artCanvas.addEventListener('pointercancel', endArtStroke);
+
+  document.querySelectorAll('#artModeTabs .pill-btn').forEach((b) => {
+    b.addEventListener('click', () => {
+      playPop();
+      artMode = b.dataset.mode;
+      artIdx = 0;
+      artStrokes = [];
+      document.querySelectorAll('#artModeTabs .pill-btn').forEach((x) => x.classList.toggle('is-active', x === b));
+      document.getElementById('artFeedback').classList.add('hidden');
+      renderArtCharList();
+      renderArtCanvas();
+    });
+  });
+
+  document.querySelectorAll('#artSwatches .swatch-btn').forEach((b) => {
+    b.addEventListener('click', () => {
+      playPop();
+      artColor = b.dataset.col;
+      document.querySelectorAll('#artSwatches .swatch-btn').forEach((x) => x.classList.toggle('is-active', x === b));
+    });
+  });
+
+  document.getElementById('btnArtClear').addEventListener('click', () => {
+    playPop();
+    artStrokes = [];
+    document.getElementById('artFeedback').classList.add('hidden');
+    renderArtCanvas();
+  });
+
+  document.getElementById('btnArtVerify').addEventListener('click', () => {
+    const cur = getCurrentArtItem();
+    const fb = document.getElementById('artFeedback');
+    fb.classList.remove('hidden', 'is-success', 'is-error', 'is-info');
+    const totalPts = artStrokes.reduce((sum, s) => sum + s.points.length, 0);
+    if (totalPts < 10) {
+      playOops();
+      fb.classList.add('is-info');
+      fb.textContent = 'Ikut garisan huruf atau nombor di kanvas dahulu ya!';
+      return;
+    }
+
+    const w = artCanvas.width;
+    const h = artCanvas.height;
+    const off = document.createElement('canvas');
+    off.width = w;
+    off.height = h;
+    const oCtx = off.getContext('2d');
+    const fontPx = Math.round(h * (cur.boxScale || 0.66));
+    const fontFamily = artMode === 'hijaiyah' ? '"Amiri", serif' : '"Fredoka", sans-serif';
+    oCtx.font = `700 ${fontPx}px ${fontFamily}`;
+    oCtx.textAlign = 'center';
+    oCtx.textBaseline = 'middle';
+    oCtx.lineWidth = 26;
+    oCtx.strokeStyle = '#fff';
+    oCtx.fillStyle = '#fff';
+    oCtx.fillText(cur.char, w / 2, h / 2 + 6);
+    oCtx.strokeText(cur.char, w / 2, h / 2 + 6);
+
+    const img = oCtx.getImageData(0, 0, w, h).data;
+    let hits = 0;
+    artStrokes.forEach((s) => {
+      s.points.forEach((pt) => {
+        const px = Math.max(0, Math.min(w - 1, Math.round(pt.x)));
+        const py = Math.max(0, Math.min(h - 1, Math.round(pt.y)));
+        if (img[(py * w + px) * 4 + 3] > 15) hits += 1;
+      });
+    });
+
+    if (hits / totalPts >= 0.24) {
+      playCheer();
+      const first = !state.completedTracingIds.includes(cur.id);
+      if (first) state.completedTracingIds.push(cur.id);
+      grantXp(first ? 20 : 8);
+      fb.classList.add('is-success');
+      fb.textContent = first ? `✍️ Kemas sekali! "${cur.name}" berjaya (+20 XP)!` : `🌟 Latihan ulang "${cur.name}" berjaya (+8 XP)!`;
+      renderArtCharList();
+    } else {
+      playOops();
+      fb.classList.add('is-error');
+      fb.textContent = 'Cuba ikut lebih rapat pada garisan putus-putus ya!';
+    }
+  });
+
+  document.getElementById('btnCloseArt').addEventListener('click', () => { playPop(); closeModal('artModal'); });
+
+  // ===================================================================
+  // 5. PADANG CERGAS (MISI CERGAS 60 SAAT)
+  // ===================================================================
+  let fieldIdx = 0;
+  let fieldSec = 60;
+  let fieldInterval = null;
+  let fieldRunning = false;
+
+  function updateFieldVisual() {
+    const m = Data.ACTIVE_MISSIONS[fieldIdx];
+    document.getElementById('fieldCategory').textContent = m.category;
+    document.getElementById('fieldCounter').textContent = `${fieldIdx + 1} / ${Data.ACTIVE_MISSIONS.length}`;
+    document.getElementById('fieldEmoji').textContent = m.emoji;
+    document.getElementById('fieldTitle').textContent = m.title;
+    document.getElementById('fieldTip').textContent = m.tip;
+    document.getElementById('fieldTimerSec').textContent = String(fieldSec);
+
+    const ring = document.getElementById('fieldRingProgress');
+    ring.style.strokeDasharray = String(RING_CIRCUMFERENCE);
+    ring.style.strokeDashoffset = String(RING_CIRCUMFERENCE * (1 - fieldSec / 60));
+    ring.style.stroke = fieldSec <= 10 ? '#facc15' : '#14b8a6';
+    document.getElementById('btnFieldStart').textContent = fieldRunning ? '⏸️ Jeda' : '▶️ Mula 60s';
+  }
+
+  function stopFieldTimer() {
+    fieldRunning = false;
+    if (fieldInterval) { clearInterval(fieldInterval); fieldInterval = null; }
+    updateFieldVisual();
+  }
+
+  document.getElementById('btnFieldStart').addEventListener('click', () => {
+    playPop();
+    if (fieldRunning) { stopFieldTimer(); return; }
+    if (fieldSec <= 0) fieldSec = 60;
+    fieldRunning = true;
+    updateFieldVisual();
+    fieldInterval = setInterval(() => {
+      fieldSec -= 1;
+      if (fieldSec <= 0) {
+        fieldSec = 0;
+        stopFieldTimer();
+        playGentleBell();
+        const fb = document.getElementById('fieldFeedback');
+        fb.classList.remove('hidden', 'is-success', 'is-error');
+        fb.classList.add('is-info');
+        fb.textContent = '🔔 60 saat tamat! Tekan "Saya Dah Buat!" untuk bonus +25 XP.';
+      } else {
+        updateFieldVisual();
+      }
+    }, 1000);
+  });
+
+  document.getElementById('btnFieldNext').addEventListener('click', () => {
+    playPop();
+    stopFieldTimer();
+    fieldSec = 60;
+    fieldIdx = (fieldIdx + 1) % Data.ACTIVE_MISSIONS.length;
+    document.getElementById('fieldFeedback').classList.add('hidden');
+    updateFieldVisual();
+  });
+
+  document.getElementById('btnFieldDone').addEventListener('click', () => {
+    stopFieldTimer();
+    playCheer();
+    state.completedFieldCount += 1;
+    grantXp(25);
+    const fb = document.getElementById('fieldFeedback');
+    fb.classList.remove('hidden', 'is-info', 'is-error');
+    fb.classList.add('is-success');
+    fb.textContent = '🎉 Hebat! Minda cergas, badan sihat! Kamu dapat +25 XP!';
+    fieldSec = 60;
+    updateFieldVisual();
+  });
+
+  document.getElementById('btnCloseField').addEventListener('click', () => {
+    playPop();
+    stopFieldTimer();
+    closeModal('fieldModal');
+  });
+
+  // ===================================================================
+  // 6. KEBUN MINI, PENGESAN ALAM, KITAR SEMULA & TIDUR DI RUMAH
+  // ===================================================================
+  function openGardenModal() {
+    const stage = Math.min(4, state.gardenWaterCount || 0);
+    const icons = ['🌱', '🌿', '🪴', '🌷', '🌺🍓'];
+    const labels = [
+      'Biji Benih Baharu — Perlukan air untuk bercambah!',
+      'Tahap 1: Tunas Muda mula keluar!',
+      'Tahap 2: Daun hijau makin rimbun!',
+      'Tahap 3: Bunga mekar di Kebun Mini!',
+      'Tahap 4: Pokok Subur & Berbuah!'
+    ];
+    document.getElementById('gardenStageVisual').textContent = icons[stage];
+    document.getElementById('gardenStageText').textContent = labels[stage];
+
+    const wateredThisDay = state.lastGardenWaterDay === state.gameDay;
+    const btn = document.getElementById('btnGardenWater');
+    btn.disabled = wateredThisDay;
+    btn.textContent = wateredThisDay
+      ? `✅ Sudah Disiram Pada Hari ${state.gameDay}`
+      : '🚿 Siram Pokok Hari Ini (+15 XP)';
+    document.getElementById('gardenFeedback').classList.add('hidden');
+    openModal('gardenModal');
+  }
+
+  document.getElementById('btnGardenWater').addEventListener('click', () => {
+    if (state.lastGardenWaterDay === state.gameDay) return;
+    state.lastGardenWaterDay = state.gameDay;
+    state.gardenWaterCount += 1;
+    playCheer();
+    grantXp(15);
+    openGardenModal();
+    const fb = document.getElementById('gardenFeedback');
+    fb.classList.remove('hidden');
+    fb.classList.add('is-success');
+    fb.textContent = '🚿 Pokok semakin membesar di peta Kampung Ilmu! (+15 XP)';
+  });
+  document.getElementById('btnCloseGarden').addEventListener('click', () => { playPop(); closeModal('gardenModal'); });
+
+  // Pengesan Alam
+  let activeCritter = null;
+  function openNatureModal(critter) {
+    activeCritter = critter;
+    document.getElementById('natureEmoji').textContent = critter.emoji;
+    document.getElementById('natureName').textContent = critter.name;
+    document.getElementById('natureFact').textContent = critter.fact;
+    document.getElementById('natureProgressText').textContent =
+      `${state.collectedCritters.length} / ${Data.NATURE_CRITTERS.length} Kad Dikumpul`;
+
+    const collected = state.collectedCritters.includes(critter.id);
+    const btn = document.getElementById('btnNatureCollect');
+    btn.disabled = collected;
+    btn.textContent = collected ? '✅ Kad Fakta Sudah Dikumpul' : '🃏 Simpan Kad Fakta (+15 XP)';
+    document.getElementById('natureFeedback').classList.add('hidden');
+    openModal('natureModal');
+  }
+
+  document.getElementById('btnNatureCollect').addEventListener('click', () => {
+    if (!activeCritter || state.collectedCritters.includes(activeCritter.id)) return;
+    state.collectedCritters.push(activeCritter.id);
+    playCheer();
+    grantXp(15);
+    openNatureModal(activeCritter);
+    const fb = document.getElementById('natureFeedback');
+    fb.classList.remove('hidden');
+    fb.classList.add('is-success');
+    fb.textContent = '🃏 Kad Fakta Sains disimpan! (+15 XP)';
+  });
+  document.getElementById('btnCloseNature').addEventListener('click', () => { playPop(); closeModal('natureModal'); });
+
+  // Kitar Semula
+  let activeLitter = null;
+  function openRecycleModal(litter) {
+    activeLitter = litter;
+    document.getElementById('recycleEmoji').textContent = litter.emoji;
+    document.getElementById('recycleName').textContent = litter.name;
+    document.getElementById('recycleHint').textContent = `Petunjuk: ${litter.hint} Pilih tong kitar semula yang tepat!`;
+    document.getElementById('recycleFeedback').classList.add('hidden');
+    openModal('recycleModal');
+  }
+
+  document.querySelectorAll('#recycleBins .bin-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (!activeLitter) return;
+      const fb = document.getElementById('recycleFeedback');
+      fb.classList.remove('hidden', 'is-success', 'is-error');
+      if (btn.dataset.bin === activeLitter.bin) {
+        if (!state.recycledLitter.includes(activeLitter.id)) {
+          state.recycledLitter.push(activeLitter.id);
+          state.totalRecycledCount += 1;
+        }
+        playCheer();
+        grantXp(15);
+        fb.classList.add('is-success');
+        fb.textContent = `♻️ Tepat sekali! "${activeLitter.name}" masuk ke Tong ${activeLitter.bin.toUpperCase()}! (+15 XP)`;
+        activeLitter = null;
+      } else {
+        playOops();
+        fb.classList.add('is-error');
+        fb.textContent = 'Ops, bukan tong itu! Biru = Kertas, Coklat = Kaca, Jingga = Tin & Plastik.';
+      }
+    });
+  });
+  document.getElementById('btnCloseRecycle').addEventListener('click', () => { playPop(); closeModal('recycleModal'); });
+
+  // Rumah & Katil Tidur
+  function openHomeSleepModal() {
+    const phase = getDayPhaseInfo();
+    document.getElementById('homeSleepPhaseMsg').textContent =
+      `Sekarang Hari ${state.gameDay} (${phase.label}). Tidur di katil akan menyimpan semua kemajuan dan memulakan Hari ${state.gameDay + 1} yang segar!`;
+    document.getElementById('homeSleepFeedback').classList.add('hidden');
+    openModal('homeSleepModal');
+  }
+
+  document.getElementById('btnSleepNow').addEventListener('click', () => {
+    playCheer();
+    state.gameDay += 1;
+    state.recycledLitter = [];
+    sessionRemainingSec = (state.screenTimeLimitMins || 20) * 60;
+    timeoutShown = false;
+    timerPaused = false;
+    grantXp(15);
+    const fb = document.getElementById('homeSleepFeedback');
+    fb.classList.remove('hidden');
+    fb.classList.add('is-success');
+    fb.textContent = `🌞 Selamat Pagi! Hari ${state.gameDay} bermula dengan +15 XP Bonus Tidur Awal!`;
+    updateHud();
+  });
+  document.getElementById('btnCloseHomeSleep').addEventListener('click', () => { playPop(); closeModal('homeSleepModal'); });
+
+  // ===================================================================
+  // 7. DEWAN TROFI, KEDAI HIAS KAMPUNG & KUPON IBU BAPA
+  // ===================================================================
+  function renderHallModal() {
+    const tiers = { bronze: [0, 0], silver: [0, 0], gold: [0, 0], platinum: [0, 0] };
+    const tGrid = document.getElementById('hallTrophyGrid');
+    tGrid.innerHTML = '';
+
+    Data.TROPHIES.forEach((t) => {
+      const unlocked = state.unlockedTrophies.includes(t.id);
+      tiers[t.tier][1] += 1;
+      if (unlocked) tiers[t.tier][0] += 1;
+
+      const card = document.createElement('div');
+      card.className = `trophy-item${unlocked ? ' is-unlocked' : ''}`;
+
+      const ico = document.createElement('div');
+      ico.style.fontSize = '1.6rem';
+      ico.textContent = unlocked ? t.medal : '🔒';
+
+      const info = document.createElement('div');
+      const nm = document.createElement('div');
+      nm.style.fontWeight = '800';
+      nm.style.color = '#facc15';
+      nm.textContent = t.title;
+      const ds = document.createElement('div');
+      ds.style.fontSize = '0.78rem';
+      ds.style.color = '#cbd5e1';
+      ds.textContent = `${t.tier.toUpperCase()} • ${t.desc}`;
+      info.appendChild(nm);
+      info.appendChild(ds);
+      card.appendChild(ico);
+      card.appendChild(info);
+      tGrid.appendChild(card);
+    });
+
+    document.getElementById('hallBronze').textContent = `${tiers.bronze[0]}/${tiers.bronze[1]}`;
+    document.getElementById('hallSilver').textContent = `${tiers.silver[0]}/${tiers.silver[1]}`;
+    document.getElementById('hallGold').textContent = `${tiers.gold[0]}/${tiers.gold[1]}`;
+    document.getElementById('hallPlatinum').textContent = `${tiers.platinum[0]}/${tiers.platinum[1]}`;
+
+    const avail = Math.max(0, state.xp - state.spentXp);
+    document.getElementById('hallShopXp').textContent = `${avail} XP`;
+    document.getElementById('hallCouponXp').textContent = `${avail} XP`;
+
+    // Kedai Hias Kampung
+    const decoGrid = document.getElementById('hallDecoGrid');
+    decoGrid.innerHTML = '';
+    Data.SHOP_DECORATIONS.forEach((d) => {
+      const owned = state.purchasedDecorations.includes(d.id);
+      const card = document.createElement('div');
+      card.className = 'shop-card';
+
+      const left = document.createElement('div');
+      const title = document.createElement('div');
+      title.style.fontWeight = '800';
+      title.textContent = `${d.emoji} ${d.name}`;
+      const desc = document.createElement('div');
+      desc.style.fontSize = '0.78rem';
+      desc.style.color = '#cbd5e1';
+      desc.textContent = `${d.desc} (${d.cost} XP)`;
+      left.appendChild(title);
+      left.appendChild(desc);
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `btn btn-sm ${owned ? 'btn-teal' : 'btn-gold'}`;
+      btn.textContent = owned ? '✓ Dipasang' : `Beli ${d.cost}`;
+      btn.disabled = owned || avail < d.cost;
+      btn.addEventListener('click', () => {
+        const curAvail = Math.max(0, state.xp - state.spentXp);
+        if (owned || curAvail < d.cost) return;
+        state.spentXp += d.cost;
+        state.purchasedDecorations.push(d.id);
+        saveState();
+        playCheer();
+        evaluateTrophies();
+        updateHud();
+        renderHallModal();
+      });
+
+      card.appendChild(left);
+      card.appendChild(btn);
+      decoGrid.appendChild(card);
+    });
+
+    // Kupon Ibu Bapa
+    const cGrid = document.getElementById('hallCouponGrid');
+    cGrid.innerHTML = '';
+    state.coupons.forEach((c) => {
+      const card = document.createElement('div');
+      card.className = 'shop-card';
+
+      const left = document.createElement('div');
+      const title = document.createElement('div');
+      title.style.fontWeight = '800';
+      title.textContent = `${c.emoji || '🎁'} ${c.title}`;
+      const cost = document.createElement('div');
+      cost.style.fontSize = '0.78rem';
+      cost.style.color = '#5eead4';
+      cost.textContent = `${c.cost} XP`;
+      left.appendChild(title);
+      left.appendChild(cost);
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn btn-gold btn-sm';
+      btn.textContent = '🎟️ Tebus';
+      btn.disabled = avail < c.cost;
+      btn.addEventListener('click', () => {
+        const curAvail = Math.max(0, state.xp - state.spentXp);
+        if (curAvail < c.cost) return;
+        state.spentXp += c.cost;
+        const stamp = new Date().toLocaleTimeString('ms-MY', { hour: '2-digit', minute: '2-digit' });
+        state.redeemedHistory.unshift(`${c.emoji || '🎁'} ${c.title} (${c.cost} XP) — ${getTodayKey()} ${stamp}`);
+        state.redeemedHistory = state.redeemedHistory.slice(0, 12);
+        saveState();
+        playCheer();
+        updateHud();
+        renderHallModal();
+      });
+
+      card.appendChild(left);
+      card.appendChild(btn);
+      cGrid.appendChild(card);
+    });
+
+    const histList = document.getElementById('hallRedeemedList');
+    histList.innerHTML = '';
+    if (!state.redeemedHistory.length) {
+      const li = document.createElement('li');
+      li.textContent = 'Belum ada kupon ditebus.';
+      histList.appendChild(li);
+    } else {
+      state.redeemedHistory.forEach((entry) => {
+        const li = document.createElement('li');
+        li.textContent = entry;
+        histList.appendChild(li);
+      });
+    }
+  }
+
+  document.querySelectorAll('#hallTabs .pill-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      playPop();
+      const target = btn.dataset.ht;
+      document.querySelectorAll('#hallTabs .pill-btn').forEach((b) => b.classList.toggle('is-active', b === btn));
+      document.getElementById('hallPanelTrophies').classList.toggle('hidden', target !== 'trophies');
+      document.getElementById('hallPanelShop').classList.toggle('hidden', target !== 'shop');
+      document.getElementById('hallPanelCoupons').classList.toggle('hidden', target !== 'coupons');
+    });
+  });
+
+  document.getElementById('btnOpenHall').addEventListener('click', () => {
+    playPop();
+    renderHallModal();
+    openModal('hallModal');
+  });
+  document.getElementById('btnCloseHall').addEventListener('click', () => { playPop(); closeModal('hallModal'); });
+
+  // ===================================================================
+  // 8. ZON IBU BAPA (LAPORAN MINI, PIN, KUPON CRUD, EXPORT/IMPORT)
+  // ===================================================================
+  let parentDraftMins = state.screenTimeLimitMins || 20;
+
+  function renderParentDashboard() {
+    document.getElementById('repXp').textContent = `${state.xp} XP`;
+    document.getElementById('repTrophies').textContent = `${state.unlockedTrophies.length}/${Data.TROPHIES.length}`;
+    document.getElementById('repMath').textContent = String(state.schoolCompletedRounds);
+    document.getElementById('repSurau').textContent = String(state.surauCompletedCount);
+    document.getElementById('repRecycle').textContent = String(state.totalRecycledCount);
+    document.getElementById('repGarden').textContent = `Tahap ${Math.min(4, state.gardenWaterCount)}`;
+    document.getElementById('repDays').textContent = String(state.gameDay);
+
+    document.getElementById('pInputName').value = state.avatar.name || 'Juara Cilik';
+    document.getElementById('pInputPin').value = '';
+    parentDraftMins = state.screenTimeLimitMins || 20;
+    document.querySelectorAll('#pDurationPills .pill-btn').forEach((b) => {
+      b.classList.toggle('is-active', Number(b.dataset.mins) === parentDraftMins);
+    });
+    document.getElementById('pToggleHardLock').checked = Boolean(state.hardLockOnTimeout);
+    document.getElementById('parentSaveFeedback').classList.add('hidden');
+    document.getElementById('pSaveCodeMsg').classList.add('hidden');
+
+    const cList = document.getElementById('pCouponList');
+    cList.innerHTML = '';
     state.coupons.forEach((c, idx) => {
       const row = document.createElement('div');
       row.className = 'parent-coupon-row';
-
-      const left = document.createElement('span');
-      left.textContent = `${c.emoji || '🎁'} ${c.title} (${c.cost} XP)`;
-
-      const delBtn = document.createElement('button');
-      delBtn.type = 'button';
-      delBtn.className = 'btn btn-danger btn-sm';
-      delBtn.textContent = 'Padam';
-      delBtn.addEventListener('click', () => {
-        playTapTone();
+      const txt = document.createElement('span');
+      txt.textContent = `${c.emoji || '🎁'} ${c.title} (${c.cost} XP)`;
+      const del = document.createElement('button');
+      del.type = 'button';
+      del.className = 'btn btn-danger btn-sm';
+      del.textContent = 'Padam';
+      del.addEventListener('click', () => {
+        playPop();
         state.coupons.splice(idx, 1);
         saveState();
-        renderParentCouponEditor();
-        renderRewardsView();
+        renderParentDashboard();
       });
-
-      row.appendChild(left);
-      row.appendChild(delBtn);
-      list.appendChild(row);
+      row.appendChild(txt);
+      row.appendChild(del);
+      cList.appendChild(row);
     });
-  }
-
-  function populateParentDashboard() {
-    document.getElementById('inputChildName').value = state.childName || 'Juara Cilik';
-    document.getElementById('inputNewPin').value = '';
-    draftLimitMins = state.screenTimeLimitMins || 20;
-
-    document.querySelectorAll('#durationPills .pill-tab').forEach((btn) => {
-      btn.classList.toggle('is-active', Number(btn.dataset.mins) === draftLimitMins);
-    });
-    document.getElementById('toggleHardLock').checked = Boolean(state.hardLockOnTimeout);
-    document.getElementById('parentSaveStatus').classList.add('hidden');
-    renderParentCouponEditor();
   }
 
   document.getElementById('btnOpenParent').addEventListener('click', () => {
-    playTapTone();
-    sessionTimerPaused = true;
+    playPop();
     document.getElementById('parentPinInput').value = '';
     document.getElementById('parentPinError').classList.add('hidden');
     document.getElementById('parentPinGate').classList.remove('hidden');
     document.getElementById('parentDashboard').classList.add('hidden');
-    document.getElementById('parentModal').classList.remove('hidden');
+    openModal('parentModal');
   });
 
   document.getElementById('btnCloseParent').addEventListener('click', () => {
-    playTapTone();
-    document.getElementById('parentModal').classList.add('hidden');
-    if (!timeoutModalShown) sessionTimerPaused = false;
+    playPop();
+    closeModal('parentModal');
   });
 
   document.getElementById('btnVerifyParentPin').addEventListener('click', () => {
-    const entered = document.getElementById('parentPinInput').value.trim();
+    const val = document.getElementById('parentPinInput').value.trim();
     const err = document.getElementById('parentPinError');
-    if (entered === (state.parentPin || '1234')) {
-      playCelebrationChime();
+    if (val === (state.parentPin || '1234')) {
+      playBling();
       err.classList.add('hidden');
       document.getElementById('parentPinGate').classList.add('hidden');
       document.getElementById('parentDashboard').classList.remove('hidden');
-      populateParentDashboard();
+      renderParentDashboard();
     } else {
-      playOopsTone();
+      playOops();
       err.classList.remove('hidden');
     }
   });
 
-  document.querySelectorAll('#durationPills .pill-tab').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      playTapTone();
-      draftLimitMins = Number(btn.dataset.mins) || 20;
-      document.querySelectorAll('#durationPills .pill-tab').forEach((b) => {
-        b.classList.toggle('is-active', b === btn);
-      });
+  document.querySelectorAll('#pDurationPills .pill-btn').forEach((b) => {
+    b.addEventListener('click', () => {
+      playPop();
+      parentDraftMins = Number(b.dataset.mins) || 20;
+      document.querySelectorAll('#pDurationPills .pill-btn').forEach((x) => x.classList.toggle('is-active', x === b));
     });
   });
 
-  document.getElementById('btnSaveParentSettings').addEventListener('click', () => {
-    const nameVal = document.getElementById('inputChildName').value.trim();
-    const newPinVal = document.getElementById('inputNewPin').value.trim();
-    const statusEl = document.getElementById('parentSaveStatus');
-    statusEl.classList.remove('hidden', 'is-success', 'is-error', 'is-info');
+  document.getElementById('btnParentSave').addEventListener('click', () => {
+    const nm = document.getElementById('pInputName').value.trim();
+    const newPin = document.getElementById('pInputPin').value.trim();
+    const fb = document.getElementById('parentSaveFeedback');
+    fb.classList.remove('hidden', 'is-success', 'is-error', 'is-info');
 
-    if (newPinVal && !/^\d{4}$/.test(newPinVal)) {
-      playOopsTone();
-      statusEl.classList.add('is-error');
-      statusEl.textContent = 'PIN baharu mestilah tepat 4 angka (contoh: 4580).';
+    if (newPin && !/^\d{4}$/.test(newPin)) {
+      playOops();
+      fb.classList.add('is-error');
+      fb.textContent = 'PIN baharu mestilah tepat 4 digit angka.';
       return;
     }
 
-    if (nameVal) state.childName = nameVal;
-    if (newPinVal) state.parentPin = newPinVal;
-    state.screenTimeLimitMins = draftLimitMins;
-    state.hardLockOnTimeout = document.getElementById('toggleHardLock').checked;
+    if (nm) state.avatar.name = nm;
+    if (newPin) state.parentPin = newPin;
+    state.screenTimeLimitMins = parentDraftMins;
+    state.hardLockOnTimeout = document.getElementById('pToggleHardLock').checked;
     saveState();
-
-    updateGlobalHud();
-    playCelebrationChime();
-    statusEl.classList.add('is-success');
-    statusEl.textContent = newPinVal
-      ? '✅ Tetapan & PIN baharu berjaya disimpan!'
-      : '✅ Tetapan ibu bapa berjaya disimpan!';
-    document.getElementById('inputNewPin').value = '';
+    updateHud();
+    playCheer();
+    fb.classList.add('is-success');
+    fb.textContent = newPin ? '✅ Tetapan & PIN baharu disimpan!' : '✅ Tetapan ibu bapa disimpan!';
+    document.getElementById('pInputPin').value = '';
   });
 
-  document.getElementById('btnResetSessionTimer').addEventListener('click', () => {
-    playTapTone();
+  document.getElementById('btnParentResetTimer').addEventListener('click', () => {
+    playPop();
     sessionRemainingSec = (state.screenTimeLimitMins || 20) * 60;
-    timeoutModalShown = false;
-    updateSessionTimerHud();
-    const statusEl = document.getElementById('parentSaveStatus');
-    statusEl.classList.remove('hidden', 'is-success', 'is-error', 'is-info');
-    statusEl.classList.add('is-info');
-    statusEl.textContent = `⏱️ Pemasa sesi diset semula kepada ${state.screenTimeLimitMins} minit.`;
+    timeoutShown = false;
+    timerPaused = false;
+    updateHud();
+    const fb = document.getElementById('parentSaveFeedback');
+    fb.classList.remove('hidden', 'is-success', 'is-error');
+    fb.classList.add('is-info');
+    fb.textContent = `⏱️ Masa sesi diset semula kepada ${state.screenTimeLimitMins} minit.`;
   });
 
-  document.getElementById('btnAddCoupon').addEventListener('click', () => {
-    const emoji = document.getElementById('newCouponEmoji').value.trim() || '🎁';
-    const title = document.getElementById('newCouponTitle').value.trim();
-    const cost = Math.max(10, Math.min(500, Number(document.getElementById('newCouponCost').value) || 50));
-
-    if (!title) {
-      playOopsTone();
-      return;
-    }
-
-    state.coupons.push({
-      id: `c_${Date.now()}`,
-      emoji,
-      title,
-      cost
-    });
+  document.getElementById('btnParentAddCoupon').addEventListener('click', () => {
+    const emoji = document.getElementById('pCouponEmoji').value.trim() || '🎁';
+    const title = document.getElementById('pCouponTitle').value.trim();
+    const cost = Math.max(10, Math.min(500, Number(document.getElementById('pCouponCost').value) || 50));
+    if (!title) { playOops(); return; }
+    state.coupons.push({ id: `c_${Date.now()}`, emoji, title, cost });
     saveState();
-    document.getElementById('newCouponTitle').value = '';
-    playCelebrationChime();
-    renderParentCouponEditor();
-    renderRewardsView();
+    document.getElementById('pCouponTitle').value = '';
+    playBling();
+    renderParentDashboard();
   });
 
-  document.getElementById('btnResetAllData').addEventListener('click', () => {
-    if (!window.confirm('Padam semua kemajuan XP, trofi, dan tetapan CilikQuest?')) return;
-    localStorage.removeItem(STORAGE_KEY);
-    state = createDefaultState();
-    sessionRemainingSec = state.screenTimeLimitMins * 60;
-    timeoutModalShown = false;
-    selectedMood = state.lastMood;
-    populateParentDashboard();
-    initAllViews();
-    playTapTone();
-  });
-
-  // ===================================================================
-  // INISIALISASI PWA & PAPARAN AWAL
-  // ===================================================================
-  function initAllViews() {
-    updateGlobalHud();
-    updateSessionTimerHud();
-    renderMoodCheckIn();
-    renderTahfizView();
-    startKssrRound('math');
-    renderTracingCharList();
-    renderTracingGuide();
-    renderActiveMission();
-    renderRewardsView();
+  // Export & Import Save Code (UTF-8 Base64)
+  function encodeSaveCode(obj) {
+    const json = JSON.stringify(obj);
+    const bytes = new TextEncoder().encode(json);
+    let bin = '';
+    bytes.forEach((b) => { bin += String.fromCharCode(b); });
+    return `CQ2:${btoa(bin)}`;
   }
 
-  initAllViews();
+  function decodeSaveCode(codeStr) {
+    const clean = codeStr.trim();
+    const payload = clean.startsWith('CQ2:') ? clean.slice(4) : clean;
+    const bin = atob(payload);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    const json = new TextDecoder().decode(bytes);
+    return JSON.parse(json);
+  }
+
+  document.getElementById('btnExportSave').addEventListener('click', () => {
+    const code = encodeSaveCode(state);
+    const area = document.getElementById('pSaveCodeArea');
+    area.value = code;
+    area.select();
+    const msg = document.getElementById('pSaveCodeMsg');
+    msg.classList.remove('hidden', 'is-error');
+    msg.classList.add('is-success');
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(code).catch(() => {});
+    }
+    playBling();
+    msg.textContent = '📤 Kod simpanan dijana! Salin dan simpan kod ini di tempat selamat.';
+  });
+
+  document.getElementById('btnImportSave').addEventListener('click', () => {
+    const raw = document.getElementById('pSaveCodeArea').value;
+    const msg = document.getElementById('pSaveCodeMsg');
+    msg.classList.remove('hidden', 'is-success', 'is-error');
+    try {
+      const imported = decodeSaveCode(raw);
+      if (!imported || typeof imported !== 'object' || !imported.avatar) {
+        throw new Error('Format kod tidak sah');
+      }
+      state = Object.assign(createDefaultState(), imported);
+      state.avatarCreated = true;
+      saveState();
+      sessionRemainingSec = (state.screenTimeLimitMins || 20) * 60;
+      timeoutShown = false;
+      updateHud();
+      renderParentDashboard();
+      playCheer();
+      msg.classList.add('is-success');
+      msg.textContent = '📥 Kemajuan anak berjaya dipulihkan daripada kod simpanan!';
+    } catch {
+      playOops();
+      msg.classList.add('is-error');
+      msg.textContent = 'Kod simpanan tidak sah. Pastikan anda menampal kod CQ2 yang lengkap.';
+    }
+  });
+
+  document.getElementById('btnParentResetAll').addEventListener('click', () => {
+    if (!window.confirm('Padam semua kemajuan CilikQuest v2.0 dan cipta watak baharu?')) return;
+    localStorage.removeItem(STORAGE_KEY);
+    state = createDefaultState();
+    sessionRemainingSec = 20 * 60;
+    timeoutShown = false;
+    closeModal('parentModal');
+    if (worldEngine) worldEngine.resetPlayerToHome();
+    updateHud();
+    openModal('avatarOverlay');
+  });
+
+  // ===================================================================
+  // 9. INISIALISASI KAMPUNG ILMU 2D & KAWALAN D-PAD SENTUH
+  // ===================================================================
+  function handleWorldInteraction(target) {
+    playPop();
+    if (!target) return;
+    if (target.type === 'critter') {
+      openNatureModal(target.data);
+      return;
+    }
+    if (target.type === 'litter') {
+      openRecycleModal(target.data);
+      return;
+    }
+
+    switch (target.id) {
+      case 'home':
+        openHomeSleepModal();
+        break;
+      case 'surau':
+        openSurauModal();
+        break;
+      case 'school':
+        startSchoolRound('math');
+        openModal('schoolModal');
+        break;
+      case 'art':
+        renderArtCharList();
+        renderArtCanvas();
+        openModal('artModal');
+        break;
+      case 'field':
+        fieldSec = 60;
+        document.getElementById('fieldFeedback').classList.add('hidden');
+        updateFieldVisual();
+        openModal('fieldModal');
+        break;
+      case 'garden':
+        openGardenModal();
+        break;
+      case 'hall':
+        renderHallModal();
+        openModal('hallModal');
+        break;
+      default:
+        break;
+    }
+  }
+
+  worldEngine = window.CQWorld.createEngine(document.getElementById('worldCanvas'), {
+    onInteract: handleWorldInteraction,
+    onNearestChange: (nearest) => {
+      const btn = document.getElementById('btnWorldInteract');
+      const lbl = document.getElementById('btnInteractLabel');
+      const prompt = document.getElementById('worldPromptText');
+      if (nearest) {
+        btn.disabled = false;
+        lbl.textContent = nearest.btnText || 'Interaksi';
+        prompt.textContent = `Berhampiran: ${nearest.label} — Tekan Interaksi / Space!`;
+      } else {
+        btn.disabled = true;
+        lbl.textContent = 'Interaksi';
+        prompt.textContent = 'Teroka Kampung Ilmu! Jalan ke Surau, Sekolah, Kebun atau kutip sampah kitar semula.';
+      }
+    }
+  });
+
+  worldEngine.setStateProvider(() => ({
+    avatar: state.avatar,
+    purchasedDecorations: state.purchasedDecorations,
+    collectedCritters: state.collectedCritters,
+    recycledLitter: state.recycledLitter,
+    gardenWaterCount: state.gardenWaterCount,
+    dayPhase: getDayPhaseInfo().key
+  }));
+
+  document.getElementById('btnWorldInteract').addEventListener('click', () => {
+    worldEngine.triggerInteraction();
+  });
+
+  function bindDpadButton(id, dir) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const press = (e) => {
+      e.preventDefault();
+      el.classList.add('is-pressed');
+      worldEngine.setDpad(dir, true);
+    };
+    const release = (e) => {
+      e.preventDefault();
+      el.classList.remove('is-pressed');
+      worldEngine.setDpad(dir, false);
+    };
+    el.addEventListener('pointerdown', press);
+    el.addEventListener('pointerup', release);
+    el.addEventListener('pointercancel', release);
+    el.addEventListener('pointerleave', release);
+  }
+
+  bindDpadButton('dpadUp', 'up');
+  bindDpadButton('dpadDown', 'down');
+  bindDpadButton('dpadLeft', 'left');
+  bindDpadButton('dpadRight', 'right');
+
+  initAvatarCreatorUi();
+  updateHud();
+  worldEngine.start();
+
+  if (!state.avatarCreated) {
+    openModal('avatarOverlay');
+  }
 
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {

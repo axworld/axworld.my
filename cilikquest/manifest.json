@@ -1,7 +1,7 @@
 {
-  "name": "CilikQuest — Learn. Grow. Become.",
+  "name": "CilikQuest v2.0 — Kampung Ilmu",
   "short_name": "CilikQuest",
-  "description": "Kembara Ilmu, Al-Quran & Minda Cergas untuk kanak-kanak Tahap 1 (7–9 tahun).",
+  "description": "Kembara Dunia Terbuka 2D Kampung Ilmu: Al-Quran, KSSR, Seni & Minda Cergas untuk Tahap 1 (7–9 tahun).",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

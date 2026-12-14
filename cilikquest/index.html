@@ -2,12 +2,12 @@
 <html lang="ms">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="description" content="CilikQuest — Learn. Grow. Become. Kembara Ilmu, Al-Quran &amp; Minda Cergas untuk kanak-kanak 7–9 tahun." />
-  <title>CilikQuest — Learn. Grow. Become.</title>
+  <meta name="description" content="CilikQuest v2.0 — Kampung Ilmu (2D Open World): Kembara Ilmu, Al-Quran & Minda Cergas." />
+  <title>CilikQuest v2.0 — Kampung Ilmu</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" href="icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="icon-192.png" />
@@ -17,553 +17,512 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <!-- PlayStation-Style Trophy Unlock Toast -->
+  <!-- PlayStation-Style Trophy Toast -->
   <aside id="trophyToast" class="trophy-toast hidden" role="status" aria-live="polite">
-    <div id="trophyToastBadge" class="trophy-toast-badge tier-bronze">🏆</div>
-    <div class="trophy-toast-body">
-      <div class="trophy-toast-kicker">TROFI DIBUKA!</div>
+    <div id="trophyToastBadge" class="trophy-toast-badge">🏆</div>
+    <div>
+      <div class="trophy-toast-kicker">TROFI PLAYSTATION DIBUKA!</div>
       <div id="trophyToastTitle" class="trophy-toast-title">Langkah Pertama</div>
-      <div id="trophyToastSub" class="trophy-toast-sub">Bronze • Check-In Pertama Selesai</div>
+      <div id="trophyToastSub" class="trophy-toast-sub">Bronze • Kembara Kampung</div>
     </div>
   </aside>
 
-  <!-- Sticky Top HUD -->
-  <header class="top-hud">
-    <div class="hud-brand">
-      <img src="icon.svg" alt="Logo CilikQuest" class="hud-logo" width="40" height="40" />
-      <div class="hud-title-wrap">
-        <div class="hud-app-name">CilikQuest <span class="hud-ver">v1.0</span></div>
-        <div class="hud-tagline">Learn. Grow. Become.</div>
+  <!-- Top HUD -->
+  <header class="world-hud">
+    <div class="hud-left">
+      <img src="icon.svg" alt="Logo CilikQuest" class="hud-logo" width="36" height="36" />
+      <div class="hud-identity">
+        <div class="hud-title-line">
+          <span class="hud-app-name">CilikQuest</span>
+          <span class="hud-ver-tag">v2.0</span>
+        </div>
+        <div id="hudPlayerXp" class="hud-sub-xp">Juara Cilik • 0 XP (Tahap 1)</div>
       </div>
     </div>
 
-    <div class="hud-controls">
-      <div class="hud-pill hud-xp-pill" title="Tahap dan Mata Pengalaman">
-        <span>⭐</span>
-        <span id="hudXpText">0 XP • Tahap 1</span>
-      </div>
-
-      <div id="hudTimerPill" class="hud-pill hud-timer-pill" title="Baki Masa Sesi Hari Ini">
-        <span>⏱️</span>
+    <div class="hud-right">
+      <div id="hudTimerPill" class="hud-pill hud-cycle-pill" title="Kitaran 1 Hari = 20 Minit">
+        <span id="hudPhaseIcon">🌅</span>
+        <span id="hudDayPhaseText">Hari 1 • Pagi</span>
+        <span class="hud-sep">|</span>
         <span id="hudTimerText">20:00</span>
       </div>
 
-      <button type="button" id="btnSoundToggle" class="hud-icon-btn" aria-label="Togol Bunyi" title="Bunyi &amp; Suara">
-        🔊
+      <button type="button" id="btnOpenCheckIn" class="hud-action-pill" title="Daily Check-In Mood">
+        <span>📅</span>
+        <span id="hudMoodBadge" class="hide-sm">Mood</span>
       </button>
 
-      <button type="button" id="btnOpenParent" class="hud-parent-btn" title="Zon Ibu Bapa (Ber-PIN)">
+      <button type="button" id="btnOpenHall" class="hud-action-pill hud-gold-pill" title="Dewan Trofi, Kedai Hiasan & Kupon">
+        <span>🏆</span>
+        <span class="hide-sm">Dewan</span>
+      </button>
+
+      <button type="button" id="btnSoundToggle" class="hud-icon-btn" aria-label="Togol Bunyi" title="Bunyi SFX">🔊</button>
+
+      <button type="button" id="btnOpenParent" class="hud-icon-btn hud-parent-btn" title="Zon Ibu Bapa (Ber-PIN)">
         <span>👨‍👩‍👧</span>
-        <span class="hide-xs">Ibu Bapa</span>
+        <span class="hide-md">Ibu Bapa</span>
       </button>
     </div>
   </header>
 
-  <!-- Tab Navigation (Zero Infinite Scroll) -->
-  <nav id="mainNav" class="main-nav" aria-label="Zon CilikQuest">
-    <button type="button" class="nav-tab is-active" data-view="viewHome">
-      <span class="nav-ico">🏠</span>
-      <span class="nav-lbl">Utama</span>
-    </button>
-    <button type="button" class="nav-tab" data-view="viewTahfiz">
-      <span class="nav-ico">🕌</span>
-      <span class="nav-lbl">Tahfiz</span>
-    </button>
-    <button type="button" class="nav-tab" data-view="viewKssr">
-      <span class="nav-ico">📚</span>
-      <span class="nav-lbl">KSSR</span>
-    </button>
-    <button type="button" class="nav-tab" data-view="viewTracing">
-      <span class="nav-ico">✍️</span>
-      <span class="nav-lbl">Motor</span>
-    </button>
-    <button type="button" class="nav-tab" data-view="viewActive">
-      <span class="nav-ico">🏃</span>
-      <span class="nav-lbl">Cergas</span>
-    </button>
-    <button type="button" class="nav-tab" data-view="viewRewards">
-      <span class="nav-ico">🏆</span>
-      <span class="nav-lbl">Trofi</span>
-    </button>
-  </nav>
+  <!-- 2D Open World Stage -->
+  <main class="world-stage">
+    <canvas id="worldCanvas" width="960" height="540" aria-label="Peta Dunia Terbuka Kampung Ilmu"></canvas>
 
-  <!-- Main Workspace -->
-  <main class="app-shell">
-    <!-- 1. HOME / DAILY CHECK-IN & 4-ZONE LAUNCHER -->
-    <section id="viewHome" class="view-panel is-active">
-      <div class="hero-card">
-        <div class="hero-left">
-          <div class="safe-badge">🛡️ 100% Selamat • Tanpa Iklan • Tahap 1 (7–9 Tahun)</div>
-          <h1 class="hero-title">Assalamualaikum, <span id="childNameDisplay">Juara Cilik</span>! 🌟</h1>
-          <p class="hero-desc">
-            Kembara Ilmu, Al-Quran &amp; Minda Cergas. Selesaikan 4 zon misi santai hari ini dan kumpul Trofi PlayStation!
-          </p>
-          <div class="xp-progress-block">
-            <div class="xp-progress-meta">
-              <span id="levelTitleDisplay">Tahap 1: Penjelajah Muda</span>
-              <span id="xpNextDisplay">0 / 100 XP</span>
-            </div>
-            <div class="xp-bar-track">
-              <div id="xpBarFill" class="xp-bar-fill" style="width: 0%"></div>
-            </div>
-          </div>
-        </div>
-        <div class="hero-right">
-          <div class="daily-summary-box">
-            <div class="daily-summary-num" id="dailyZonesCount">0 / 4</div>
-            <div class="daily-summary-lbl">Zon Misi Hari Ini</div>
-            <div class="daily-dots" id="dailyZoneDots">
-              <span class="z-dot" title="Tahfiz">🕌</span>
-              <span class="z-dot" title="KSSR">📚</span>
-              <span class="z-dot" title="Motor Halus">✍️</span>
-              <span class="z-dot" title="Misi Cergas">🏃</span>
-            </div>
-          </div>
-        </div>
-      </div>
+    <!-- Helper Pill -->
+    <div id="worldGuidePill" class="world-guide-pill">
+      <span>🧭</span>
+      <span id="worldPromptText">Teroka Kampung Ilmu! Guna WASD / Arrow atau D-Pad untuk berjalan.</span>
+    </div>
 
-      <!-- Daily Check-In & Mood Emoji Card -->
-      <div class="card checkin-card">
-        <div class="card-header-row">
-          <div>
-            <h2 class="card-title">📅 Daily Check-In &amp; Mood Hari Ini</h2>
-            <p class="card-subtitle">Bagaimana perasaan kamu hari ini? Setiap hari baharu ialah peluang baharu — tiada denda jika terlepas hari!</p>
-          </div>
-          <div class="checkin-streak-pill">
-            <span>📆</span>
-            <span id="totalDaysText">0 Hari Aktif</span>
-          </div>
-        </div>
+    <!-- Touch D-Pad (Bottom Left) -->
+    <div class="dpad-cluster" aria-label="Kawalan Arah Sentuhan">
+      <button type="button" id="dpadUp" class="dpad-btn dpad-up" aria-label="Atas">▲</button>
+      <button type="button" id="dpadLeft" class="dpad-btn dpad-left" aria-label="Kiri">◀</button>
+      <div class="dpad-mid" aria-hidden="true"></div>
+      <button type="button" id="dpadRight" class="dpad-btn dpad-right" aria-label="Kanan">▶</button>
+      <button type="button" id="dpadDown" class="dpad-btn dpad-down" aria-label="Bawah">▼</button>
+    </div>
 
-        <div class="mood-grid" id="moodGrid" role="radiogroup" aria-label="Pilih mood hari ini">
-          <button type="button" class="mood-btn" data-mood="happy">
-            <span class="mood-emoji">😊</span>
-            <span class="mood-label">Gembira</span>
-            <span class="mood-note">Siap belajar benda baharu!</span>
-          </button>
-          <button type="button" class="mood-btn" data-mood="energetic">
-            <span class="mood-emoji">⚡</span>
-            <span class="mood-label">Bertenaga</span>
-            <span class="mood-note">Semangat nak cuba cabaran!</span>
-          </button>
-          <button type="button" class="mood-btn" data-mood="tired">
-            <span class="mood-emoji">😴</span>
-            <span class="mood-label">Penat</span>
-            <span class="mood-note">Tak mengapa, kita buat perlahan-lahan.</span>
-          </button>
-        </div>
-
-        <div class="checkin-footer">
-          <button type="button" id="btnDailyCheckIn" class="btn btn-gold btn-lg">
-            ✨ Check-In Hari Ini (+10 XP)
-          </button>
-          <p id="checkInStatusMsg" class="checkin-msg">Pilih mood kamu dan tekan Check-In untuk bonus +10 XP.</p>
-        </div>
-      </div>
-
-      <!-- 4 Zon Misi Harian Launcher Grid -->
-      <div class="section-heading-row">
-        <h2 class="section-heading">🧭 4 Zon Misi Harian</h2>
-        <span class="section-hint">Ketik mana-mana zon untuk mula</span>
-      </div>
-
-      <div class="zones-grid">
-        <button type="button" class="zone-card zone-tahfiz" data-jump="viewTahfiz">
-          <div class="zone-top">
-            <span class="zone-icon">🕌</span>
-            <span id="badgeZoneTahfiz" class="zone-status">Belum Mula</span>
-          </div>
-          <h3 class="zone-name">Tahfiz &amp; Adab</h3>
-          <p class="zone-copy">Nota ringkas, audio bacaan Surah Lazim / Doa &amp; aktiviti susun ayat.</p>
-          <span class="zone-cta">Masuk Zon ➔</span>
-        </button>
-
-        <button type="button" class="zone-card zone-kssr" data-jump="viewKssr">
-          <div class="zone-top">
-            <span class="zone-icon">📚</span>
-            <span id="badgeZoneKssr" class="zone-status">Belum Mula</span>
-          </div>
-          <h3 class="zone-name">Kebangsaan (KSSR)</h3>
-          <p class="zone-copy">Kuiz pantas Matematik asas (tambah, tolak, sifir), Bahasa Inggeris &amp; Sains.</p>
-          <span class="zone-cta">Masuk Zon ➔</span>
-        </button>
-
-        <button type="button" class="zone-card zone-tracing" data-jump="viewTracing">
-          <div class="zone-top">
-            <span class="zone-icon">✍️</span>
-            <span id="badgeZoneTracing" class="zone-status">Belum Mula</span>
-          </div>
-          <h3 class="zone-name">Motor Halus (Tracing)</h3>
-          <p class="zone-copy">Kanvas sentuhan jari untuk ikut garisan huruf Hijaiyah/Jawi atau nombor 1–9.</p>
-          <span class="zone-cta">Masuk Zon ➔</span>
-        </button>
-
-        <button type="button" class="zone-card zone-active" data-jump="viewActive">
-          <div class="zone-top">
-            <span class="zone-icon">🏃</span>
-            <span id="badgeZoneActive" class="zone-status">Belum Mula</span>
-          </div>
-          <h3 class="zone-name">Misi Cergas 60 Saat</h3>
-          <p class="zone-copy">Cabaran gerak badan luar skrin bersama pemasa 60 saat &amp; bonus XP.</p>
-          <span class="zone-cta">Masuk Zon ➔</span>
-        </button>
-      </div>
-    </section>
-
-    <!-- 2. ZON TAHFIZ & ADAB -->
-    <section id="viewTahfiz" class="view-panel">
-      <div class="zone-banner banner-tahfiz">
-        <div>
-          <span class="banner-kicker">ZON 1 • TAHFIZ &amp; ADAB HARIAN</span>
-          <h2 class="banner-title">🕌 Hafazan, Bacaan &amp; Susun Ayat</h2>
-        </div>
-        <div class="banner-xp-tag">+25 XP setiap susunan tepat</div>
-      </div>
-
-      <div id="tahfizSelector" class="pill-selector" aria-label="Pilih Modul Tahfiz"></div>
-
-      <div class="two-col-grid">
-        <!-- Study & Audio Card -->
-        <div class="card">
-          <div class="card-header-row">
-            <div>
-              <span id="tahfizCategoryTag" class="mini-tag">Doa Harian</span>
-              <h3 id="tahfizTitle" class="card-title">Doa Sebelum Belajar</h3>
-            </div>
-            <span id="tahfizDonePill" class="status-chip">Belum Selesai</span>
-          </div>
-
-          <div class="arabic-showcase">
-            <div id="tahfizArabic" class="arabic-text" dir="rtl" lang="ar"></div>
-            <div id="tahfizRumi" class="rumi-text"></div>
-            <div id="tahfizMeaning" class="meaning-text"></div>
-          </div>
-
-          <div class="adab-note-box">
-            <strong>💡 Nota Adab Ringkas:</strong>
-            <span id="tahfizAdabTip"></span>
-          </div>
-
-          <div class="action-row">
-            <button type="button" id="btnTahfizSpeak" class="btn btn-blue">
-              🔊 Dengar Bacaan
-            </button>
-            <a id="btnTahfizYoutube" href="https://www.youtube.com/results?search_query=doa+sebelum+belajar+kanak+kanak" target="_blank" rel="noopener noreferrer" class="btn btn-outline">
-              ▶️ Video Pilihan Selamat
-            </a>
-          </div>
-        </div>
-
-        <!-- Sentence / Verse Scramble Builder -->
-        <div class="card">
-          <h3 class="card-title">🧩 Aktiviti Susun Ayat / Doa</h3>
-          <p class="card-subtitle">Ketik potongan ayat mengikut susunan bacaan yang betul:</p>
-
-          <div class="scramble-answer-zone">
-            <div class="scramble-zone-label">Susunan Kamu:</div>
-            <div id="tahfizBuiltSlots" class="chip-tray answer-tray" aria-live="polite"></div>
-          </div>
-
-          <div class="scramble-bank-zone">
-            <div class="scramble-zone-label">Pilih Potongan Ayat:</div>
-            <div id="tahfizWordBank" class="chip-tray bank-tray"></div>
-          </div>
-
-          <div class="action-row">
-            <button type="button" id="btnTahfizUndo" class="btn btn-outline btn-sm">↩️ Undur</button>
-            <button type="button" id="btnTahfizReset" class="btn btn-outline btn-sm">🔄 Mula Semula</button>
-            <button type="button" id="btnTahfizCheck" class="btn btn-teal">✅ Semak Susunan (+25 XP)</button>
-          </div>
-
-          <div id="tahfizFeedback" class="feedback-banner hidden" role="status"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 3. ZON KEBANGSAAN (KSSR TAHAP 1) -->
-    <section id="viewKssr" class="view-panel">
-      <div class="zone-banner banner-kssr">
-        <div>
-          <span class="banner-kicker">ZON 2 • KEBANGSAAN (KSSR TAHUN 1–3)</span>
-          <h2 class="banner-title">📚 Kuiz Interaktif Pantas</h2>
-        </div>
-        <div class="banner-xp-tag">+30 XP setiap pusingan</div>
-      </div>
-
-      <div class="pill-selector" id="kssrSubjectTabs" role="tablist">
-        <button type="button" class="pill-tab is-active" data-subject="math">➕ Matematik Asas</button>
-        <button type="button" class="pill-tab" data-subject="english">🔤 Bahasa Inggeris</button>
-        <button type="button" class="pill-tab" data-subject="science">🔬 Sains Tahap 1</button>
-      </div>
-
-      <div class="card quiz-card">
-        <div class="quiz-top-meta">
-          <span id="kssrSubjectBadge" class="mini-tag">Matematik Asas</span>
-          <div id="kssrProgressDots" class="quiz-dots"></div>
-          <span id="kssrScoreBadge" class="score-pill">Skor: 0 / 5</span>
-        </div>
-
-        <div id="kssrQuizBody">
-          <div id="kssrTopicLabel" class="quiz-topic">Tambah &amp; Sifir</div>
-          <h3 id="kssrQuestionText" class="quiz-question">Memuatkan soalan...</h3>
-
-          <div id="kssrOptionsGrid" class="quiz-options-grid"></div>
-
-          <div id="kssrFeedback" class="feedback-banner hidden" role="status"></div>
-
-          <div class="quiz-next-row">
-            <button type="button" id="btnKssrNext" class="btn btn-gold hidden">Soalan Seterusnya ➔</button>
-          </div>
-        </div>
-
-        <div id="kssrRoundSummary" class="quiz-summary hidden">
-          <div class="summary-trophy-icon">🌟</div>
-          <h3 id="kssrSummaryTitle" class="summary-title">Tahniah! Pusingan Selesai!</h3>
-          <p id="kssrSummaryDesc" class="summary-desc">Kamu menjawab 5 daripada 5 soalan dengan cemerlang.</p>
-          <div class="action-row center-row">
-            <button type="button" id="btnKssrReplay" class="btn btn-blue">🔄 Cuba Pusingan Baharu</button>
-            <button type="button" id="btnKssrSwitchSubject" class="btn btn-teal">📚 Tukar Subjek</button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 4. ZON MOTOR HALUS (TRACING CANVAS) -->
-    <section id="viewTracing" class="view-panel">
-      <div class="zone-banner banner-tracing">
-        <div>
-          <span class="banner-kicker">ZON 3 • MOTOR HALUS &amp; TULISAN</span>
-          <h2 class="banner-title">✍️ Kanvas Lakaran Sentuhan</h2>
-        </div>
-        <div class="banner-xp-tag">+20 XP setiap huruf/nombor</div>
-      </div>
-
-      <div class="pill-selector" id="tracingModeTabs">
-        <button type="button" class="pill-tab is-active" data-tmode="hijaiyah">🕌 Hijaiyah / Jawi</button>
-        <button type="button" class="pill-tab" data-tmode="numbers">🔢 Nombor 1–9</button>
-      </div>
-
-      <div class="card tracing-layout">
-        <div class="tracing-sidebar">
-          <div class="tracing-list-header">
-            <span>Pilih Aksara:</span>
-            <span id="tracingCountLabel" class="mini-tag">0 / 10</span>
-          </div>
-          <div id="tracingCharList" class="char-grid"></div>
-
-          <div class="tracing-guide-info">
-            <div class="guide-char-big" id="tracingBigLabel">ا</div>
-            <div>
-              <div id="tracingCharName" class="guide-name">Alif</div>
-              <div id="tracingCharHint" class="guide-hint">Tarik garisan lurus dari titik emas ke bawah.</div>
-            </div>
-          </div>
-
-          <div class="tool-group">
-            <div class="tool-label">Warna Pen:</div>
-            <div class="swatch-row" id="swatchRow">
-              <button type="button" class="swatch-btn is-active" data-color="#facc15" style="background:#facc15" aria-label="Kuning Emas"></button>
-              <button type="button" class="swatch-btn" data-color="#14b8a6" style="background:#14b8a6" aria-label="Turquoise"></button>
-              <button type="button" class="swatch-btn" data-color="#60a5fa" style="background:#60a5fa" aria-label="Biru Cerah"></button>
-              <button type="button" class="swatch-btn" data-color="#f472b6" style="background:#f472b6" aria-label="Merah Jambu"></button>
-            </div>
-          </div>
-
-          <div class="action-row">
-            <button type="button" id="btnTraceSpeak" class="btn btn-blue btn-sm">🔊 Sebut</button>
-            <button type="button" id="btnTraceClear" class="btn btn-outline btn-sm">🧹 Padam</button>
-          </div>
-        </div>
-
-        <div class="tracing-stage-wrap">
-          <div class="canvas-frame">
-            <canvas id="tracingCanvas" width="420" height="340" aria-label="Kanvas ikut garisan huruf dan nombor"></canvas>
-            <div class="canvas-corner-tip">👆 Ikut garisan putus-putus bermula dari titik emas!</div>
-          </div>
-          <div class="tracing-bottom-bar">
-            <button type="button" id="btnTraceVerify" class="btn btn-gold btn-lg">✅ Semak Lakaran (+20 XP)</button>
-            <div id="tracingFeedback" class="feedback-banner hidden" role="status"></div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 5. ZON MISI CERGAS 60 SAAT -->
-    <section id="viewActive" class="view-panel">
-      <div class="zone-banner banner-active">
-        <div>
-          <span class="banner-kicker">ZON 4 • GERAK BADAN LUAR SKRIN</span>
-          <h2 class="banner-title">🏃 Misi Cergas 60 Saat</h2>
-        </div>
-        <div class="banner-xp-tag">+25 XP setiap cabaran</div>
-      </div>
-
-      <div class="card active-mission-card">
-        <div class="active-mission-top">
-          <span id="activeMissionCategory" class="mini-tag">Misi Fizikal</span>
-          <span id="activeMissionCounter" class="score-pill">Cabaran 1 / 8</span>
-        </div>
-
-        <div class="active-challenge-box">
-          <div id="activeMissionEmoji" class="active-emoji">🤸</div>
-          <h3 id="activeMissionTitle" class="active-title">Lompat bintang 5 kali sambil baca doa belajar</h3>
-          <p id="activeMissionTip" class="active-tip">Jauhkan sedikit dari skrin, berdiri tegak dengan ruang selamat, dan gerak dengan ceria!</p>
-        </div>
-
-        <div class="countdown-ring-wrap">
-          <svg class="countdown-svg" viewBox="0 0 140 140" width="140" height="140" aria-hidden="true">
-            <circle class="ring-bg" cx="70" cy="70" r="58"></circle>
-            <circle id="activeRingProgress" class="ring-fg" cx="70" cy="70" r="58"></circle>
-          </svg>
-          <div class="countdown-center">
-            <span id="activeTimerSeconds" class="countdown-num">60</span>
-            <span class="countdown-unit">saat</span>
-          </div>
-        </div>
-
-        <div class="action-row center-row">
-          <button type="button" id="btnActiveStart" class="btn btn-blue">▶️ Mula Pemasa 60s</button>
-          <button type="button" id="btnActiveNext" class="btn btn-outline">🔄 Tukar Misi</button>
-          <button type="button" id="btnActiveDone" class="btn btn-gold btn-lg">🎉 Saya Dah Buat! (+25 XP)</button>
-        </div>
-
-        <div id="activeFeedback" class="feedback-banner hidden" role="status"></div>
-      </div>
-    </section>
-
-    <!-- 6. TROFI PLAYSTATION & KUPON HADIAH IBU BAPA -->
-    <section id="viewRewards" class="view-panel">
-      <div class="zone-banner banner-rewards">
-        <div>
-          <span class="banner-kicker">PENCAPAIAN &amp; GANJARAN KELUARGA</span>
-          <h2 class="banner-title">🏆 Trofi &amp; Kupon Ibu Bapa</h2>
-        </div>
-        <div class="banner-xp-tag" id="rewardsTotalPointsPill">🌟 0 XP Terkumpul</div>
-      </div>
-
-      <!-- Trophy Tier Counter -->
-      <div class="tier-summary-grid">
-        <div class="tier-box tier-bronze">
-          <div class="tier-medal">🥉</div>
-          <div class="tier-count" id="countBronze">0 / 3</div>
-          <div class="tier-label">Bronze</div>
-        </div>
-        <div class="tier-box tier-silver">
-          <div class="tier-medal">🥈</div>
-          <div class="tier-count" id="countSilver">0 / 3</div>
-          <div class="tier-label">Silver</div>
-        </div>
-        <div class="tier-box tier-gold">
-          <div class="tier-medal">🥇</div>
-          <div class="tier-count" id="countGold">0 / 2</div>
-          <div class="tier-label">Gold</div>
-        </div>
-        <div class="tier-box tier-platinum">
-          <div class="tier-medal">💎</div>
-          <div class="tier-count" id="countPlatinum">0 / 1</div>
-          <div class="tier-label">Platinum</div>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-header-row">
-          <div>
-            <h3 class="card-title">🎮 Bilik Trofi Ala PlayStation</h3>
-            <p class="card-subtitle">Kumpul trofi Bronze, Silver &amp; Gold untuk membuka Trofi Platinum <strong>"Juara Tahap!"</strong>.</p>
-          </div>
-        </div>
-        <div id="trophyGrid" class="trophy-grid"></div>
-      </div>
-
-      <div class="card">
-        <div class="card-header-row">
-          <div>
-            <h3 class="card-title">🎟️ Kupon Hadiah Ibu Bapa</h3>
-            <p class="card-subtitle">Gunakan mata XP kamu untuk menebus ganjaran nyata bersama keluarga! Ibu bapa boleh ubah suai senarai kupon di Zon Ibu Bapa.</p>
-          </div>
-          <div class="coupon-wallet">
-            <span>🌟 Baki Boleh Tebus:</span>
-            <strong id="redeemablePointsText">0 XP</strong>
-          </div>
-        </div>
-
-        <div id="couponGrid" class="coupon-grid"></div>
-
-        <div class="redeemed-history-wrap">
-          <h4 class="history-title">📜 Rekod Kupon Ditebus</h4>
-          <ul id="redeemedLogList" class="history-list"></ul>
-        </div>
-      </div>
-    </section>
+    <!-- Touch & Quick Action Button (Bottom Right) -->
+    <div class="interact-cluster">
+      <button type="button" id="btnWorldInteract" class="interact-btn" disabled>
+        <span class="interact-ico">💬</span>
+        <span id="btnInteractLabel">Interaksi</span>
+      </button>
+      <div class="key-hint-tag">Space / Enter / E</div>
+    </div>
   </main>
 
-  <!-- GENTLE SCREEN TIME REMINDER MODAL (DEFAULT) -->
-  <div id="softTimeoutModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="softModalTitle">
-    <div class="modal-card modal-gentle">
-      <div class="modal-hero-emoji">🔔</div>
-      <h2 id="softModalTitle" class="modal-title">Masa Skrin Sesi Ini Sudah Tamat!</h2>
-      <p class="modal-copy">
-        Hebatnya usaha kamu hari ini! Mata dan badan perlukan rehat sekejap — jom minum air, pandang pokok hijau di luar, atau peluk ibu dan ayah.
-      </p>
+  <!-- 1. AVATAR CREATOR OVERLAY (FIRST RUN) -->
+  <div id="avatarOverlay" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="avatarModalTitle">
+    <div class="modal-card modal-wide">
+      <div class="safe-chip">🛡️ 100% Selamat • Tiada Iklan • Simpanan Tempatan</div>
+      <h1 id="avatarModalTitle" class="modal-title">✨ Selamat Datang ke Kampung Ilmu!</h1>
+      <p class="modal-copy">Cipta watak pengembara kamu untuk memulakan kembara CilikQuest v2.0.</p>
+
+      <div class="avatar-creator-grid">
+        <div class="avatar-preview-box">
+          <canvas id="avPreviewCanvas" width="170" height="170" aria-label="Pratonton Watak"></canvas>
+          <div id="avPreviewCaption" class="preview-caption">Juara Cilik &amp; Kucing</div>
+        </div>
+
+        <div class="avatar-form-col">
+          <div class="form-field">
+            <label for="avInputName" class="field-label">Nama Panggilan Kamu:</label>
+            <input id="avInputName" type="text" maxlength="20" class="text-input" placeholder="Contoh: Aisyah / Umar" value="Juara Cilik" />
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-field">
+              <span class="field-label">Jantina:</span>
+              <div class="pill-row" id="avGenderRow">
+                <button type="button" class="pill-btn is-active" data-gender="boy">👦 Lelaki</button>
+                <button type="button" class="pill-btn" data-gender="girl">👧 Perempuan</button>
+              </div>
+            </div>
+            <div class="form-field">
+              <span class="field-label">Haiwan Peneman (Pet):</span>
+              <div class="pill-row" id="avPetRow">
+                <button type="button" class="pill-btn is-active" data-pet="cat">🐱 Kucing</button>
+                <button type="button" class="pill-btn" data-pet="bird">🐦 Burung</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-field">
+            <span class="field-label">Gaya Kepala:</span>
+            <div class="pill-row" id="avHeadRow">
+              <button type="button" class="pill-btn is-active" data-head="kopiah">🧢 Kopiah</button>
+              <button type="button" class="pill-btn" data-head="tudung">🧕 Tudung</button>
+              <button type="button" class="pill-btn" data-head="topi">👒 Topi</button>
+            </div>
+          </div>
+
+          <div class="form-field">
+            <span class="field-label">Warna Baju:</span>
+            <div id="avColorRow" class="swatch-row"></div>
+          </div>
+
+          <div class="form-field">
+            <span class="field-label">Mood Hari Ini (+10 XP):</span>
+            <div class="pill-row" id="avMoodGrid">
+              <button type="button" class="pill-btn is-active" data-mood="happy">😊 Gembira</button>
+              <button type="button" class="pill-btn" data-mood="energetic">⚡ Bertenaga</button>
+              <button type="button" class="pill-btn" data-mood="tired">😴 Penat</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <div class="modal-actions">
-        <button type="button" id="btnSoftRest" class="btn btn-teal btn-lg">😌 Rehat Sekarang</button>
-        <button type="button" id="btnSoftExtend" class="btn btn-outline">⏱️ Sambung 5 Minit</button>
+        <button type="button" id="btnSaveAvatar" class="btn btn-gold btn-lg">🚀 Masuk ke Kampung Ilmu!</button>
       </div>
     </div>
   </div>
 
-  <!-- CALM REST OVERLAY AFTER CHOOSING REHAT -->
-  <div id="restOverlay" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="restOverlayTitle">
-    <div class="modal-card modal-gentle">
-      <div class="modal-hero-emoji">🌙</div>
-      <h2 id="restOverlayTitle" class="modal-title">Mod Rehat Aktif</h2>
-      <p class="modal-copy">
-        Rehatkan mata selama beberapa minit. Apabila sudah bersedia untuk sesi baharu, klik butang di bawah atau minta ibu bapa set semula masa.
-      </p>
-      <div class="modal-actions">
-        <button type="button" id="btnRestResumeNew" class="btn btn-gold">☀️ Mulakan Sesi Baharu</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- HARD PIN LOCK MODAL (OPTIONAL IN PARENT SETTINGS) -->
-  <div id="hardLockModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="hardLockTitle">
+  <!-- 2. DAILY CHECK-IN MODAL -->
+  <div id="checkInModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="checkInTitle">
     <div class="modal-card">
-      <div class="modal-hero-emoji">🔒</div>
-      <h2 id="hardLockTitle" class="modal-title">Masa Skrin Tamat (Mod Kunci PIN)</h2>
-      <p class="modal-copy">
-        Ibu bapa telah mengaktifkan Mod Kunci PIN apabila masa tamat. Masukkan PIN Ibu Bapa untuk membuka semula sesi baharu.
-      </p>
-      <div class="pin-box">
-        <label for="hardLockPinInput" class="field-label">Masukkan PIN 4 Digit:</label>
-        <input id="hardLockPinInput" type="password" inputmode="numeric" maxlength="4" class="text-input pin-input" placeholder="••••" />
-        <div id="hardLockError" class="form-error hidden">PIN tidak tepat. Cuba lagi.</div>
+      <div class="modal-top-bar">
+        <h2 id="checkInTitle" class="modal-title">📅 Daily Check-In &amp; Mood</h2>
+        <button type="button" id="btnCloseCheckIn" class="close-modal-btn" aria-label="Tutup">✕</button>
+      </div>
+      <p class="modal-copy">Bagaimana perasaan kamu hari ini? Tiada denda jika tertinggal hari — setiap hari baharu amat bermakna!</p>
+      <div class="mood-select-grid" id="modalMoodGrid">
+        <button type="button" class="mood-tile is-selected" data-mood="happy">
+          <span class="mood-ico">😊</span>
+          <span>Gembira</span>
+        </button>
+        <button type="button" class="mood-tile" data-mood="energetic">
+          <span class="mood-ico">⚡</span>
+          <span>Bertenaga</span>
+        </button>
+        <button type="button" class="mood-tile" data-mood="tired">
+          <span class="mood-ico">😴</span>
+          <span>Penat</span>
+        </button>
       </div>
       <div class="modal-actions">
-        <button type="button" id="btnHardLockUnlock" class="btn btn-blue btn-lg">🔓 Buka Kunci &amp; Set Semula Masa</button>
+        <button type="button" id="btnClaimCheckIn" class="btn btn-gold btn-lg">✨ Check-In Hari Ini (+10 XP)</button>
+      </div>
+      <div id="checkInModalMsg" class="feedback-banner is-info">Pilih mood dan tekan Check-In untuk bonus +10 XP.</div>
+    </div>
+  </div>
+
+  <!-- 3. SURAU KAMPUNG MODAL (USTAZAH: AUDIO QARI SEBENAR + DOA + TERTIB WUDUK) -->
+  <div id="surauModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="surauModalTitle">
+    <div class="modal-card modal-wide">
+      <div class="modal-top-bar">
+        <div>
+          <span class="zone-chip">🕌 SURAU KAMPUNG • USTAZAH AMINAH</span>
+          <h2 id="surauModalTitle" class="modal-title">Al-Quran, Doa Harian &amp; Tertib Wuduk</h2>
+        </div>
+        <button type="button" id="btnCloseSurau" class="close-modal-btn" aria-label="Tutup">✕</button>
+      </div>
+
+      <div class="pill-row" id="surauMainTabs">
+        <button type="button" class="pill-btn is-active" data-st="surah">📖 Surah Lazim (Qari)</button>
+        <button type="button" class="pill-btn" data-st="doa">🤲 Doa Harian</button>
+        <button type="button" class="pill-btn" data-st="wuduk">💧 Susun Tertib Wuduk</button>
+      </div>
+
+      <!-- Tab A: Surah Lazim dengan Audio Qari Sebenar (.mp3) -->
+      <div id="surauPanelSurah" class="surau-panel">
+        <div class="pill-row" id="surauSurahTabs"></div>
+        <div class="qari-control-bar">
+          <button type="button" id="btnSurauPlayAll" class="btn btn-teal btn-sm">▶️ Main Semua Ayat</button>
+          <button type="button" id="btnSurauRepeat3" class="btn btn-outline btn-sm" aria-pressed="false">🔁 Ulang 3x: MATI</button>
+          <button type="button" id="btnSurauStop" class="btn btn-outline btn-sm">⏹️ Henti</button>
+          <span id="surauAudioStatus" class="audio-status-note">Audio Qari Mishary Alafasy (.mp3)</span>
+        </div>
+        <div id="surauAyahList" class="ayah-list"></div>
+      </div>
+
+      <!-- Tab B: Doa Harian -->
+      <div id="surauPanelDoa" class="surau-panel hidden">
+        <div id="surauDoaList" class="doa-list"></div>
+      </div>
+
+      <!-- Tab C: Susun Tertib Wuduk -->
+      <div id="surauPanelWuduk" class="surau-panel hidden">
+        <p class="modal-copy">Susun langkah mengambil wuduk mengikut tertib yang betul dari langkah 1 hingga 6:</p>
+        <div class="scramble-label">Susunan Kamu:</div>
+        <div id="wudukBuilt" class="chip-tray answer-tray"></div>
+        <div class="scramble-label">Pilih Langkah Wuduk:</div>
+        <div id="wudukBank" class="chip-tray bank-tray"></div>
+        <div class="modal-actions">
+          <button type="button" id="btnWudukUndo" class="btn btn-outline btn-sm">↩️ Undur</button>
+          <button type="button" id="btnWudukReset" class="btn btn-outline btn-sm">🔄 Mula Semula</button>
+          <button type="button" id="btnWudukCheck" class="btn btn-gold">✅ Semak Tertib Wuduk (+25 XP)</button>
+        </div>
+        <div id="wudukFeedback" class="feedback-banner hidden"></div>
       </div>
     </div>
   </div>
 
-  <!-- PARENT ZONE MODAL (PIN GATE + SETTINGS + COUPON EDITOR) -->
+  <!-- 4. SEKOLAH ILMU MODAL (PENJANA MATEMATIK TANPA HAD + DAILY SEED SAINS/BM/BI) -->
+  <div id="schoolModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="schoolModalTitle">
+    <div class="modal-card modal-wide">
+      <div class="modal-top-bar">
+        <div>
+          <span class="zone-chip">🏫 SEKOLAH ILMU • CIKGU AMIR</span>
+          <h2 id="schoolModalTitle" class="modal-title">Kelas Pintar KSSR (7–9 Tahun)</h2>
+        </div>
+        <button type="button" id="btnCloseSchool" class="close-modal-btn" aria-label="Tutup">✕</button>
+      </div>
+
+      <div class="school-header-bar">
+        <div class="pill-row" id="schoolSubjectTabs">
+          <button type="button" class="pill-btn is-active" data-sub="math">➕ Matematik (Tanpa Had)</button>
+          <button type="button" class="pill-btn" data-sub="science">🔬 Sains Harian</button>
+          <button type="button" class="pill-btn" data-sub="lang">🔤 BM &amp; BI Harian</button>
+        </div>
+        <span id="schoolDailySeedBadge" class="seed-pill">🌱 Set Harian</span>
+      </div>
+
+      <div class="quiz-meta-row">
+        <div id="schoolDots" class="quiz-dots"></div>
+        <span id="schoolScore" class="score-pill">Skor: 0 / 5</span>
+      </div>
+
+      <div id="schoolBody">
+        <div id="schoolTopic" class="quiz-topic">Tambah Mengumpul Semula</div>
+        <div id="schoolClockWrap" class="clock-wrap hidden"></div>
+        <h3 id="schoolQuestion" class="quiz-question">Memuatkan soalan...</h3>
+        <div id="schoolOptions" class="quiz-options-grid"></div>
+        <div id="schoolFeedback" class="feedback-banner hidden"></div>
+        <div class="modal-actions">
+          <button type="button" id="btnSchoolNext" class="btn btn-gold hidden">Soalan Seterusnya ➔</button>
+        </div>
+      </div>
+
+      <div id="schoolSummary" class="hidden" style="text-align:center; padding: 14px 4px;">
+        <div style="font-size: 2.8rem;">🎓</div>
+        <h3 id="schoolSummaryTitle" class="modal-title">Syabas, Pelajar Cemerlang!</h3>
+        <p id="schoolSummaryDesc" class="modal-copy"></p>
+        <div class="modal-actions">
+          <button type="button" id="btnSchoolReplay" class="btn btn-blue">🔄 Jana Set Baharu</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. PONDOK SENI MODAL (TRACING JAWI/HIJAIYAH & NOMBOR) -->
+  <div id="artModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="artModalTitle">
+    <div class="modal-card modal-wide">
+      <div class="modal-top-bar">
+        <div>
+          <span class="zone-chip">🎨 PONDOK SENI • MOTOR HALUS</span>
+          <h2 id="artModalTitle" class="modal-title">Kanvas Lakaran Jawi &amp; Nombor</h2>
+        </div>
+        <button type="button" id="btnCloseArt" class="close-modal-btn" aria-label="Tutup">✕</button>
+      </div>
+
+      <div class="pill-row" id="artModeTabs">
+        <button type="button" class="pill-btn is-active" data-mode="hijaiyah">🕌 Hijaiyah / Jawi</button>
+        <button type="button" class="pill-btn" data-mode="numbers">🔢 Nombor 1–9</button>
+      </div>
+
+      <div class="art-layout">
+        <div>
+          <div id="artCharList" class="char-grid"></div>
+          <div class="art-info-box">
+            <div id="artBigChar" class="art-big-char">ا</div>
+            <div>
+              <div id="artCharName" class="field-label" style="margin:0;">Alif</div>
+              <div id="artCharHint" class="modal-copy" style="margin:0; font-size:0.84rem;"></div>
+            </div>
+          </div>
+          <div class="field-label" style="margin-top:10px;">Warna Pen:</div>
+          <div id="artSwatches" class="swatch-row">
+            <button type="button" class="swatch-btn is-active" data-col="#facc15" style="background:#facc15" aria-label="Kuning Emas"></button>
+            <button type="button" class="swatch-btn" data-col="#14b8a6" style="background:#14b8a6" aria-label="Turquoise"></button>
+            <button type="button" class="swatch-btn" data-col="#60a5fa" style="background:#60a5fa" aria-label="Biru Cerah"></button>
+            <button type="button" class="swatch-btn" data-col="#f472b6" style="background:#f472b6" aria-label="Merah Jambu"></button>
+          </div>
+          <div class="modal-actions" style="justify-content:flex-start;">
+            <button type="button" id="btnArtClear" class="btn btn-outline btn-sm">🧹 Padam Kanvas</button>
+          </div>
+        </div>
+
+        <div class="art-canvas-col">
+          <canvas id="artTracingCanvas" width="380" height="300" aria-label="Kanvas Tracing Huruf dan Nombor"></canvas>
+          <div class="modal-actions">
+            <button type="button" id="btnArtVerify" class="btn btn-gold btn-lg">✅ Semak Lakaran (+20 XP)</button>
+          </div>
+          <div id="artFeedback" class="feedback-banner hidden"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. PADANG CERGAS MODAL (MISI CERGAS 60 SAAT) -->
+  <div id="fieldModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="fieldModalTitle">
+    <div class="modal-card">
+      <div class="modal-top-bar">
+        <div>
+          <span class="zone-chip">🏃 PADANG CERGAS • JURULATIH</span>
+          <h2 id="fieldModalTitle" class="modal-title">Misi Cergas 60 Saat</h2>
+        </div>
+        <button type="button" id="btnCloseField" class="close-modal-btn" aria-label="Tutup">✕</button>
+      </div>
+
+      <div class="quiz-meta-row">
+        <span id="fieldCategory" class="zone-chip">Kardio</span>
+        <span id="fieldCounter" class="score-pill">1 / 8</span>
+      </div>
+
+      <div class="challenge-card">
+        <div id="fieldEmoji" style="font-size:2.6rem;">🤸</div>
+        <h3 id="fieldTitle" class="modal-title" style="font-size:1.2rem;">Cabaran</h3>
+        <p id="fieldTip" class="modal-copy" style="margin-bottom:0;"></p>
+      </div>
+
+      <div class="countdown-ring-wrap">
+        <svg class="countdown-svg" viewBox="0 0 140 140" width="128" height="128" aria-hidden="true">
+          <circle class="ring-bg" cx="70" cy="70" r="58"></circle>
+          <circle id="fieldRingProgress" class="ring-fg" cx="70" cy="70" r="58"></circle>
+        </svg>
+        <div class="countdown-center">
+          <span id="fieldTimerSec" class="countdown-num">60</span>
+          <span class="countdown-unit">saat</span>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" id="btnFieldStart" class="btn btn-blue">▶️ Mula 60s</button>
+        <button type="button" id="btnFieldNext" class="btn btn-outline">🔄 Tukar</button>
+        <button type="button" id="btnFieldDone" class="btn btn-gold">🎉 Saya Dah Buat! (+25 XP)</button>
+      </div>
+      <div id="fieldFeedback" class="feedback-banner hidden"></div>
+    </div>
+  </div>
+
+  <!-- 7. KEBUN MINI MODAL (SIRAM POKOK) -->
+  <div id="gardenModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="gardenModalTitle">
+    <div class="modal-card">
+      <div class="modal-top-bar">
+        <h2 id="gardenModalTitle" class="modal-title">🌱 Kebun Mini Kampung Ilmu</h2>
+        <button type="button" id="btnCloseGarden" class="close-modal-btn" aria-label="Tutup">✕</button>
+      </div>
+      <div id="gardenStageVisual" style="font-size:3.6rem; margin: 6px 0;">🌱</div>
+      <p id="gardenStageText" class="modal-copy" style="font-weight:700; color:#5eead4;"></p>
+      <div id="gardenFactBox" class="adab-note-box">
+        Tumbuhan perlukan air, cahaya matahari dan kasih sayang untuk membesar subur!
+      </div>
+      <div class="modal-actions">
+        <button type="button" id="btnGardenWater" class="btn btn-teal btn-lg">🚿 Siram Pokok Hari Ini (+15 XP)</button>
+      </div>
+      <div id="gardenFeedback" class="feedback-banner hidden"></div>
+    </div>
+  </div>
+
+  <!-- 8. PENGESAN ALAM MODAL (FAKTA SAINS HAIWAN) -->
+  <div id="natureModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="natureModalTitle">
+    <div class="modal-card">
+      <div class="modal-top-bar">
+        <h2 id="natureModalTitle" class="modal-title">🔍 Kad Fakta Pengesan Alam</h2>
+        <button type="button" id="btnCloseNature" class="close-modal-btn" aria-label="Tutup">✕</button>
+      </div>
+      <div id="natureEmoji" style="font-size:3.5rem;">🦋</div>
+      <h3 id="natureName" class="modal-title">Rama-rama</h3>
+      <p id="natureFact" class="modal-copy"></p>
+      <div id="natureProgressText" class="score-pill" style="display:inline-block; margin-bottom:10px;">0 / 6 Kad Dikumpul</div>
+      <div class="modal-actions">
+        <button type="button" id="btnNatureCollect" class="btn btn-gold btn-lg">🃏 Simpan Kad Fakta (+15 XP)</button>
+      </div>
+      <div id="natureFeedback" class="feedback-banner hidden"></div>
+    </div>
+  </div>
+
+  <!-- 9. KITAR SEMULA MODAL (TONG BIRU / COKLAT / JINGGA) -->
+  <div id="recycleModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="recycleModalTitle">
+    <div class="modal-card">
+      <div class="modal-top-bar">
+        <h2 id="recycleModalTitle" class="modal-title">♻️ Misi Kitar Semula Kampung</h2>
+        <button type="button" id="btnCloseRecycle" class="close-modal-btn" aria-label="Tutup">✕</button>
+      </div>
+      <div id="recycleEmoji" style="font-size:3.4rem;">🗞️</div>
+      <h3 id="recycleName" class="modal-title">Surat Khabar</h3>
+      <p id="recycleHint" class="modal-copy"></p>
+      <div id="recycleBins" class="recycle-bins-grid">
+        <button type="button" class="bin-btn bin-blue" data-bin="biru">🟦 Tong Biru<br /><small>Kertas</small></button>
+        <button type="button" class="bin-btn bin-brown" data-bin="coklat">🟫 Tong Coklat<br /><small>Kaca</small></button>
+        <button type="button" class="bin-btn bin-orange" data-bin="jingga">🟧 Tong Jingga<br /><small>Tin &amp; Plastik</small></button>
+      </div>
+      <div id="recycleFeedback" class="feedback-banner hidden"></div>
+    </div>
+  </div>
+
+  <!-- 10. RUMAH & KATIL TIDUR MODAL (TIDUR & SIMPAN KEMAJUAN) -->
+  <div id="homeSleepModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="homeSleepTitle">
+    <div class="modal-card modal-gentle">
+      <div class="modal-top-bar">
+        <h2 id="homeSleepTitle" class="modal-title">🛏️ Katil Rumah Sendiri</h2>
+        <button type="button" id="btnCloseHomeSleep" class="close-modal-btn" aria-label="Tutup">✕</button>
+      </div>
+      <div style="font-size:3rem;">🌙✨</div>
+      <p id="homeSleepPhaseMsg" class="modal-copy"></p>
+      <div class="adab-note-box">
+        🤲 <strong>Doa Tidur:</strong> Bismikallāhumma amūtu wa aḥyā. Tidur awal membantu badan cergas esok pagi!
+      </div>
+      <div class="modal-actions">
+        <button type="button" id="btnSleepNow" class="btn btn-gold btn-lg">😴 Tidur &amp; Simpan Kemajuan (+15 XP)</button>
+      </div>
+      <div id="homeSleepFeedback" class="feedback-banner hidden"></div>
+    </div>
+  </div>
+
+  <!-- 11. DEWAN TROFI, KEDAI HIAS KAMPUNG & KUPON IBU BAPA -->
+  <div id="hallModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="hallModalTitle">
+    <div class="modal-card modal-wide">
+      <div class="modal-top-bar">
+        <div>
+          <span class="zone-chip">🏆 DEWAN TROFI &amp; KEDAI KAMPUNG</span>
+          <h2 id="hallModalTitle" class="modal-title">Trofi, Hias Kampung &amp; Kupon</h2>
+        </div>
+        <button type="button" id="btnCloseHall" class="close-modal-btn" aria-label="Tutup">✕</button>
+      </div>
+
+      <div class="pill-row" id="hallTabs">
+        <button type="button" class="pill-btn is-active" data-ht="trophies">🏆 Trofi PlayStation</button>
+        <button type="button" class="pill-btn" data-ht="shop">🏡 Kedai Hias Kampung</button>
+        <button type="button" class="pill-btn" data-ht="coupons">🎟️ Kupon Ibu Bapa</button>
+      </div>
+
+      <!-- Tab Trofi -->
+      <div id="hallPanelTrophies" class="hall-panel">
+        <div class="tier-grid">
+          <div class="tier-box"><div>🥉</div><strong id="hallBronze">0/3</strong><span>Bronze</span></div>
+          <div class="tier-box"><div>🥈</div><strong id="hallSilver">0/3</strong><span>Silver</span></div>
+          <div class="tier-box"><div>🥇</div><strong id="hallGold">0/2</strong><span>Gold</span></div>
+          <div class="tier-box tier-plat"><div>💎</div><strong id="hallPlatinum">0/1</strong><span>Platinum</span></div>
+        </div>
+        <div id="hallTrophyGrid" class="trophy-grid"></div>
+      </div>
+
+      <!-- Tab Kedai Hias Kampung -->
+      <div id="hallPanelShop" class="hall-panel hidden">
+        <div class="wallet-row">
+          <span>Baki XP Kamu:</span>
+          <strong id="hallShopXp">0 XP</strong>
+        </div>
+        <p class="modal-copy">Beli hiasan dengan XP — setiap item yang dibeli akan terus muncul di peta Kampung Ilmu!</p>
+        <div id="hallDecoGrid" class="shop-grid"></div>
+      </div>
+
+      <!-- Tab Kupon Ibu Bapa -->
+      <div id="hallPanelCoupons" class="hall-panel hidden">
+        <div class="wallet-row">
+          <span>Baki XP Boleh Tebus:</span>
+          <strong id="hallCouponXp">0 XP</strong>
+        </div>
+        <div id="hallCouponGrid" class="shop-grid"></div>
+        <div class="history-box">
+          <div class="field-label">📜 Rekod Kupon Ditebus:</div>
+          <ul id="hallRedeemedList" class="history-list"></ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 12. ZON IBU BAPA (PIN 1234 + LAPORAN MINI + EDITOR KUPON + EXPORT/IMPORT) -->
   <div id="parentModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="parentModalTitle">
     <div class="modal-card modal-wide">
       <div class="modal-top-bar">
         <h2 id="parentModalTitle" class="modal-title">👨‍👩‍👧 Zon Ibu Bapa</h2>
-        <button type="button" id="btnCloseParent" class="close-modal-btn" aria-label="Tutup Zon Ibu Bapa">✕</button>
+        <button type="button" id="btnCloseParent" class="close-modal-btn" aria-label="Tutup">✕</button>
       </div>
 
-      <!-- PIN Gate -->
-      <div id="parentPinGate" class="parent-pin-gate">
-        <p class="modal-copy">
-          Ruangan selamat untuk menetapkan masa skrin, mod kunci, dan kupon ganjaran anak.
-        </p>
-        <div class="pin-hint-box">
-          ℹ️ <strong>PIN Lalai:</strong> <code>1234</code> &mdash; Sila tukar PIN ini di dalam tetapan selepas masuk.
-        </div>
-        <div class="pin-box">
-          <label for="parentPinInput" class="field-label">Masukkan PIN Ibu Bapa (4 Digit):</label>
-          <input id="parentPinInput" type="password" inputmode="numeric" maxlength="4" class="text-input pin-input" placeholder="1234" />
+      <div id="parentPinGate">
+        <p class="modal-copy">Ruangan khas ibu bapa untuk tetapan masa skrin, laporan kemajuan anak, kupon ganjaran dan sandaran kod simpanan.</p>
+        <div class="pin-hint-box">ℹ️ <strong>PIN Lalai:</strong> <code>1234</code> &mdash; Anda boleh tukar PIN selepas masuk.</div>
+        <div class="pin-center">
+          <label for="parentPinInput" class="field-label">Masukkan PIN 4 Digit:</label>
+          <input id="parentPinInput" type="password" inputmode="numeric" maxlength="4" class="text-input pin-input" placeholder="••••" />
           <div id="parentPinError" class="form-error hidden">PIN tidak tepat. PIN lalai ialah 1234.</div>
         </div>
         <div class="modal-actions">
@@ -571,78 +530,125 @@
         </div>
       </div>
 
-      <!-- Parent Settings & Coupon Editor -->
-      <div id="parentDashboard" class="parent-dashboard hidden">
-        <div class="parent-section">
-          <h3 class="parent-sec-title">👤 Profil Anak &amp; Keselamatan PIN</h3>
-          <div class="form-grid-2">
-            <div class="form-field">
-              <label for="inputChildName" class="field-label">Nama Panggilan Anak</label>
-              <input id="inputChildName" type="text" maxlength="24" class="text-input" placeholder="Contoh: Aisyah / Umar" />
-            </div>
-            <div class="form-field">
-              <label for="inputNewPin" class="field-label">Tukar PIN Baharu (4 Digit)</label>
-              <input id="inputNewPin" type="text" inputmode="numeric" maxlength="4" class="text-input" placeholder="Contoh: 4580" />
-            </div>
+      <div id="parentDashboard" class="parent-dash hidden">
+        <!-- Laporan Mini Kemajuan Anak -->
+        <div class="parent-sec">
+          <h3 class="parent-sec-title">📊 Laporan Mini Kemajuan Anak</h3>
+          <div class="report-grid">
+            <div class="report-stat"><span id="repXp">0 XP</span><small>Jumlah XP</small></div>
+            <div class="report-stat"><span id="repTrophies">0/9</span><small>Trofi Dibuka</small></div>
+            <div class="report-stat"><span id="repMath">0</span><small>Pusingan Sekolah</small></div>
+            <div class="report-stat"><span id="repSurau">0</span><small>Aktiviti Surau</small></div>
+            <div class="report-stat"><span id="repRecycle">0</span><small>Kitar Semula</small></div>
+            <div class="report-stat"><span id="repGarden">Tahap 0</span><small>Kebun &amp; Hari (<span id="repDays">1</span>)</small></div>
           </div>
-          <p class="field-note">Nota keselamatan: Simpan PIN baharu anda. Jika terlupa, butang "Reset Data Kilang" memulihkan PIN kepada 1234.</p>
         </div>
 
-        <div class="parent-section">
-          <h3 class="parent-sec-title">⏱️ Kawalan Screen Time Lembut</h3>
-          <div class="form-field">
-            <span class="field-label">Had Masa Sesi Aktif:</span>
-            <div class="duration-pills" id="durationPills">
-              <button type="button" class="pill-tab" data-mins="15">15 Minit</button>
-              <button type="button" class="pill-tab is-active" data-mins="20">20 Minit (Lalai)</button>
-              <button type="button" class="pill-tab" data-mins="30">30 Minit</button>
+        <!-- Profil, PIN & Kawalan Screen Time -->
+        <div class="parent-sec">
+          <h3 class="parent-sec-title">⏱️ Profil, PIN &amp; Kawalan Screen Time</h3>
+          <div class="form-row-2">
+            <div class="form-field">
+              <label for="pInputName" class="field-label">Nama Anak</label>
+              <input id="pInputName" type="text" maxlength="20" class="text-input" />
+            </div>
+            <div class="form-field">
+              <label for="pInputPin" class="field-label">Tukar PIN Baharu (4 Angka)</label>
+              <input id="pInputPin" type="text" inputmode="numeric" maxlength="4" class="text-input" placeholder="Biarkan kosong jika kekal" />
             </div>
           </div>
 
-          <label class="toggle-row" for="toggleHardLock">
+          <div class="field-label" style="margin-top:8px;">Tempoh 1 Hari / Sesi (Default 20 Minit):</div>
+          <div class="pill-row" id="pDurationPills">
+            <button type="button" class="pill-btn" data-mins="15">15 Minit</button>
+            <button type="button" class="pill-btn is-active" data-mins="20">20 Minit</button>
+            <button type="button" class="pill-btn" data-mins="30">30 Minit</button>
+          </div>
+
+          <label class="toggle-row" for="pToggleHardLock">
             <div>
-              <div class="toggle-title">🔒 Mod Kunci PIN Bila Masa Tamat</div>
-              <div class="toggle-desc">Jika dimatikan (lalai), anak menerima notifikasi lembut + bunyi loceng tanpa kunci keras.</div>
+              <div style="font-weight:800;">🔒 Mod Kunci PIN Bila Masa Tamat</div>
+              <div style="font-size:0.8rem; color:#cbd5e1;">Jika dimatikan (lalai), notifikasi peringatan lembut + bunyi loceng dipaparkan tanpa kunci keras.</div>
             </div>
-            <input type="checkbox" id="toggleHardLock" class="toggle-checkbox" />
+            <input type="checkbox" id="pToggleHardLock" class="toggle-checkbox" />
           </label>
 
-          <div class="action-row">
-            <button type="button" id="btnSaveParentSettings" class="btn btn-teal">💾 Simpan Tetapan</button>
-            <button type="button" id="btnResetSessionTimer" class="btn btn-blue">🔄 Set Semula Pemasa Sesi</button>
+          <div class="modal-actions" style="justify-content:flex-start;">
+            <button type="button" id="btnParentSave" class="btn btn-teal">💾 Simpan Tetapan</button>
+            <button type="button" id="btnParentResetTimer" class="btn btn-blue">🔄 Set Semula Masa Hari</button>
           </div>
-          <div id="parentSaveStatus" class="feedback-banner hidden" role="status"></div>
+          <div id="parentSaveFeedback" class="feedback-banner hidden"></div>
         </div>
 
-        <div class="parent-section">
-          <h3 class="parent-sec-title">🎟️ Urus Kupon Hadiah Ibu Bapa</h3>
-          <div class="coupon-add-grid">
-            <input id="newCouponEmoji" type="text" maxlength="4" class="text-input" placeholder="🎁" value="🎁" aria-label="Emoji Kupon" />
-            <input id="newCouponTitle" type="text" maxlength="40" class="text-input" placeholder="Tajuk Kupon (cth: Main Taman 30 Minit)" />
-            <input id="newCouponCost" type="number" min="10" max="500" step="10" class="text-input" placeholder="XP" value="60" aria-label="Kos XP" />
-            <button type="button" id="btnAddCoupon" class="btn btn-gold">➕ Tambah</button>
+        <!-- Editor Kupon Dunia Sebenar -->
+        <div class="parent-sec">
+          <h3 class="parent-sec-title">🎟️ Editor Kupon Dunia Sebenar</h3>
+          <div class="coupon-add-row">
+            <input id="pCouponEmoji" type="text" maxlength="4" class="text-input" value="🎁" aria-label="Emoji" />
+            <input id="pCouponTitle" type="text" maxlength="40" class="text-input" placeholder="Contoh: Pilih Menu Makan Malam" />
+            <input id="pCouponCost" type="number" min="10" max="500" step="10" class="text-input" value="60" aria-label="Kos XP" />
+            <button type="button" id="btnParentAddCoupon" class="btn btn-gold">➕ Tambah</button>
           </div>
-          <div id="parentCouponList" class="parent-coupon-list"></div>
+          <div id="pCouponList" class="parent-coupon-list"></div>
         </div>
 
-        <div class="parent-section danger-zone">
-          <div class="danger-row">
-            <div>
-              <h3 class="parent-sec-title">🧹 Simpanan Data Tempatan (Offline)</h3>
-              <p class="field-note">Semua kemajuan disimpan dalam pelayar peranti ini sahaja (<code>localStorage</code>).</p>
-            </div>
-            <button type="button" id="btnResetAllData" class="btn btn-danger btn-sm">Reset Semua Data</button>
+        <!-- Export / Import Save Code & Reset -->
+        <div class="parent-sec">
+          <h3 class="parent-sec-title">💾 Export / Import Save Code</h3>
+          <p class="modal-copy" style="font-size:0.82rem; margin-bottom:8px;">Salin kod simpanan untuk dipindahkan ke peranti lain, atau tampal kod sedia ada untuk memulihkan kemajuan anak.</p>
+          <textarea id="pSaveCodeArea" class="text-input" rows="3" placeholder="Kod simpanan CilikQuest akan muncul di sini..."></textarea>
+          <div class="modal-actions" style="justify-content:flex-start;">
+            <button type="button" id="btnExportSave" class="btn btn-blue btn-sm">📤 Jana / Salin Save Code</button>
+            <button type="button" id="btnImportSave" class="btn btn-teal btn-sm">📥 Pulihkan Save Code</button>
+            <button type="button" id="btnParentResetAll" class="btn btn-danger btn-sm">🧹 Reset Kilang</button>
           </div>
+          <div id="pSaveCodeMsg" class="feedback-banner hidden"></div>
         </div>
       </div>
     </div>
   </div>
 
-  <footer class="app-footer">
-    <span>CilikQuest PWA v1.0 • Learn. Grow. Become.</span>
-    <span>100% Selamat • Tiada Iklan • Simpanan Tempatan</span>
-  </footer>
+  <!-- GENTLE TIMEOUT / REST / HARD LOCK MODALS -->
+  <div id="softTimeoutModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="softTimeoutTitle">
+    <div class="modal-card modal-gentle">
+      <div style="font-size:3rem;">🔔</div>
+      <h2 id="softTimeoutTitle" class="modal-title">Masa Sesi Hari Ini Tamat!</h2>
+      <p class="modal-copy">Hebatnya pengembaraan kamu di Kampung Ilmu! Jom rehatkan mata, minum air, atau tidur di Rumah Sendiri.</p>
+      <div class="modal-actions">
+        <button type="button" id="btnSoftRest" class="btn btn-teal btn-lg">😌 Rehat Sekarang</button>
+        <button type="button" id="btnSoftExtend" class="btn btn-outline">⏱️ Sambung 5 Minit</button>
+      </div>
+    </div>
+  </div>
 
+  <div id="restOverlay" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="restOverlayTitle">
+    <div class="modal-card modal-gentle">
+      <div style="font-size:3rem;">🌙</div>
+      <h2 id="restOverlayTitle" class="modal-title">Mod Rehat Aktif</h2>
+      <p class="modal-copy">Berehatlah seketika daripada skrin. Apabila sudah bersedia untuk hari baharu di Kampung Ilmu, tekan butang di bawah.</p>
+      <div class="modal-actions">
+        <button type="button" id="btnRestResume" class="btn btn-gold btn-lg">☀️ Mulakan Sesi Baharu</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="hardLockModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="hardLockTitle">
+    <div class="modal-card">
+      <div style="font-size:3rem;">🔒</div>
+      <h2 id="hardLockTitle" class="modal-title">Mod Kunci PIN Aktif</h2>
+      <p class="modal-copy">Masa sesi telah tamat. Minta ibu atau ayah masukkan PIN untuk membuka sesi baharu.</p>
+      <div class="pin-center">
+        <input id="hardLockPinInput" type="password" inputmode="numeric" maxlength="4" class="text-input pin-input" placeholder="••••" />
+        <div id="hardLockError" class="form-error hidden">PIN tidak tepat.</div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" id="btnHardLockUnlock" class="btn btn-blue btn-lg">🔓 Buka Kunci</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="world.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

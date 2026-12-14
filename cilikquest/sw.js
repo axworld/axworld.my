@@ -1,14 +1,16 @@
 /**
- * CilikQuest PWA v1.0 - Offline-First Service Worker
- * Safe, zero-ad educational companion for ages 7-9.
+ * CilikQuest PWA v2.0 - Kampung Ilmu Service Worker
+ * Auto-upgrades v1 caches cleanly to cilikquest-v2.
  */
 
-const CACHE_NAME = 'cilikquest-v1';
+const CACHE_NAME = 'cilikquest-v2';
 
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
   './style.css',
+  './data.js',
+  './world.js',
   './app.js',
   './manifest.json',
   './icon.svg',
@@ -37,6 +39,7 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
+  // External CDN audio (.mp3) uses normal network fetch without static pre-cache interference
   if (!event.request.url.startsWith(self.location.origin)) return;
 
   event.respondWith(
