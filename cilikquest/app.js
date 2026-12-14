@@ -1292,6 +1292,18 @@
     document.getElementById('artCharHint').textContent = cur.hint;
   }
 
+  function drawArtGuideGlyph(targetCtx, cur, w, h, lineWidth) {
+    const fontPx = Math.round(h * (cur.boxScale || 0.66));
+    const fontFamily = artMode === 'hijaiyah' ? '"Amiri", serif' : '"Fredoka", sans-serif';
+    targetCtx.font = `700 ${fontPx}px ${fontFamily}`;
+    targetCtx.textAlign = 'center';
+    targetCtx.textBaseline = 'middle';
+    targetCtx.lineCap = 'round';
+    targetCtx.lineJoin = 'round';
+    if (lineWidth) targetCtx.lineWidth = lineWidth;
+    return { x: w / 2, y: h / 2 + 6 };
+  }
+
   function renderArtCanvas() {
     const cur = getCurrentArtItem();
     const w = artCanvas.width;
@@ -1308,18 +1320,13 @@
     artCtx.stroke();
     artCtx.restore();
 
-    const fontPx = Math.round(h * (cur.boxScale || 0.66));
-    const fontFamily = artMode === 'hijaiyah' ? '"Amiri", serif' : '"Fredoka", sans-serif';
     artCtx.save();
-    artCtx.font = `700 ${fontPx}px ${fontFamily}`;
-    artCtx.textAlign = 'center';
-    artCtx.textBaseline = 'middle';
+    const gPos = drawArtGuideGlyph(artCtx, cur, w, h, 3);
     artCtx.fillStyle = 'rgba(20, 184, 166, 0.14)';
-    artCtx.fillText(cur.char, w / 2, h / 2 + 6);
+    artCtx.fillText(cur.char, gPos.x, gPos.y);
     artCtx.setLineDash([7, 6]);
-    artCtx.lineWidth = 3;
     artCtx.strokeStyle = 'rgba(94, 234, 212, 0.62)';
-    artCtx.strokeText(cur.char, w / 2, h / 2 + 6);
+    artCtx.strokeText(cur.char, gPos.x, gPos.y);
     artCtx.restore();
 
     artCtx.save();
@@ -1408,102 +1415,85 @@
     const fb = document.getElementById('artFeedback');
     fb.classList.remove('hidden', 'is-success', 'is-error', 'is-info');
 
-    // Pensampelan padat setiap ~3px sepanjang strok pengguna untuk ketepatan adil
-    const sampledPts = [];
-    artStrokes.forEach((s) => {
-      for (let i = 0; i < s.points.length; i++) {
-        const p1 = s.points[i];
-        sampledPts.push(p1);
-        if (i + 1 < s.points.length) {
-          const p2 = s.points[i + 1];
-          const segLen = Math.hypot(p2.x - p1.x, p2.y - p1.y);
-          const steps = Math.floor(segLen / 3);
-          for (let k = 1; k < steps; k++) {
-            const t = k / steps;
-            sampledPts.push({ x: p1.x + (p2.x - p1.x) * t, y: p1.y + (p2.y - p1.y) * t });
-          }
-        }
-      }
-    });
+    const w = artCanvas.width;
+    const h = artCanvas.height;
 
-    if (sampledPts.length < 22) {
+    function createStrokeMaskCanvas(strokeW) {
+      const c = document.createElement('canvas');
+      c.width = w;
+      c.height = h;
+      const cx = c.getContext('2d');
+      cx.lineCap = 'round';
+      cx.lineJoin = 'round';
+      cx.strokeStyle = '#ffffff';
+      cx.lineWidth = strokeW;
+      artStrokes.forEach((s) => {
+        if (s.points.length < 2) return;
+        cx.beginPath();
+        cx.moveTo(s.points[0].x, s.points[0].y);
+        for (let i = 1; i < s.points.length; i++) cx.lineTo(s.points[i].x, s.points[i].y);
+        cx.stroke();
+      });
+      return cx.getImageData(0, 0, w, h).data;
+    }
+
+    // 1. Kanvas strok pengguna untuk pengiraan ketepatan (precision) & liputan (coverage)
+    const userPrecImg = createStrokeMaskCanvas(13);
+    const userCovImg = createStrokeMaskCanvas(24);
+
+    // 2. Offscreen Hit-Mask Canvas (zon sah 26px pada koordinat tepat garisan panduan)
+    const hitMaskCanvas = document.createElement('canvas');
+    hitMaskCanvas.width = w;
+    hitMaskCanvas.height = h;
+    const hCtx = hitMaskCanvas.getContext('2d');
+    const hPos = drawArtGuideGlyph(hCtx, cur, w, h, 26);
+    hCtx.fillStyle = '#ffffff';
+    hCtx.strokeStyle = '#ffffff';
+    hCtx.fillText(cur.char, hPos.x, hPos.y);
+    hCtx.strokeText(cur.char, hPos.x, hPos.y);
+    const hitImg = hCtx.getImageData(0, 0, w, h).data;
+
+    let totalUserPixels = 0;
+    let hitUserPixels = 0;
+    for (let idx = 3; idx < userPrecImg.length; idx += 4) {
+      if (userPrecImg[idx] > 20) {
+        totalUserPixels += 1;
+        if (hitImg[idx] > 20) hitUserPixels += 1;
+      }
+    }
+
+    if (totalUserPixels < 140) {
       playOops();
       fb.classList.add('is-info');
       fb.textContent = 'Ikut garisan huruf atau nombor di kanvas dahulu ya!';
       return;
     }
 
-    const w = artCanvas.width;
-    const h = artCanvas.height;
-    const fontPx = Math.round(h * (cur.boxScale || 0.66));
-    const fontFamily = artMode === 'hijaiyah' ? '"Amiri", serif' : '"Fredoka", sans-serif';
+    const precision = hitUserPixels / totalUserPixels;
 
-    // 1. Jalur toleransi sasaran (ketepatan strok pengguna >= 65%)
-    const guideOff = document.createElement('canvas');
-    guideOff.width = w;
-    guideOff.height = h;
-    const gCtx = guideOff.getContext('2d');
-    gCtx.font = `700 ${fontPx}px ${fontFamily}`;
-    gCtx.textAlign = 'center';
-    gCtx.textBaseline = 'middle';
-    gCtx.lineWidth = 22;
-    gCtx.strokeStyle = '#ffffff';
-    gCtx.fillStyle = '#ffffff';
-    gCtx.fillText(cur.char, w / 2, h / 2 + 6);
-    gCtx.strokeText(cur.char, w / 2, h / 2 + 6);
-    const guideImg = gCtx.getImageData(0, 0, w, h).data;
-
-    let hits = 0;
-    sampledPts.forEach((pt) => {
-      const px = Math.max(0, Math.min(w - 1, Math.round(pt.x)));
-      const py = Math.max(0, Math.min(h - 1, Math.round(pt.y)));
-      if (guideImg[(py * w + px) * 4 + 3] > 20) hits += 1;
-    });
-    const precision = hits / sampledPts.length;
-
-    // 2. Liputan bahagian utama huruf/nombor (>= 42% bentuk teras diliputi)
-    const coreOff = document.createElement('canvas');
-    coreOff.width = w;
-    coreOff.height = h;
-    const cCtx = coreOff.getContext('2d');
-    cCtx.font = `700 ${fontPx}px ${fontFamily}`;
-    cCtx.textAlign = 'center';
-    cCtx.textBaseline = 'middle';
-    cCtx.lineWidth = 8;
-    cCtx.strokeStyle = '#ffffff';
+    // 3. Liputan teras huruf/nombor sasaran (coverage >= 65%)
+    const coreMaskCanvas = document.createElement('canvas');
+    coreMaskCanvas.width = w;
+    coreMaskCanvas.height = h;
+    const cCtx = coreMaskCanvas.getContext('2d');
+    const cPos = drawArtGuideGlyph(cCtx, cur, w, h, 6);
     cCtx.fillStyle = '#ffffff';
-    cCtx.fillText(cur.char, w / 2, h / 2 + 6);
-    cCtx.strokeText(cur.char, w / 2, h / 2 + 6);
+    cCtx.strokeStyle = '#ffffff';
+    cCtx.fillText(cur.char, cPos.x, cPos.y);
+    cCtx.strokeText(cur.char, cPos.x, cPos.y);
     const coreImg = cCtx.getImageData(0, 0, w, h).data;
-
-    const userOff = document.createElement('canvas');
-    userOff.width = w;
-    userOff.height = h;
-    const uCtx = userOff.getContext('2d');
-    uCtx.lineCap = 'round';
-    uCtx.lineJoin = 'round';
-    uCtx.strokeStyle = '#ffffff';
-    uCtx.lineWidth = 26;
-    artStrokes.forEach((s) => {
-      if (s.points.length < 2) return;
-      uCtx.beginPath();
-      uCtx.moveTo(s.points[0].x, s.points[0].y);
-      for (let i = 1; i < s.points.length; i++) uCtx.lineTo(s.points[i].x, s.points[i].y);
-      uCtx.stroke();
-    });
-    const userImg = uCtx.getImageData(0, 0, w, h).data;
 
     let corePixels = 0;
     let coveredPixels = 0;
-    for (let idx = 3; idx < coreImg.length; idx += 16) {
+    for (let idx = 3; idx < coreImg.length; idx += 4) {
       if (coreImg[idx] > 40) {
         corePixels += 1;
-        if (userImg[idx] > 20) coveredPixels += 1;
+        if (userCovImg[idx] > 20) coveredPixels += 1;
       }
     }
     const coverage = corePixels > 0 ? coveredPixels / corePixels : 0;
 
-    if (precision >= 0.65 && coverage >= 0.42) {
+    if (precision >= 0.75 && coverage >= 0.65) {
       playCheer();
       const first = !state.completedTracingIds.includes(cur.id);
       if (first) state.completedTracingIds.push(cur.id);

@@ -4,67 +4,103 @@
   const WORLD_W = 1600;
   const WORLD_H = 1100;
 
-  // Bangunan pepejal (AABB collision)
+  // Susun atur organik (tidak berbaris lurus): Barat Laut, Tepi Sungai, Timur Laut, Barat Daya & Tengah-Tenggara
   const BUILDINGS = [
-    { id: 'home', x: 120, y: 125, w: 220, h: 150, roofColor: '#b45309', roofHi: '#d97706', wallColor: '#fef3c7', label: 'Rumah Sendiri', icon: '🏠' },
-    { id: 'surau', x: 515, y: 120, w: 230, h: 155, roofColor: '#0f766e', roofHi: '#14b8a6', wallColor: '#ecfeff', label: 'Surau Kampung', icon: '🕌' },
-    { id: 'school', x: 905, y: 120, w: 275, h: 155, roofColor: '#1d4ed8', roofHi: '#3b82f6', wallColor: '#eff6ff', label: 'Sekolah Ilmu', icon: '🏫' },
-    { id: 'hall', x: 1280, y: 125, w: 225, h: 155, roofColor: '#b45309', roofHi: '#facc15', wallColor: '#fefce8', label: 'Dewan Trofi', icon: '🏆' },
-    { id: 'art', x: 135, y: 695, w: 210, h: 135, roofColor: '#92400e', roofHi: '#d97706', wallColor: '#fef3c7', label: 'Pondok Seni', icon: '🎨' }
+    { id: 'hall', x: 155, y: 145, w: 220, h: 150, roofColor: '#b45309', roofHi: '#facc15', wallColor: '#fefce8', label: 'Dewan Trofi', icon: '🏆' },
+    { id: 'art', x: 525, y: 390, w: 205, h: 130, roofColor: '#92400e', roofHi: '#d97706', wallColor: '#fef3c7', label: 'Pondok Seni', icon: '🎨' },
+    { id: 'surau', x: 1145, y: 120, w: 230, h: 150, roofColor: '#0f766e', roofHi: '#14b8a6', wallColor: '#ecfeff', label: 'Surau Kampung', icon: '🕌' },
+    { id: 'home', x: 115, y: 745, w: 215, h: 148, roofColor: '#b45309', roofHi: '#d97706', wallColor: '#fef3c7', label: 'Rumah Sendiri', icon: '🏠' },
+    { id: 'school', x: 1155, y: 585, w: 270, h: 150, roofColor: '#1d4ed8', roofHi: '#3b82f6', wallColor: '#eff6ff', label: 'Sekolah Ilmu', icon: '🏫' }
   ];
 
-  // Zon Interaksi NPC / Lokasi
+  // Zon Interaksi NPC / Lokasi selaras koordinat organik
   const HOTSPOTS = [
-    { id: 'home', type: 'location', x: 230, y: 315, r: 58, label: 'Katil Rumah (Tidur & Simpan)', btnText: '🛏️ Tidur / Rehat', icon: '🛏️' },
-    { id: 'surau', type: 'location', x: 630, y: 318, r: 62, label: 'Surau • Ustazah Aminah', btnText: '🕌 Jumpa Ustazah', icon: '🕌', npc: { name: 'Ustazah', color: '#14b8a6', head: 'tudung' } },
-    { id: 'school', type: 'location', x: 1042, y: 320, r: 64, label: 'Sekolah Ilmu • Cikgu Amir', btnText: '📚 Masuk Kelas', icon: '📚', npc: { name: 'Cikgu', color: '#2563eb', head: 'kopiah' } },
-    { id: 'hall', type: 'location', x: 1392, y: 322, r: 62, label: 'Dewan Trofi CilikQuest', btnText: '🏆 Masuk Dewan', icon: '🏆', npc: { name: 'Penjaga', color: '#eab308', head: 'topi' } },
-    { id: 'art', type: 'location', x: 240, y: 870, r: 60, label: 'Pondok Seni • Lakaran Jawi', btnText: '✍️ Lukis & Trace', icon: '✍️' },
-    { id: 'field', type: 'location', x: 695, y: 855, r: 72, label: 'Padang Cergas • Jurulatih', btnText: '🏃 Misi 60 Saat', icon: '🏃', npc: { name: 'Jurulatih', color: '#e11d48', head: 'topi' } },
-    { id: 'garden', type: 'location', x: 1300, y: 790, r: 70, label: 'Kebun Mini • Siram Pokok', btnText: '🌱 Siram Kebun', icon: '🌱' }
+    { id: 'hall', type: 'location', x: 265, y: 332, r: 62, label: 'Dewan Trofi CilikQuest', btnText: '🏆 Masuk Dewan', icon: '🏆', npc: { name: 'Penjaga', color: '#eab308', head: 'topi' } },
+    { id: 'art', type: 'location', x: 627, y: 552, r: 58, label: 'Pondok Seni • Lakaran Jawi', btnText: '✍️ Lukis & Trace', icon: '✍️' },
+    { id: 'surau', type: 'location', x: 1260, y: 312, r: 62, label: 'Surau • Ustazah Aminah', btnText: '🕌 Jumpa Ustazah', icon: '🕌', npc: { name: 'Ustazah', color: '#14b8a6', head: 'tudung' } },
+    { id: 'home', type: 'location', x: 222, y: 928, r: 60, label: 'Katil Rumah (Tidur & Simpan)', btnText: '🛏️ Tidur / Rehat', icon: '🛏️' },
+    { id: 'garden', type: 'location', x: 512, y: 875, r: 72, label: 'Kebun Mini • Siram Pokok', btnText: '🌱 Siram Kebun', icon: '🌱' },
+    { id: 'field', type: 'location', x: 925, y: 855, r: 74, label: 'Padang Cergas • Jurulatih', btnText: '🏃 Misi 60 Saat', icon: '🏃', npc: { name: 'Jurulatih', color: '#e11d48', head: 'topi' } },
+    { id: 'school', type: 'location', x: 1290, y: 775, r: 64, label: 'Sekolah Ilmu • Cikgu Amir', btnText: '📚 Masuk Kelas', icon: '📚', npc: { name: 'Cikgu', color: '#2563eb', head: 'kopiah' } }
   ];
 
   const SIGNPOSTS = [
-    { x: 368, y: 282, text: 'Rumah 🏠' },
-    { x: 772, y: 282, text: 'Surau 🕌' },
-    { x: 1205, y: 282, text: 'Sekolah 🏫' },
-    { x: 472, y: 815, text: 'Padang 🏃' },
-    { x: 1142, y: 815, text: 'Kebun 🌱' }
+    { x: 395, y: 315, text: 'Dewan 🏆' },
+    { x: 495, y: 515, text: 'Seni 🎨' },
+    { x: 1115, y: 295, text: 'Surau 🕌' },
+    { x: 345, y: 750, text: 'Rumah 🏠' },
+    { x: 710, y: 860, text: 'Padang 🏃' },
+    { x: 1120, y: 745, text: 'Sekolah 🏫' }
   ];
 
-  const RIVER_Y = 515;
-  const RIVER_H = 92;
+  // Sungai berkelok (meandering river) + jambatan penghubung utara-selatan
+  const RIVER_HALF_W = 42;
   const BRIDGES = [
-    { x: 335, w: 125 },
-    { x: 1020, w: 130 }
+    { x: 345, w: 118 },
+    { x: 965, w: 120 }
   ];
 
   const LAMP_POSTS = [
-    { x: 375, y: 325 },
-    { x: 790, y: 330 },
-    { x: 1215, y: 330 },
-    { x: 385, y: 690 },
-    { x: 895, y: 705 },
-    { x: 1170, y: 700 }
+    { x: 390, y: 345 },
+    { x: 765, y: 365 },
+    { x: 1120, y: 325 },
+    { x: 365, y: 725 },
+    { x: 735, y: 895 },
+    { x: 1135, y: 780 }
   ];
 
   const PELITA_SPOTS = [
-    { x: 195, y: 338 },
-    { x: 270, y: 338 },
-    { x: 585, y: 338 },
-    { x: 685, y: 338 },
-    { x: 335, y: 505 },
-    { x: 460, y: 505 },
-    { x: 1020, y: 505 },
-    { x: 1150, y: 505 }
+    { x: 170, y: 915 },
+    { x: 275, y: 915 },
+    { x: 1200, y: 300 },
+    { x: 1320, y: 300 },
+    { x: 345, y: 635 },
+    { x: 460, y: 635 },
+    { x: 965, y: 455 },
+    { x: 1085, y: 455 }
   ];
 
+  // Pemuat aset sprite PNG pilihan (assets/sprites/) tanpa ralat konsol jika belum wujud
+  const SPRITE_PATHS = {
+    home: 'assets/sprites/rumah.png',
+    surau: 'assets/sprites/surau.png',
+    school: 'assets/sprites/sekolah.png',
+    art: 'assets/sprites/pondok_seni.png',
+    hall: 'assets/sprites/dewan_trofi.png',
+    pokok: 'assets/sprites/pokok.png',
+    player: 'assets/sprites/player.png'
+  };
+  const SPRITE_CACHE = {};
+
+  function getReadySprite(key) {
+    const src = SPRITE_PATHS[key];
+    if (!src) return null;
+    let img = SPRITE_CACHE[key];
+    if (!img && typeof Image !== 'undefined') {
+      img = new Image();
+      img._ready = false;
+      img._failed = false;
+      img.onload = () => { img._ready = true; };
+      img.onerror = () => { img._failed = true; };
+      img.src = src;
+      SPRITE_CACHE[key] = img;
+    }
+    if (img && !img._failed && img.complete && img.naturalWidth > 0) {
+      return img;
+    }
+    return null;
+  }
+
+  function riverCenterY(x) {
+    return 535 + Math.sin(x * 0.0042 - 0.6) * 115 + Math.cos(x * 0.0095) * 28;
+  }
+
   function riverTopAt(x) {
-    return RIVER_Y + Math.sin(x * 0.014) * 9;
+    return riverCenterY(x) - RIVER_HALF_W + Math.sin(x * 0.018) * 5;
   }
 
   function riverBotAt(x) {
-    return RIVER_Y + RIVER_H + Math.cos(x * 0.012) * 9;
+    return riverCenterY(x) + RIVER_HALF_W + Math.cos(x * 0.016) * 5;
   }
 
   function createEngine(canvas, callbacks) {
@@ -76,8 +112,8 @@
     const dpad = { up: false, down: false, left: false, right: false };
 
     const player = {
-      x: 230,
-      y: 360,
+      x: 225,
+      y: 955,
       r: 16,
       speed: 225,
       facing: 1,
@@ -85,26 +121,26 @@
       moving: false
     };
 
-    const pet = { x: 196, y: 365, phase: 0 };
+    const pet = { x: 190, y: 960, phase: 0 };
     const camera = { x: 0, y: 0 };
 
-    // Tok Ketua meronda santai di tengah kampung
+    // Tok Ketua meronda santai di persimpangan kampung utara-tengah
     const tokKetua = {
       id: 'tok_ketua',
       x: 845,
-      y: 382,
-      minX: 745,
-      maxX: 955,
+      y: 330,
+      minX: 730,
+      maxX: 980,
       dir: 1,
       speed: 36,
       walkPhase: 0
     };
 
-    // Ayam & anak ayam hidup di halaman rumah sendiri
+    // Ayam & anak ayam hidup di halaman rumah sendiri (barat daya)
     const chickens = [
-      { kind: 'hen', cx: 165, cy: 378, rX: 46, rY: 16, speed: 0.9, phase: 0.2 },
-      { kind: 'chick', cx: 155, cy: 392, rX: 38, rY: 14, speed: 1.2, phase: 1.4 },
-      { kind: 'chick', cx: 295, cy: 382, rX: 34, rY: 14, speed: 1.05, phase: 3.1 }
+      { kind: 'hen', cx: 155, cy: 965, rX: 44, rY: 16, speed: 0.9, phase: 0.2 },
+      { kind: 'chick', cx: 295, cy: 960, rX: 36, rY: 14, speed: 1.2, phase: 1.4 },
+      { kind: 'chick', cx: 345, cy: 928, rX: 30, rY: 14, speed: 1.05, phase: 3.1 }
     ];
 
     const stars = Array.from({ length: 44 }, (_, i) => ({
@@ -149,8 +185,8 @@
       if (Object.prototype.hasOwnProperty.call(dpad, dir)) dpad[dir] = Boolean(active);
     }
     function resetPlayerToHome() {
-      player.x = 230; player.y = 360;
-      pet.x = 196; pet.y = 365;
+      player.x = 225; player.y = 955;
+      pet.x = 190; pet.y = 960;
     }
 
     function isBlocked(nx, ny, radius) {
@@ -159,8 +195,8 @@
 
       const rTop = riverTopAt(nx);
       const rBot = riverBotAt(nx);
-      if (ny + radius > rTop + 6 && ny - radius < rBot - 6) {
-        const onBridge = BRIDGES.some((b) => nx >= b.x + 12 && nx <= b.x + b.w - 12);
+      if (ny + radius > rTop + 4 && ny - radius < rBot - 4) {
+        const onBridge = BRIDGES.some((b) => nx >= b.x + 10 && nx <= b.x + b.w - 10);
         if (!onBridge) return true;
       }
 
@@ -630,75 +666,147 @@
       });
     }
 
-    function drawPixelTerrain(nowSec) {
-      const tileSize = 40;
-      const startX = Math.max(0, Math.floor(camera.x / tileSize) * tileSize);
-      const startY = Math.max(0, Math.floor(camera.y / tileSize) * tileSize);
-      const endX = Math.min(WORLD_W, camera.x + canvas.width + tileSize);
-      const endY = Math.min(WORLD_H, camera.y + canvas.height + tileSize);
+    function drawTreeSpriteOrFallback(tx, ty, kind) {
+      const spr = getReadySprite('pokok');
+      if (spr) {
+        drawSoftShadow(tx, ty + 34, 22, 8);
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(spr, Math.round(tx - 32), Math.round(ty - 36), 64, 76);
+        return;
+      }
+      if (kind === 'palm') drawPixelPalmTree(tx, ty);
+      else if (kind === 'rambutan') drawPixelRambutanTree(tx, ty);
+      else drawLushBushTree(tx, ty);
+    }
 
-      for (let ty = startY; ty < endY; ty += tileSize) {
-        for (let tx = startX; tx < endX; tx += tileSize) {
-          const checker = ((tx / tileSize) + (ty / tileSize)) % 2 === 0;
-          pxRect(tx, ty, tileSize, tileSize, checker ? '#44b54a' : '#3ca342');
-          const seed = (tx * 7 + ty * 13) % 19;
-          if (seed < 4) {
-            pxRect(tx + 8, ty + 14, 4, 4, '#257a2a');
-            pxRect(tx + 12, ty + 10, 4, 4, '#7ae077');
-          } else if (seed === 7) {
-            pxRect(tx + 24, ty + 20, 4, 4, '#fef08a');
-            pxRect(tx + 26, ty + 22, 2, 2, '#f97316');
+    function drawCurvedCobblePath(points, width) {
+      if (!points || points.length < 2) return;
+      ctx.save();
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      const traceCurve = () => {
+        ctx.beginPath();
+        ctx.moveTo(points[0][0], points[0][1]);
+        for (let i = 1; i < points.length - 1; i++) {
+          const xc = (points[i][0] + points[i + 1][0]) * 0.5;
+          const yc = (points[i][1] + points[i + 1][1]) * 0.5;
+          ctx.quadraticCurveTo(points[i][0], points[i][1], xc, yc);
+        }
+        const last = points[points.length - 1];
+        ctx.lineTo(last[0], last[1]);
+      };
+
+      ctx.strokeStyle = '#5c4028';
+      ctx.lineWidth = width + 6;
+      traceCurve();
+      ctx.stroke();
+
+      ctx.strokeStyle = '#9c7852';
+      ctx.lineWidth = width;
+      traceCurve();
+      ctx.stroke();
+      ctx.restore();
+
+      for (let i = 0; i < points.length - 1; i++) {
+        const [x0, y0] = points[i];
+        const [x1, y1] = points[i + 1];
+        const segLen = Math.hypot(x1 - x0, y1 - y0);
+        const steps = Math.max(1, Math.floor(segLen / 26));
+        for (let s = 0; s <= steps; s++) {
+          const t = s / steps;
+          const cx = x0 + (x1 - x0) * t;
+          const cy = y0 + (y1 - y0) * t;
+          const off = (s % 2 === 0 ? -9 : 7);
+          const shade = s % 3 === 0 ? '#d6d3d1' : (s % 2 === 0 ? '#cbd5e1' : '#a8a29e');
+          pxBox(cx - 8 + off, cy - 6, 15, 10, shade, '#57534e', 1);
+          pxBox(cx - 6 - off, cy + 5, 13, 8, '#cbd5e1', '#57534e', 1);
+        }
+      }
+    }
+
+    function drawPixelTerrain(nowSec) {
+      // Padang rumput semula jadi yang lembut (tanpa petak kaku)
+      pxRect(0, 0, WORLD_W, WORLD_H, '#56a84c');
+
+      const startX = Math.max(0, Math.floor(camera.x / 120) * 120);
+      const startY = Math.max(0, Math.floor(camera.y / 120) * 120);
+      const endX = Math.min(WORLD_W, camera.x + canvas.width + 120);
+      const endY = Math.min(WORLD_H, camera.y + canvas.height + 120);
+
+      // Kelompok rumput organik & tunas lembut
+      for (let py = startY; py < endY; py += 120) {
+        for (let px = startX; px < endX; px += 120) {
+          const h = (px * 13 + py * 29) % 100;
+          ctx.save();
+          ctx.fillStyle = h < 35 ? '#4c9b43' : (h < 70 ? '#63b555' : '#46913e');
+          ctx.beginPath();
+          ctx.ellipse(px + 48 + (h % 25), py + 44 + ((h * 3) % 28), 46, 28, 0.25, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+
+          // Rumpun rumput 3 helai halus
+          const gx = px + 26 + ((h * 7) % 62);
+          const gy = py + 24 + ((h * 11) % 66);
+          pxRect(gx, gy, 3, 6, '#357a38');
+          pxRect(gx + 5, gy - 3, 3, 9, '#7ae077');
+          pxRect(gx + 10, gy + 1, 3, 5, '#357a38');
+          if (h % 5 === 0) {
+            pxRect(gx + 18, gy + 8, 4, 4, '#fef08a');
           }
         }
       }
 
-      // Laluan batu susun (cobblestone) & papan kayu
-      drawCobblestoneStrip(140, 296, 1320, 58);
-      drawCobblestoneStrip(365, 344, 70, 505);
-      drawCobblestoneStrip(1050, 344, 72, 465);
-      drawCobblestoneStrip(200, 825, 1120, 56);
+      // Laluan batu susun (cobblestone) berliku menyambungkan kawasan utama
+      drawCurvedCobblePath([[265, 315], [405, 345], [615, 335], [845, 330], [1025, 325], [1260, 305]], 54);
+      drawCurvedCobblePath([[625, 335], [627, 545]], 44);
+      drawCurvedCobblePath([[405, 345], [405, 515], [405, 725], [225, 925]], 52);
+      drawCurvedCobblePath([[225, 925], [375, 955], [515, 945], [735, 910], [925, 890], [1165, 815], [1290, 770]], 52);
+      drawCurvedCobblePath([[1025, 325], [1025, 530], [1125, 685], [1290, 770]], 48);
+
       // Papan kayu depan anjung rumah & pondok seni
-      drawWoodPlankStrip(190, 275, 80, 30);
-      drawWoodPlankStrip(200, 826, 80, 28);
+      drawWoodPlankStrip(186, 892, 74, 28);
+      drawWoodPlankStrip(592, 518, 72, 26);
 
-      // Padang Cergas (padang sukan hijau cerah + trek)
-      drawSoftShadow(695, 862, 188, 122);
-      pxBox(515, 742, 360, 232, '#15803d', '#14532d', 4);
-      pxRect(525, 752, 340, 212, '#22c55e');
-      pxRect(525, 752, 340, 4, '#ffffff');
-      pxRect(525, 960, 340, 4, '#ffffff');
-      pxRect(525, 752, 4, 212, '#ffffff');
-      pxRect(861, 752, 4, 212, '#ffffff');
-      pxRect(693, 752, 4, 212, '#ffffff');
-      pxBox(668, 832, 54, 54, 'rgba(255,255,255,0)', '#ffffff', 3);
+      // Padang Cergas (kawasan tengah-tenggara sebelah sekolah)
+      drawSoftShadow(925, 858, 178, 114);
+      pxBox(755, 745, 340, 220, '#15803d', '#14532d', 4);
+      pxRect(765, 755, 320, 200, '#22c55e');
+      pxRect(765, 755, 320, 4, '#ffffff');
+      pxRect(765, 951, 320, 4, '#ffffff');
+      pxRect(765, 755, 4, 200, '#ffffff');
+      pxRect(1081, 755, 4, 200, '#ffffff');
+      pxRect(923, 755, 4, 200, '#ffffff');
+      pxBox(898, 828, 54, 54, 'rgba(255,255,255,0)', '#ffffff', 3);
 
-      // Sungai beralun dengan tebing pasir/tanah & daun teratai
-      const segW = 16;
+      // Sungai berkelok (meandering river) dengan tebing pasir beralun
+      const segW = 14;
       for (let x = 0; x < WORLD_W; x += segW) {
         const top = Math.round(riverTopAt(x));
         const bot = Math.round(riverBotAt(x));
-        pxRect(x, top - 10, segW, 12, '#e7c687');
-        pxRect(x, top - 12, segW, 4, '#926731');
-        pxRect(x, bot - 2, segW, 12, '#e7c687');
-        pxRect(x, bot + 8, segW, 4, '#926731');
+        pxRect(x, top - 11, segW, 13, '#e7c687');
+        pxRect(x, top - 13, segW, 4, '#926731');
+        pxRect(x, bot - 2, segW, 13, '#e7c687');
+        pxRect(x, bot + 9, segW, 4, '#926731');
         pxRect(x, top, segW, bot - top, '#0284c7');
         pxRect(x, top, segW, 8, '#0369a1');
         pxRect(x, bot - 7, segW, 7, '#0369a1');
       }
 
-      // Riak air beranimasi
+      // Riak air beranimasi mengikut lengkungan sungai
       const shift = Math.floor(nowSec * 24) % 48;
-      for (let wx = -48; wx < WORLD_W + 48; wx += 48) {
+      for (let wx = -48; wx < WORLD_W + 48; wx += 52) {
         const sx = wx + shift;
-        const yOff = Math.round(Math.sin(sx * 0.014) * 6);
-        pxRect(sx, RIVER_Y + 26 + yOff, 16, 4, '#7dd3fc');
-        pxRect(sx + 18, RIVER_Y + 22 + yOff, 6, 4, '#e0f2fe');
-        pxRect(sx + 10, RIVER_Y + 60 + yOff, 18, 4, '#38bdf8');
+        const cy = Math.round(riverCenterY(sx));
+        pxRect(sx, cy - 12, 16, 4, '#7dd3fc');
+        pxRect(sx + 18, cy - 16, 6, 4, '#e0f2fe');
+        pxRect(sx + 10, cy + 14, 18, 4, '#38bdf8');
       }
 
-      // Daun teratai & bunga teratai atas sungai
-      const lotusSpots = [[185, 558], [590, 565], [790, 550], [925, 572], [1345, 556]];
-      lotusSpots.forEach(([lx, ly], i) => {
+      // Daun teratai & bunga teratai di atas lengkungan sungai
+      const lotusXs = [195, 560, 795, 1185, 1410];
+      lotusXs.forEach((lx, i) => {
+        const ly = Math.round(riverCenterY(lx) + ((i % 2 === 0) ? -6 : 8));
         const bob = Math.round(Math.sin(nowSec * 2 + i) * 2);
         pxBox(lx - 11, ly + bob - 7, 22, 14, '#16a34a', '#14532d', 1.5);
         pxRect(lx - 3, ly + bob - 3, 6, 4, '#4ade80');
@@ -707,45 +815,44 @@
         }
       });
 
-      // 2 Jambatan Papan Kayu dengan bayang di sungai
+      // 2 Jambatan Papan Kayu merentas tebing sungai berkelok
       BRIDGES.forEach((b) => {
-        pxRect(b.x + 6, RIVER_Y + 4, b.w, RIVER_H - 4, 'rgba(15, 23, 42, 0.25)');
-        drawWoodPlankStrip(b.x, RIVER_Y - 14, b.w, RIVER_H + 28);
-        pxBox(b.x - 2, RIVER_Y - 16, 10, RIVER_H + 32, '#78350f', '#0f172a', 2);
-        pxBox(b.x + b.w - 8, RIVER_Y - 16, 10, RIVER_H + 32, '#78350f', '#0f172a', 2);
-        pxRect(b.x, RIVER_Y - 14, 6, 6, '#facc15');
-        pxRect(b.x + b.w - 6, RIVER_Y - 14, 6, 6, '#facc15');
+        const bTop = Math.min(riverTopAt(b.x), riverTopAt(b.x + b.w)) - 14;
+        const bBot = Math.max(riverBotAt(b.x), riverBotAt(b.x + b.w)) + 14;
+        const bH = bBot - bTop;
+        pxRect(b.x + 6, bTop + 14, b.w, bH - 22, 'rgba(15, 23, 42, 0.24)');
+        drawWoodPlankStrip(b.x, bTop, b.w, bH);
+        pxBox(b.x - 2, bTop - 2, 10, bH + 4, '#78350f', '#0f172a', 2);
+        pxBox(b.x + b.w - 8, bTop - 2, 10, bH + 4, '#78350f', '#0f172a', 2);
+        pxRect(b.x, bTop, 6, 6, '#facc15');
+        pxRect(b.x + b.w - 6, bTop, 6, 6, '#facc15');
       });
 
       // Rumpun bunga liar & batu hiasan
-      const flowers = [[465, 275], [855, 270], [465, 650], [960, 655], [1485, 700], [110, 460]];
+      const flowers = [[465, 255], [790, 250], [1075, 235], [1415, 265], [275, 690], [670, 745], [1485, 845]];
       flowers.forEach(([fx, fy], idx) => {
         drawWildFlowerClump(fx, fy, idx % 2 === 0 ? '#f43f5e' : '#a855f7', '#facc15');
       });
-      const rocks = [[112, 345], [500, 480], [985, 645], [1475, 470], [105, 895]];
+      const rocks = [[115, 425], [495, 465], [885, 445], [1465, 535], [105, 985]];
       rocks.forEach(([rx, ry]) => drawDecorativeRock(rx, ry));
 
-      // Kelompok pokok rimbun, kelapa & rambutan di sempadan peta
+      // Kelompok pokok rimbun di sekeliling sempadan peta & pohon rindang di Surau
       const treeSpots = [
-        [62, 92, 'palm'], [102, 118, 'bush'], [440, 118, 'rambutan'], [825, 112, 'palm'],
-        [865, 138, 'bush'], [1228, 108, 'rambutan'], [1535, 118, 'palm'], [1500, 145, 'bush'],
-        [68, 420, 'rambutan'], [1532, 430, 'palm'], [68, 690, 'palm'], [105, 725, 'bush'],
-        [445, 995, 'rambutan'], [960, 990, 'palm'], [1525, 970, 'rambutan'], [1485, 940, 'bush']
+        [68, 92, 'palm'], [110, 120, 'bush'], [435, 110, 'rambutan'], [825, 105, 'palm'],
+        [1070, 130, 'bush'], [1415, 118, 'rambutan'], [1465, 185, 'palm'], [1525, 135, 'bush'],
+        [70, 385, 'rambutan'], [1530, 395, 'palm'], [68, 705, 'palm'], [105, 740, 'bush'],
+        [1520, 660, 'bush'], [460, 1020, 'rambutan'], [960, 1025, 'palm'], [1510, 995, 'rambutan']
       ];
-      treeSpots.forEach(([tx, ty, kind]) => {
-        if (kind === 'palm') drawPixelPalmTree(tx, ty);
-        else if (kind === 'rambutan') drawPixelRambutanTree(tx, ty);
-        else drawLushBushTree(tx, ty);
-      });
+      treeSpots.forEach(([tx, ty, kind]) => drawTreeSpriteOrFallback(tx, ty, kind));
 
       SIGNPOSTS.forEach((sp) => drawPixelSign(sp.x, sp.y, sp.text));
     }
 
     function drawKebunMini(st) {
-      const gx = 1190;
-      const gy = 720;
-      const gw = 250;
-      const gh = 165;
+      const gx = 395;
+      const gy = 790;
+      const gw = 235;
+      const gh = 155;
 
       drawSoftShadow(gx + gw / 2, gy + gh + 4, gw / 2 - 4, 12);
       pxRect(gx + 8, gy + 8, gw - 16, gh - 16, '#5c4033');
@@ -803,12 +910,26 @@
         // Bayang-bayang lembut di bawah bangunan
         drawSoftShadow(b.x + b.w / 2 + 4, b.y + b.h + 4, b.w / 2 + 6, 14);
 
+        const winCol = isLampLit ? '#fde047' : '#bae6fd';
+        let labelY = b.y - 14;
+        if (b.id === 'surau') labelY = b.y - 38;
+
+        const customSprite = getReadySprite(b.id);
+        if (customSprite) {
+          ctx.imageSmoothingEnabled = false;
+          ctx.drawImage(customSprite, Math.round(b.x - 10), Math.round(b.y - 16), Math.round(b.w + 20), Math.round(b.h + 20));
+          pxBox(b.x + 20, labelY, b.w - 40, 21, 'rgba(15, 23, 42, 0.92)', '#facc15', 2);
+          ctx.fillStyle = '#facc15';
+          ctx.font = '700 12px Fredoka, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(`${b.icon} ${b.label}`, b.x + b.w / 2, labelY + 10.5);
+          return;
+        }
+
         // Dinding bangunan
         pxBox(b.x, b.y + 42, b.w, b.h - 42, b.wallColor, '#0f172a', 3);
         pxRect(b.x, b.y + b.h - 14, b.w, 14, '#e2e8f0');
-
-        const winCol = isLampLit ? '#fde047' : '#bae6fd';
-        let labelY = b.y - 14;
 
         // Reka bentuk unik setiap bangunan
         if (b.id === 'home') {
@@ -950,7 +1071,7 @@
       const decos = (st && st.purchasedDecorations) || [];
 
       if (decos.includes('deco_flowers')) {
-        const beds = [[145, 290], [315, 290], [540, 290], [720, 290], [955, 295], [1140, 295]];
+        const beds = [[185, 315], [345, 315], [1175, 285], [1345, 285], [150, 910], [300, 910], [1195, 750], [1385, 750]];
         beds.forEach(([fx, fy]) => {
           pxBox(fx - 16, fy - 6, 32, 12, '#15803d', '#0f172a', 1);
           pxRect(fx - 12, fy - 4, 6, 6, '#f43f5e');
@@ -960,8 +1081,8 @@
       }
 
       if (decos.includes('deco_pond')) {
-        const px = 425;
-        const py = 215;
+        const px = 445;
+        const py = 200;
         drawSoftShadow(px, py + 6, 56, 34);
         pxBox(px - 52, py - 32, 104, 64, '#64748b', '#0f172a', 3);
         pxBox(px - 44, py - 24, 88, 48, '#0ea5e9', '#0369a1', 2);
@@ -973,16 +1094,16 @@
       }
 
       if (decos.includes('deco_gazebo')) {
-        const wx = 1090;
-        const wy = 755;
+        const wx = 850;
+        const wy = 425;
         drawSoftShadow(wx, wy + 22, 34, 14);
         pxBox(wx - 28, wy, 56, 36, '#92400e', '#0f172a', 2);
         pxBox(wx - 34, wy - 16, 68, 18, '#b45309', '#0f172a', 2);
       }
 
       if (decos.includes('deco_arch')) {
-        const ax = 1085;
-        const ay = RIVER_Y + 6;
+        const ax = 1025;
+        const ay = Math.round(riverCenterY(ax));
         pxBox(ax - 56, ay - 26, 8, 66, '#facc15', '#0f172a', 2);
         pxBox(ax + 48, ay - 26, 8, 66, '#facc15', '#0f172a', 2);
         pxBox(ax - 56, ay - 36, 112, 20, '#2563eb', '#facc15', 2);
@@ -1122,7 +1243,12 @@
       const sy = mh / WORLD_H;
 
       pxBox(mx, my, mw, mh, 'rgba(15, 23, 42, 0.85)', '#14b8a6', 2);
-      pxRect(mx + 2, my + RIVER_Y * sy, mw - 4, Math.max(4, RIVER_H * sy), '#0284c7');
+      for (let x = 2; x < mw - 2; x += 4) {
+        const wx = (x / mw) * WORLD_W;
+        const rTop = riverTopAt(wx) * sy;
+        const rH = Math.max(4, (riverBotAt(wx) - riverTopAt(wx)) * sy);
+        pxRect(mx + x, my + rTop, 4, rH, '#0284c7');
+      }
 
       BUILDINGS.forEach((b) => {
         pxRect(mx + b.x * sx, my + b.y * sy, Math.max(6, b.w * sx), Math.max(5, b.h * sy), b.roofColor);
@@ -1150,14 +1276,36 @@
       drawChickens(nowSec);
       drawNpcsAndItems(st, phase, nowSec);
       drawPixelPet((st.avatar && st.avatar.pet) || 'cat', pet.x, pet.y, pet.phase, nowSec);
-      drawPixelCharacter(
-        player.x,
-        player.y,
-        player.facing,
-        player.walkPhase,
-        player.moving,
-        st.avatar || {}
-      );
+      const playerSprite = getReadySprite('player');
+      if (playerSprite) {
+        const stepBob = player.moving && Math.floor(player.walkPhase) % 2 === 0 ? -2 : 0;
+        drawSoftShadow(player.x, player.y + 15, 12, 5);
+        ctx.save();
+        ctx.translate(Math.round(player.x), Math.round(player.y + stepBob));
+        if (player.facing < 0) ctx.scale(-1, 1);
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(playerSprite, -24, -44, 48, 56);
+        ctx.restore();
+        const pName = (st.avatar && st.avatar.name) || '';
+        if (pName) {
+          ctx.font = '700 11px Fredoka, sans-serif';
+          const tw = Math.ceil(ctx.measureText(pName).width) + 14;
+          pxBox(player.x - tw / 2, player.y - 62, tw, 16, 'rgba(15, 23, 42, 0.9)', '#14b8a6', 1.5);
+          ctx.fillStyle = '#facc15';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(pName, player.x, player.y - 54);
+        }
+      } else {
+        drawPixelCharacter(
+          player.x,
+          player.y,
+          player.facing,
+          player.walkPhase,
+          player.moving,
+          st.avatar || {}
+        );
+      }
       drawStreetLamps(isLampLit);
       drawAtmosphereAndFireflies(phase, nowSec);
 

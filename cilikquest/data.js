@@ -332,80 +332,80 @@
       id: 'crit_butterfly',
       emoji: '🦋',
       name: 'Rama-rama Raja',
-      x: 520,
-      y: 780,
+      x: 150,
+      y: 395,
       fact: 'Rama-rama merasai kemanisan nektar bunga menggunakan deria di kakinya! Ia juga membantu pendebungaan bunga di kebun.'
     },
     {
       id: 'crit_bee',
       emoji: '🐝',
       name: 'Lebah Madu',
-      x: 1320,
-      y: 730,
+      x: 475,
+      y: 215,
       fact: 'Lebah bekerja secara berpasukan dalam koloni. Surah An-Nahl di dalam Al-Quran menceritakan keajaiban lebah dan madu yang berkhasiat.'
     },
     {
       id: 'crit_frog',
       emoji: '🐸',
       name: 'Katak Sungai',
-      x: 840,
-      y: 660,
+      x: 935,
+      y: 195,
       fact: 'Katak ialah haiwan amfibia yang boleh hidup di darat dan dalam air. Ia bernafas menggunakan paru-paru dan kulit lembapnya.'
     },
     {
       id: 'crit_fish',
       emoji: '🐟',
       name: 'Ikan Lampam Sungai',
-      x: 785,
-      y: 590,
+      x: 1455,
+      y: 325,
       fact: 'Ikan bernafas di dalam air menggunakan insang dan mengimbangi badannya dengan sirip.'
     },
     {
       id: 'crit_squirrel',
       emoji: '🐿️',
       name: 'Tupai Kelapa',
-      x: 455,
-      y: 175,
+      x: 500,
+      y: 575,
       fact: 'Tupai mempunyai ekor gebu yang membantunya mengimbang badan semasa melompat pantas dari satu dahan pokok ke dahan lain!'
     },
     {
       id: 'crit_hornbill',
       emoji: '🦜',
       name: 'Burung Enggang',
-      x: 1210,
-      y: 190,
+      x: 765,
+      y: 515,
       fact: 'Burung Enggang ialah khazanah hutan Malaysia yang terkenal dengan paruh besarnya. Ia membantu menyebarkan biji benih pokok hutan.'
     },
     {
       id: 'crit_turtle',
       emoji: '🐢',
       name: 'Penyu Belimbing',
-      x: 615,
-      y: 635,
+      x: 185,
+      y: 685,
       fact: 'Penyu membiak dengan bertelur di pantai berpasir pada waktu malam. Kita mesti elakkan membuang plastik ke sungai atau laut agar penyu selamat!'
     },
     {
       id: 'crit_hibiscus',
       emoji: '🌺',
       name: 'Bunga Raya',
-      x: 205,
-      y: 390,
+      x: 655,
+      y: 735,
       fact: 'Bunga Raya ialah Bunga Kebangsaan Malaysia! Lima kelopak merahnya melambangkan lima prinsip Rukun Negara.'
     },
     {
       id: 'crit_banana',
       emoji: '🍌',
       name: 'Pokok Pisang Kampung',
-      x: 1410,
-      y: 670,
+      x: 1200,
+      y: 540,
       fact: 'Pokok pisang hanya berbuah sekali bagi setiap batang, manakala daunnya yang lebar sering dijadikan pembungkus kuih dan nasi lemak!'
     },
     {
       id: 'crit_firefly',
       emoji: '✨',
       name: 'Kunang-kunang Sungai',
-      x: 940,
-      y: 645,
+      x: 1485,
+      y: 680,
       fact: 'Kunang-kunang menghasilkan cahaya sejuk semula jadi dipanggil bioluminesens di hujung badannya untuk berkomunikasi pada waktu malam.'
     }
   ];
@@ -421,15 +421,15 @@
   ];
 
   const LITTER_SPOTS = [
-    [290, 326], [495, 326], [640, 470], [740, 326],
-    [955, 480], [1160, 326], [1310, 336], [400, 465],
-    [400, 665], [495, 855], [905, 855], [1085, 665]
+    [330, 375], [495, 355], [760, 340], [960, 335],
+    [1145, 345], [405, 725], [355, 935], [680, 915],
+    [950, 660], [1135, 775], [1380, 790], [845, 430]
   ];
 
   const NATURE_SPOTS = [
-    [160, 445], [520, 770], [840, 665], [965, 665],
-    [1355, 675], [1465, 845], [460, 195], [820, 195],
-    [1220, 195], [610, 645], [270, 965], [935, 965]
+    [150, 395], [475, 215], [935, 195], [1455, 325],
+    [500, 575], [765, 515], [185, 685], [655, 735],
+    [1200, 540], [1485, 680], [480, 1005], [1180, 960]
   ];
 
   const LITTER_POOL = LITTER_TEMPLATES.slice(0, 6).map((t, idx) => ({
