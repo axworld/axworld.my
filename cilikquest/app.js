@@ -2735,7 +2735,7 @@
   const guliCtx = guliCanvas.getContext('2d');
   const GULI_RING = { x: 240, y: 162, rx: 62, ry: 34 };
   let guliTargets = [];
-  let guliShooter = { x: 240, y: 240, vx: 0, vy: 0, r: 10, moving: false };
+  let guliShooter = { x: 240, y: 240, vx: 0, vy: 0, r: 6.5, moving: false };
   let guliShotsLeft = 6;
   let guliOutCount = 0;
   let guliAngleDeg = 0;
@@ -2754,15 +2754,15 @@
     document.getElementById('guliAngleRange').value = '0';
     document.getElementById('guliPowerFill').style.width = '55%';
     document.getElementById('guliFeedback').classList.add('hidden');
-    guliShooter = { x: 240, y: 240, vx: 0, vy: 0, r: 10, moving: false };
-    const offsets = [[0, 0], [-25, -11], [25, -11], [-22, 12], [22, 12]];
+    guliShooter = { x: 240, y: 240, vx: 0, vy: 0, r: 6.5, moving: false };
+    const offsets = [[0, 0], [-19, -9], [19, -9], [-17, 10], [17, 10]];
     const spriteOrder = [0, 1, 2, 3, 2];
     guliTargets = offsets.map(([ox, oy], i) => ({
       x: GULI_RING.x + ox,
       y: GULI_RING.y + oy,
       vx: 0,
       vy: 0,
-      r: 9,
+      r: 6,
       spriteIdx: spriteOrder[i],
       out: false
     }));
@@ -2905,44 +2905,82 @@
     guliCtx.stroke();
     guliCtx.restore();
 
-    // Garisan panduan bidikan sebelum melontar
+    // Garisan panduan bidikan kontras tinggi + kepala anak panah sebelum melontar
     if (!guliShooter.moving && guliShotsLeft > 0 && guliOutCount < guliTargets.length) {
       const rad = (guliAngleDeg - 90) * (Math.PI / 180);
+      const aimLen = 98;
+      const ex = guliShooter.x + Math.cos(rad) * aimLen;
+      const ey = guliShooter.y + Math.sin(rad) * aimLen;
       guliCtx.save();
-      guliCtx.strokeStyle = 'rgba(250, 204, 21, 0.85)';
-      guliCtx.lineWidth = 2.5;
-      guliCtx.setLineDash([6, 4]);
+      guliCtx.lineCap = 'round';
+      // Garis asas gelap untuk kontras jelas atas pasir kuning
+      guliCtx.strokeStyle = 'rgba(15, 23, 42, 0.85)';
+      guliCtx.lineWidth = 4.5;
       guliCtx.beginPath();
       guliCtx.moveTo(guliShooter.x, guliShooter.y);
-      guliCtx.lineTo(guliShooter.x + Math.cos(rad) * 95, guliShooter.y + Math.sin(rad) * 95);
+      guliCtx.lineTo(ex, ey);
+      guliCtx.stroke();
+      // Garis terang putus-putus putih
+      guliCtx.strokeStyle = '#ffffff';
+      guliCtx.lineWidth = 2.2;
+      guliCtx.setLineDash([7, 5]);
+      guliCtx.beginPath();
+      guliCtx.moveTo(guliShooter.x, guliShooter.y);
+      guliCtx.lineTo(ex, ey);
+      guliCtx.stroke();
+      // Aksen merah putus-putus berselang
+      guliCtx.strokeStyle = '#ef4444';
+      guliCtx.lineDashOffset = -6;
+      guliCtx.beginPath();
+      guliCtx.moveTo(guliShooter.x, guliShooter.y);
+      guliCtx.lineTo(ex, ey);
+      guliCtx.stroke();
+      guliCtx.setLineDash([]);
+      // Kepala anak panah (arrowhead) di hujung arah bidikan
+      guliCtx.translate(ex, ey);
+      guliCtx.rotate(rad);
+      guliCtx.fillStyle = '#ef4444';
+      guliCtx.strokeStyle = '#0f172a';
+      guliCtx.lineWidth = 2;
+      guliCtx.beginPath();
+      guliCtx.moveTo(9, 0);
+      guliCtx.lineTo(-5, -6);
+      guliCtx.lineTo(-5, 6);
+      guliCtx.closePath();
+      guliCtx.fill();
       guliCtx.stroke();
       guliCtx.restore();
     }
 
-    // Lukis guli sasaran menggunakan sprite guli_marbles.png + bayang lembut
+    // Lukis guli sasaran bersaiz proporsional + bayang lembut
     guliTargets.forEach((t) => {
       if (t.out) return;
       guliCtx.fillStyle = 'rgba(15, 23, 42, 0.36)';
       guliCtx.beginPath();
       guliCtx.ellipse(t.x, t.y + t.r * 0.72, t.r * 0.9, t.r * 0.42, 0, 0, Math.PI * 2);
       guliCtx.fill();
-      drawMarbleSprite(guliCtx, t.spriteIdx, t.x, t.y, t.r * 2.25);
+      drawMarbleSprite(guliCtx, t.spriteIdx, t.x, t.y, t.r * 2.15);
     });
 
-    // Lukis guli induk pemain (guli putih kristal #4) + halo bidik
+    // Lukis guli induk pemain + lingkaran penanda dwilapisan berkejelasan tinggi
     guliCtx.fillStyle = 'rgba(15, 23, 42, 0.42)';
     guliCtx.beginPath();
     guliCtx.ellipse(guliShooter.x, guliShooter.y + guliShooter.r * 0.75, guliShooter.r, guliShooter.r * 0.46, 0, 0, Math.PI * 2);
     guliCtx.fill();
 
     guliCtx.save();
-    guliCtx.strokeStyle = 'rgba(250, 204, 21, 0.8)';
-    guliCtx.lineWidth = 2;
+    guliCtx.strokeStyle = 'rgba(15, 23, 42, 0.85)';
+    guliCtx.lineWidth = 3.5;
     guliCtx.beginPath();
-    guliCtx.arc(guliShooter.x, guliShooter.y, guliShooter.r + 3, 0, Math.PI * 2);
+    guliCtx.arc(guliShooter.x, guliShooter.y, guliShooter.r + 4, 0, Math.PI * 2);
+    guliCtx.stroke();
+    guliCtx.strokeStyle = '#ffffff';
+    guliCtx.lineWidth = 1.8;
+    guliCtx.beginPath();
+    guliCtx.arc(guliShooter.x, guliShooter.y, guliShooter.r + 4, 0, Math.PI * 2);
     guliCtx.stroke();
     guliCtx.restore();
-    drawMarbleSprite(guliCtx, 4, guliShooter.x, guliShooter.y, guliShooter.r * 2.35);
+    drawMarbleSprite(guliCtx, 4, guliShooter.x, guliShooter.y, guliShooter.r * 2.15);
   }
 
   function guliLoop() {
