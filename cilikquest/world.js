@@ -4,13 +4,14 @@
   const WORLD_W = 1600;
   const WORLD_H = 1100;
 
-  // Susun atur organik (tidak berbaris lurus): Barat Laut, Tepi Sungai, Timur Laut, Barat Daya & Tengah-Tenggara
+  // Susun atur organik (tidak berbaris lurus): Barat Laut, Tepi Sungai, Timur Laut, Barat Daya, Tengah-Tenggara & Gelanggang Warisan
   const BUILDINGS = [
     { id: 'hall', x: 155, y: 145, w: 220, h: 150, roofColor: '#b45309', roofHi: '#facc15', wallColor: '#fefce8', label: 'Dewan Trofi', icon: '🏆' },
     { id: 'art', x: 525, y: 390, w: 205, h: 130, roofColor: '#92400e', roofHi: '#d97706', wallColor: '#fef3c7', label: 'Pondok Seni', icon: '🎨' },
     { id: 'surau', x: 1145, y: 120, w: 230, h: 150, roofColor: '#0f766e', roofHi: '#14b8a6', wallColor: '#ecfeff', label: 'Surau Kampung', icon: '🕌' },
     { id: 'home', x: 115, y: 745, w: 215, h: 148, roofColor: '#b45309', roofHi: '#d97706', wallColor: '#fef3c7', label: 'Rumah Sendiri', icon: '🏠' },
-    { id: 'school', x: 1155, y: 585, w: 270, h: 150, roofColor: '#1d4ed8', roofHi: '#3b82f6', wallColor: '#eff6ff', label: 'Sekolah Ilmu', icon: '🏫' }
+    { id: 'school', x: 1155, y: 585, w: 270, h: 150, roofColor: '#1d4ed8', roofHi: '#3b82f6', wallColor: '#eff6ff', label: 'Sekolah Ilmu', icon: '🏫' },
+    { id: 'gelanggang', x: 925, y: 580, w: 170, h: 108, roofColor: '#c2410c', roofHi: '#fb923c', wallColor: '#fff7ed', label: 'Gelanggang Warisan', icon: '🎲' }
   ];
 
   // Zon Interaksi NPC / Lokasi selaras koordinat organik
@@ -21,7 +22,8 @@
     { id: 'home', type: 'location', x: 222, y: 928, r: 60, label: 'Katil Rumah (Tidur & Simpan)', btnText: '🛏️ Tidur / Rehat', icon: '🛏️' },
     { id: 'garden', type: 'location', x: 512, y: 875, r: 72, label: 'Kebun Mini • Siram Pokok', btnText: '🌱 Siram Kebun', icon: '🌱' },
     { id: 'field', type: 'location', x: 925, y: 855, r: 74, label: 'Padang Cergas • Jurulatih', btnText: '🏃 Misi 60 Saat', icon: '🏃', npc: { name: 'Jurulatih', color: '#e11d48', head: 'topi' } },
-    { id: 'school', type: 'location', x: 1290, y: 775, r: 64, label: 'Sekolah Ilmu • Cikgu Amir', btnText: '📚 Masuk Kelas', icon: '📚', npc: { name: 'Cikgu', color: '#2563eb', head: 'kopiah' } }
+    { id: 'school', type: 'location', x: 1290, y: 775, r: 64, label: 'Sekolah Ilmu • Cikgu Amir', btnText: '📚 Masuk Kelas', icon: '📚', npc: { name: 'Cikgu', color: '#2563eb', head: 'kopiah' } },
+    { id: 'gelanggang', type: 'location', x: 1010, y: 714, r: 60, label: 'Gelanggang Warisan • Pak Long', btnText: '🎲 Main Tradisional', icon: '🎲', npc: { name: 'Pak Long', color: '#ea580c', head: 'songkok' } }
   ];
 
   const SIGNPOSTS = [
@@ -30,6 +32,7 @@
     { x: 1115, y: 295, text: 'Surau 🕌' },
     { x: 345, y: 750, text: 'Rumah 🏠' },
     { x: 710, y: 860, text: 'Padang 🏃' },
+    { x: 895, y: 660, text: 'Warisan 🎲' },
     { x: 1120, y: 745, text: 'Sekolah 🏫' }
   ];
 
@@ -60,15 +63,26 @@
     { x: 1085, y: 455 }
   ];
 
-  // Pemuat aset sprite PNG pilihan (assets/sprites/) tanpa ralat konsol jika belum wujud
+  // Enjin pemuat aset sprite PNG pilihan (assets/sprites/) tanpa ralat konsol jika belum wujud
   const SPRITE_PATHS = {
+    player: 'assets/sprites/player.png',
+    pet_kucing: 'assets/sprites/pet_kucing.png',
+    pet_burung: 'assets/sprites/pet_burung.png',
+    npc_ustazah: 'assets/sprites/npc_ustazah.png',
+    npc_cikgu: 'assets/sprites/npc_cikgu.png',
+    npc_jurulatih: 'assets/sprites/npc_jurulatih.png',
+    npc_tok_ketua: 'assets/sprites/npc_tok_ketua.png',
     home: 'assets/sprites/rumah.png',
     surau: 'assets/sprites/surau.png',
     school: 'assets/sprites/sekolah.png',
     art: 'assets/sprites/pondok_seni.png',
     hall: 'assets/sprites/dewan_trofi.png',
+    gelanggang: 'assets/sprites/gelanggang.png',
     pokok: 'assets/sprites/pokok.png',
-    player: 'assets/sprites/player.png'
+    pokok_kelapa: 'assets/sprites/pokok_kelapa.png',
+    pokok_rambutan: 'assets/sprites/pokok_rambutan.png',
+    ayam: 'assets/sprites/ayam.png',
+    burung_terbang: 'assets/sprites/burung_terbang.png'
   };
   const SPRITE_CACHE = {};
 
@@ -141,6 +155,16 @@
       { kind: 'hen', cx: 155, cy: 965, rX: 44, rY: 16, speed: 0.9, phase: 0.2 },
       { kind: 'chick', cx: 295, cy: 960, rX: 36, rY: 14, speed: 1.2, phase: 1.4 },
       { kind: 'chick', cx: 345, cy: 928, rX: 30, rY: 14, speed: 1.05, phase: 3.1 }
+    ];
+
+    // Burung-burung terbang melintasi langit Kampung Ilmu secara santai
+    const flyingBirds = [
+      { x: 160, y: 175, vx: 52, amp: 16, phase: 0.3, scale: 1 },
+      { x: 195, y: 195, vx: 52, amp: 16, phase: 0.8, scale: 0.85 },
+      { x: 640, y: 260, vx: -46, amp: 14, phase: 1.9, scale: 1 },
+      { x: 1080, y: 150, vx: 58, amp: 18, phase: 2.7, scale: 0.9 },
+      { x: 1320, y: 460, vx: -48, amp: 15, phase: 3.8, scale: 1 },
+      { x: 420, y: 690, vx: 44, amp: 12, phase: 4.5, scale: 0.9 }
     ];
 
     const stars = Array.from({ length: 44 }, (_, i) => ({
@@ -413,13 +437,19 @@
         player.moving = false;
       }
 
-      // Pergerakan Tok Ketua meronda santai
+      // Pergerakan Tok Ketua meronda santai & burung terbang di langit
       if (!modalOpen) {
         tokKetua.x += tokKetua.dir * tokKetua.speed * dt;
         tokKetua.walkPhase += dt * 6;
         if (tokKetua.x >= tokKetua.maxX) { tokKetua.x = tokKetua.maxX; tokKetua.dir = -1; }
         else if (tokKetua.x <= tokKetua.minX) { tokKetua.x = tokKetua.minX; tokKetua.dir = 1; }
       }
+
+      flyingBirds.forEach((bird) => {
+        bird.x += bird.vx * dt;
+        if (bird.vx > 0 && bird.x > WORLD_W + 90) bird.x = -90;
+        else if (bird.vx < 0 && bird.x < -90) bird.x = WORLD_W + 90;
+      });
 
       const targetPetX = player.x - player.facing * 32;
       const targetPetY = player.y + 12;
@@ -625,6 +655,13 @@
       const px = Math.round(x);
       const py = Math.round(y);
       drawSoftShadow(px, py + 8, 9, 4);
+      const petSpr = getReadySprite(petType === 'bird' ? 'pet_burung' : 'pet_kucing');
+      if (petSpr) {
+        const hover = petType === 'bird' ? Math.round(Math.sin(nowSec * 5 + phase) * 3) : (Math.abs(Math.sin(phase)) > 0.5 ? -2 : 0);
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(petSpr, px - 14, py - 20 + hover, 28, 28);
+        return;
+      }
       if (petType === 'bird') {
         const hover = Math.round(Math.sin(nowSec * 5 + phase) * 3);
         pxBox(px - 8, py - 18 + hover, 16, 12, '#38bdf8', '#0f172a', 2);
@@ -645,11 +682,24 @@
     }
 
     function drawChickens(nowSec) {
+      const ayamSpr = getReadySprite('ayam');
       chickens.forEach((ch) => {
         const ax = ch.cx + Math.cos(nowSec * ch.speed + ch.phase) * ch.rX;
         const ay = ch.cy + Math.sin(nowSec * ch.speed * 0.8 + ch.phase) * ch.rY;
         const dir = -Math.sin(nowSec * ch.speed + ch.phase) >= 0 ? 1 : -1;
         const peck = Math.sin(nowSec * 6 + ch.phase) > 0.75 ? 2 : 0;
+
+        if (ayamSpr) {
+          const sz = ch.kind === 'hen' ? 26 : 18;
+          drawSoftShadow(ax, ay + 6, ch.kind === 'hen' ? 9 : 6, 4);
+          ctx.save();
+          ctx.translate(Math.round(ax), Math.round(ay + peck));
+          if (dir < 0) ctx.scale(-1, 1);
+          ctx.imageSmoothingEnabled = false;
+          ctx.drawImage(ayamSpr, -sz / 2, -sz / 2, sz, sz);
+          ctx.restore();
+          return;
+        }
 
         if (ch.kind === 'hen') {
           drawSoftShadow(ax, ay + 6, 9, 4);
@@ -667,7 +717,8 @@
     }
 
     function drawTreeSpriteOrFallback(tx, ty, kind) {
-      const spr = getReadySprite('pokok');
+      const sprKey = kind === 'palm' ? 'pokok_kelapa' : (kind === 'rambutan' ? 'pokok_rambutan' : 'pokok');
+      const spr = getReadySprite(sprKey) || getReadySprite('pokok');
       if (spr) {
         drawSoftShadow(tx, ty + 34, 22, 8);
         ctx.imageSmoothingEnabled = false;
@@ -1034,6 +1085,25 @@
           pxRect(ex + 20, ey - 6, 4, 4, '#ef4444');
           pxRect(ex + 26, ey - 6, 4, 4, '#3b82f6');
           pxRect(ex + 23, ey - 1, 4, 4, '#facc15');
+        } else if (b.id === 'gelanggang') {
+          // Gelanggang Warisan: Pavilion kayu terbuka + papan congkak mini & bulatan guli di laman
+          pxBox(b.x - 10, b.y + 24, b.w + 20, 22, b.roofColor, '#0f172a', 3);
+          pxBox(b.x + 12, b.y + 8, b.w - 24, 18, b.roofHi, '#0f172a', 3);
+          // Tiang kayu kiri-kanan
+          pxBox(b.x + 10, b.y + 46, 10, b.h - 46, '#92400e', '#0f172a', 2);
+          pxBox(b.x + b.w - 20, b.y + 46, 10, b.h - 46, '#92400e', '#0f172a', 2);
+          // Lantai papan congkak & bulatan guli hiasan di tengah pavilion
+          const gx = b.x + Math.round(b.w / 2);
+          const gy = b.y + 72;
+          pxBox(gx - 34, gy - 11, 68, 22, '#b45309', '#451a03', 2);
+          pxRect(gx - 28, gy - 6, 8, 5, '#fef08a');
+          pxRect(gx - 12, gy - 6, 8, 5, '#38bdf8');
+          pxRect(gx + 4, gy - 6, 8, 5, '#f43f5e');
+          pxRect(gx + 20, gy - 6, 8, 5, '#4ade80');
+          pxRect(gx - 28, gy + 2, 8, 5, '#4ade80');
+          pxRect(gx - 12, gy + 2, 8, 5, '#facc15');
+          pxRect(gx + 4, gy + 2, 8, 5, '#c084fc');
+          pxRect(gx + 20, gy + 2, 8, 5, '#38bdf8');
         }
 
         // Pintu masuk bangunan (gerbang melengkung untuk Surau)
@@ -1140,15 +1210,73 @@
       });
     }
 
+    function drawNpcSpriteOrFallback(spriteKey, x, y, facing, walkPhase, moving, cfg) {
+      const spr = spriteKey ? getReadySprite(spriteKey) : null;
+      if (spr) {
+        const bob = moving && Math.floor(walkPhase) % 2 === 0 ? -2 : 0;
+        drawSoftShadow(x, y + 15, 12, 5);
+        ctx.save();
+        ctx.translate(Math.round(x), Math.round(y + bob));
+        if (facing < 0) ctx.scale(-1, 1);
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(spr, -22, -40, 44, 52);
+        ctx.restore();
+        if (cfg && cfg.name) {
+          ctx.font = '700 11px Fredoka, sans-serif';
+          const tw = Math.ceil(ctx.measureText(cfg.name).width) + 14;
+          pxBox(x - tw / 2, y - 56, tw, 16, 'rgba(15, 23, 42, 0.9)', '#14b8a6', 1.5);
+          ctx.fillStyle = '#facc15';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(cfg.name, x, y - 48);
+        }
+        return;
+      }
+      drawPixelCharacter(x, y, facing, walkPhase, moving, cfg);
+    }
+
+    function drawFlyingBirds(nowSec) {
+      const birdSpr = getReadySprite('burung_terbang');
+      flyingBirds.forEach((b) => {
+        const by = b.y + Math.sin(nowSec * 2.2 + b.phase) * b.amp;
+        const dir = b.vx >= 0 ? 1 : -1;
+        drawSoftShadow(b.x, by + 44, Math.round(9 * b.scale), 3);
+
+        if (birdSpr) {
+          const sz = Math.round(28 * b.scale);
+          ctx.save();
+          ctx.translate(Math.round(b.x), Math.round(by));
+          if (dir < 0) ctx.scale(-1, 1);
+          ctx.imageSmoothingEnabled = false;
+          ctx.drawImage(birdSpr, -sz / 2, -sz / 2, sz, sz);
+          ctx.restore();
+          return;
+        }
+
+        const flap = Math.sin(nowSec * 12 + b.phase) > 0 ? -5 : 3;
+        const bx = Math.round(b.x);
+        const yy = Math.round(by);
+        pxBox(bx - 6, yy - 3, 12, 6, '#f8fafc', '#0f172a', 1);
+        pxRect(bx - 10, yy - 4 + flap, 7, 4, '#cbd5e1');
+        pxRect(bx + 3, yy - 4 + flap, 7, 4, '#cbd5e1');
+        pxRect(bx + dir * 6, yy - 1, 4, 2, '#facc15');
+      });
+    }
+
     function drawNpcsAndItems(st, phase, nowSec) {
       const showSenjaBubble = phase === 'senja' || phase === 'malam';
+      const npcSpriteMap = {
+        surau: 'npc_ustazah',
+        school: 'npc_cikgu',
+        field: 'npc_jurulatih'
+      };
 
       HOTSPOTS.forEach((h) => {
         const isNear = nearestInteractable && nearestInteractable.id === h.id;
         pxBox(h.x - 18, h.y + 4, 36, 12, isNear ? 'rgba(250, 204, 21, 0.45)' : 'rgba(20, 184, 166, 0.25)', isNear ? '#facc15' : '#14b8a6', 2);
 
         if (h.npc) {
-          drawPixelCharacter(h.x, h.y - 8, 1, 0, false, {
+          drawNpcSpriteOrFallback(npcSpriteMap[h.id], h.x, h.y - 8, 1, 0, false, {
             shirtColor: h.npc.color,
             headwear: h.npc.head,
             name: h.npc.name
@@ -1167,7 +1295,7 @@
       });
 
       // NPC Tok Ketua berjalan di tengah kampung
-      drawPixelCharacter(tokKetua.x, tokKetua.y, tokKetua.dir, tokKetua.walkPhase, !modalOpen, {
+      drawNpcSpriteOrFallback('npc_tok_ketua', tokKetua.x, tokKetua.y, tokKetua.dir, tokKetua.walkPhase, !modalOpen, {
         shirtColor: '#7c3aed',
         headwear: 'songkok',
         moustache: true,
@@ -1307,6 +1435,7 @@
         );
       }
       drawStreetLamps(isLampLit);
+      drawFlyingBirds(nowSec);
       drawAtmosphereAndFireflies(phase, nowSec);
 
       ctx.restore();

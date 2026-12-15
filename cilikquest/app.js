@@ -46,6 +46,10 @@
       totalRecycledCount: 0,
       tokKetuaClaimedDay: 0,
       dailyMetrics: { recycled: 0, schoolCorrect: 0, nature: 0, surau: 0, art: 0, field: 0, garden: 0 },
+      prayerZone: 'SGR01',
+      prayerReminderEnabled: true,
+      notifiedPrayersToday: [],
+      tradisiWins: 0,
       purchasedDecorations: [],
       unlockedTrophies: [],
       coupons: Data.DEFAULT_COUPONS.map((c) => Object.assign({}, c)),
@@ -74,11 +78,13 @@
       if (!Array.isArray(merged.unlockedTrophies)) merged.unlockedTrophies = [];
       if (!Array.isArray(merged.coupons) || merged.coupons.length === 0) merged.coupons = def.coupons;
       if (!Array.isArray(merged.redeemedHistory)) merged.redeemedHistory = [];
+      if (!Array.isArray(merged.notifiedPrayersToday)) merged.notifiedPrayersToday = [];
       merged.dailyMetrics = Object.assign(defaultDailyMetrics(), parsed.dailyMetrics || {});
       if (merged.dailyDate !== getTodayKey()) {
         merged.dailyDate = getTodayKey();
         merged.recycledLitter = [];
         merged.studiedNatureToday = [];
+        merged.notifiedPrayersToday = [];
         merged.dailyMetrics = defaultDailyMetrics();
       }
       return merged;
@@ -163,7 +169,7 @@
   const MODAL_IDS = [
     'avatarOverlay', 'checkInModal', 'tokKetuaModal', 'journalModal', 'surauModal', 'schoolModal', 'artModal',
     'fieldModal', 'gardenModal', 'natureModal', 'recycleModal', 'homeSleepModal',
-    'hallModal', 'parentModal', 'softTimeoutModal', 'restOverlay', 'hardLockModal'
+    'hallModal', 'parentModal', 'prayerModal', 'tradisiModal', 'softTimeoutModal', 'restOverlay', 'hardLockModal'
   ];
 
   function refreshModalLockState() {
@@ -624,7 +630,8 @@
       { ico: '🏃', name: 'Padang Cergas (Jurulatih)', desc: 'Selesaikan cabaran luar skrin Misi Cergas 60 Saat', done: state.completedFieldCount >= 1 },
       { ico: '🌱', name: 'Kebun Mini', desc: `Siram anak pokok hari ini (Pertumbuhan Tahap ${Math.min(4, state.gardenWaterCount)}/4)`, done: state.lastGardenWaterDay === state.gameDay },
       { ico: '🦋', name: 'Pengesan Alam', desc: `Kumpul Kad Fakta Sains haiwan kampung (${state.collectedCritters.length}/${Data.NATURE_CRITTERS.length})`, done: state.collectedCritters.length >= Data.NATURE_CRITTERS.length },
-      { ico: '♻️', name: 'Kitar Semula Kampung', desc: `Asingkan sampah jalanan ke Tong Biru/Coklat/Jingga (${state.totalRecycledCount} dikitar)`, done: state.totalRecycledCount >= 3 }
+      { ico: '♻️', name: 'Kitar Semula Kampung', desc: `Asingkan sampah jalanan ke Tong Biru/Coklat/Jingga (${state.totalRecycledCount} dikitar)`, done: state.totalRecycledCount >= 3 },
+      { ico: '🎲', name: 'Gelanggang Warisan (Pak Long)', desc: 'Main Congkak Kira-Kira atau Main Guli Kampung', done: (state.tradisiWins || 0) >= 1 }
     ];
 
     const wrap = document.getElementById('journalMissionList');
@@ -1990,6 +1997,21 @@
       b.classList.toggle('is-active', Number(b.dataset.mins) === parentDraftMins);
     });
     document.getElementById('pToggleHardLock').checked = Boolean(state.hardLockOnTimeout);
+
+    // Populasi pilihan Zon Solat JAKIM & pratonton jadual
+    const zSel = document.getElementById('pPrayerZoneSelect');
+    if (zSel && zSel.options.length === 0 && Array.isArray(Data.JAKIM_ZONES)) {
+      Data.JAKIM_ZONES.forEach((z) => {
+        const opt = document.createElement('option');
+        opt.value = z.code;
+        opt.textContent = z.label;
+        zSel.appendChild(opt);
+      });
+    }
+    if (zSel) zSel.value = state.prayerZone || 'SGR01';
+    document.getElementById('pTogglePrayerReminder').checked = state.prayerReminderEnabled !== false;
+    fetchPrayerSchedule(state.prayerZone || 'SGR01', false);
+
     document.getElementById('parentSaveFeedback').classList.add('hidden');
     document.getElementById('pSaveCodeMsg').classList.add('hidden');
 
@@ -2070,11 +2092,16 @@
     if (newPin) state.parentPin = newPin;
     state.screenTimeLimitMins = parentDraftMins;
     state.hardLockOnTimeout = document.getElementById('pToggleHardLock').checked;
+    const pickedZone = document.getElementById('pPrayerZoneSelect').value || 'SGR01';
+    const zoneChanged = pickedZone !== state.prayerZone;
+    state.prayerZone = pickedZone;
+    state.prayerReminderEnabled = document.getElementById('pTogglePrayerReminder').checked;
     saveState();
     updateHud();
+    if (zoneChanged) fetchPrayerSchedule(state.prayerZone, false);
     playCheer();
     fb.classList.add('is-success');
-    fb.textContent = newPin ? '✅ Tetapan & PIN baharu disimpan!' : '✅ Tetapan ibu bapa disimpan!';
+    fb.textContent = newPin ? '✅ Tetapan, Zon Solat & PIN baharu disimpan!' : '✅ Tetapan ibu bapa & Zon Solat disimpan!';
     document.getElementById('pInputPin').value = '';
   });
 
@@ -2175,6 +2202,706 @@
   });
 
   // ===================================================================
+  // 8B. WAKTU SOLAT REAL-TIME JAKIM (API + CACHE LUAR TALIAN)
+  // ===================================================================
+  const PRAYER_CACHE_KEY = 'cilikquest_prayer_cache_v1';
+  const DEFAULT_PRAYER_TIMES = { fajr: '05:55', dhuhr: '13:14', asr: '16:33', maghrib: '19:18', isha: '20:30' };
+  let cachedPrayerSchedule = Object.assign({}, DEFAULT_PRAYER_TIMES);
+
+  function toHhMm(val) {
+    if (typeof val === 'number' && Number.isFinite(val)) {
+      const d = new Date(val > 1e11 ? val : val * 1000);
+      return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    }
+    if (typeof val === 'string') {
+      const m = val.match(/(\d{1,2}):(\d{2})/);
+      if (m) return `${String(Number(m[1])).padStart(2, '0')}:${m[2]}`;
+    }
+    return null;
+  }
+
+  function parsePrayerApiResponse(json, dateObj) {
+    if (!json || typeof json !== 'object') return null;
+    const arr = Array.isArray(json.prayers)
+      ? json.prayers
+      : (Array.isArray(json.prayerTime) ? json.prayerTime : null);
+    if (!arr || !arr.length) return null;
+
+    const dayNum = dateObj.getDate();
+    const ddStr = String(dayNum).padStart(2, '0');
+    const todayIso = getTodayKey();
+    const matched = arr.find((item) => {
+      if (item && Number(item.day) === dayNum) return true;
+      if (item && typeof item.date === 'string') {
+        return item.date === todayIso || item.date.startsWith(`${ddStr}-`);
+      }
+      return false;
+    }) || arr[Math.min(arr.length - 1, Math.max(0, dayNum - 1))];
+
+    if (!matched) return null;
+    return {
+      fajr: toHhMm(matched.fajr) || DEFAULT_PRAYER_TIMES.fajr,
+      dhuhr: toHhMm(matched.dhuhr) || DEFAULT_PRAYER_TIMES.dhuhr,
+      asr: toHhMm(matched.asr) || DEFAULT_PRAYER_TIMES.asr,
+      maghrib: toHhMm(matched.maghrib) || DEFAULT_PRAYER_TIMES.maghrib,
+      isha: toHhMm(matched.isha) || DEFAULT_PRAYER_TIMES.isha
+    };
+  }
+
+  function renderPrayerSchedulePreview(times, zone, statusText) {
+    const wrap = document.getElementById('pPrayerSchedulePreview');
+    if (!wrap) return;
+    wrap.innerHTML = '';
+    (Data.PRAYER_META || []).forEach((p) => {
+      const chip = document.createElement('span');
+      chip.className = 'prayer-chip';
+      chip.textContent = `${p.name}: ${(times && times[p.key]) || '--:--'}`;
+      wrap.appendChild(chip);
+    });
+    const note = document.createElement('div');
+    note.style.width = '100%';
+    note.style.marginTop = '4px';
+    note.style.fontSize = '0.76rem';
+    note.style.color = '#94a3b8';
+    note.textContent = `Zon ${zone} • ${statusText}`;
+    wrap.appendChild(note);
+  }
+
+  async function fetchPrayerSchedule(zone, forceRefresh) {
+    const activeZone = zone || 'SGR01';
+    const todayKey = getTodayKey();
+    let localCache = null;
+    try {
+      const raw = localStorage.getItem(PRAYER_CACHE_KEY);
+      if (raw) localCache = JSON.parse(raw);
+    } catch {}
+
+    if (!forceRefresh && localCache && localCache.zone === activeZone && localCache.date === todayKey && localCache.times) {
+      cachedPrayerSchedule = localCache.times;
+      renderPrayerSchedulePreview(cachedPrayerSchedule, activeZone, 'Jadual JAKIM Tersimpan (Luar Talian Sedia)');
+      return cachedPrayerSchedule;
+    }
+
+    try {
+      const res = await fetch(`https://api.waktusolat.app/v2/solat/${encodeURIComponent(activeZone)}`);
+      if (!res.ok) throw new Error('HTTP error');
+      const data = await res.json();
+      const parsed = parsePrayerApiResponse(data, new Date());
+      if (!parsed) throw new Error('Jadual kosong');
+      cachedPrayerSchedule = parsed;
+      try {
+        localStorage.setItem(PRAYER_CACHE_KEY, JSON.stringify({ date: todayKey, zone: activeZone, times: parsed }));
+      } catch {}
+      renderPrayerSchedulePreview(cachedPrayerSchedule, activeZone, `Jadual Rasmi JAKIM (${todayKey})`);
+      return cachedPrayerSchedule;
+    } catch {
+      if (localCache && localCache.zone === activeZone && localCache.times) {
+        cachedPrayerSchedule = localCache.times;
+        renderPrayerSchedulePreview(cachedPrayerSchedule, activeZone, 'Menggunakan Cache Luar Talian');
+      } else {
+        cachedPrayerSchedule = Object.assign({}, DEFAULT_PRAYER_TIMES);
+        renderPrayerSchedulePreview(cachedPrayerSchedule, activeZone, 'Mod Luar Talian (Jadual Sandaran)');
+      }
+      return cachedPrayerSchedule;
+    }
+  }
+
+  function showPrayerNotification(prayerName, timeStr, isDemo) {
+    playGentleBell();
+    document.getElementById('prayerModalZoneBadge').textContent =
+      `Zon ${state.prayerZone || 'SGR01'} • Waktu Solat JAKIM${isDemo ? ' (Ujian)' : ''}`;
+    document.getElementById('prayerModalMsg').textContent =
+      `🕌 Dah masuk waktu ${prayerName} (${timeStr})! Jom kita rehat kejap dan pergi solat dulu ya!`;
+    openModal('prayerModal');
+  }
+
+  function parseMinutes(hhmm) {
+    const m = String(hhmm || '').match(/^(\d{1,2}):(\d{2})$/);
+    if (!m) return -1;
+    return Number(m[1]) * 60 + Number(m[2]);
+  }
+
+  function checkPrayerTimeNow() {
+    if (!state.avatarCreated || state.prayerReminderEnabled === false) return;
+    if (!document.getElementById('prayerModal').classList.contains('hidden')) return;
+    const now = new Date();
+    const nowMins = now.getHours() * 60 + now.getMinutes();
+
+    for (let i = 0; i < (Data.PRAYER_META || []).length; i++) {
+      const p = Data.PRAYER_META[i];
+      const timeStr = cachedPrayerSchedule && cachedPrayerSchedule[p.key];
+      const pMins = parseMinutes(timeStr);
+      if (pMins >= 0 && nowMins >= pMins && nowMins <= pMins + 2) {
+        if (!state.notifiedPrayersToday.includes(p.key)) {
+          state.notifiedPrayersToday.push(p.key);
+          saveState();
+          showPrayerNotification(p.name, timeStr, false);
+        }
+        break;
+      }
+    }
+  }
+
+  document.getElementById('btnPrayerDone').addEventListener('click', () => {
+    playCheer();
+    state.surauCompletedCount += 1;
+    bumpDailyMetric('surau');
+    grantXp(15);
+    closeModal('prayerModal');
+  });
+  document.getElementById('btnPrayerLater').addEventListener('click', () => {
+    playPop();
+    closeModal('prayerModal');
+  });
+  document.getElementById('btnRefreshPrayer').addEventListener('click', () => {
+    playPop();
+    const zone = document.getElementById('pPrayerZoneSelect').value || state.prayerZone || 'SGR01';
+    fetchPrayerSchedule(zone, true);
+  });
+  document.getElementById('btnTestPrayerNotify').addEventListener('click', () => {
+    const zone = document.getElementById('pPrayerZoneSelect').value || state.prayerZone || 'SGR01';
+    state.prayerZone = zone;
+    const sampleTime = (cachedPrayerSchedule && cachedPrayerSchedule.dhuhr) || '13:15';
+    showPrayerNotification('Zohor', sampleTime, true);
+  });
+
+  // ===================================================================
+  // 8C. GELANGGANG WARISAN (CONGKAK KIRA-KIRA, MAIN GULI & KAD WARISAN)
+  // ===================================================================
+  // Susunan 16 petak: 0..6 = Pemain (kiri ke kanan), 7 = Rumah Pemain,
+  // 8..14 = Pak Long (kanan ke kiri di baris atas), 15 = Rumah Pak Long
+  let congkakPits = [];
+  let congkakTurn = 'player';
+  let congkakAnimating = false;
+  let congkakHighlightPit = -1;
+  let congkakTimer = null;
+
+  function initCongkakGame() {
+    if (congkakTimer) { clearTimeout(congkakTimer); congkakTimer = null; }
+    congkakPits = [5, 5, 5, 5, 5, 5, 5, 0, 5, 5, 5, 5, 5, 5, 5, 0];
+    congkakTurn = 'player';
+    congkakAnimating = false;
+    congkakHighlightPit = -1;
+    document.getElementById('congkakQuizBox').classList.add('hidden');
+    document.getElementById('congkakFeedback').classList.add('hidden');
+    renderCongkakBoard();
+  }
+
+  function renderCongkakBoard() {
+    document.getElementById('congkakPlayerRumah').textContent = String(congkakPits[7] || 0);
+    document.getElementById('congkakAiRumah').textContent = String(congkakPits[15] || 0);
+    document.getElementById('congkakScoreText').textContent = `Rumah Kamu: ${congkakPits[7] || 0} • Pak Long: ${congkakPits[15] || 0}`;
+
+    const turnEl = document.getElementById('congkakTurnText');
+    if (congkakAnimating) {
+      turnEl.textContent = congkakTurn === 'player' ? '⏳ Mengagih guli kamu...' : '⏳ Giliran Pak Long mengagih...';
+    } else if (congkakTurn === 'done') {
+      turnEl.textContent = '🏁 Pusingan Congkak Tamat!';
+    } else {
+      turnEl.textContent = congkakTurn === 'player'
+        ? 'Giliran Kamu! Pilih lubang bawah (1–7).'
+        : 'Giliran Pak Long...';
+    }
+
+    const aiWrap = document.getElementById('congkakAiHoles');
+    aiWrap.innerHTML = '';
+    for (let idx = 14; idx >= 8; idx--) {
+      const pit = document.createElement('div');
+      pit.className = `congkak-pit${congkakHighlightPit === idx ? ' is-active-hop' : ''}`;
+      pit.textContent = String(congkakPits[idx] || 0);
+      aiWrap.appendChild(pit);
+    }
+
+    const plWrap = document.getElementById('congkakPlayerHoles');
+    plWrap.innerHTML = '';
+    for (let idx = 0; idx <= 6; idx++) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      const playable = congkakTurn === 'player' && !congkakAnimating && congkakPits[idx] > 0;
+      btn.className = `congkak-pit${playable ? ' is-playable' : ''}${congkakHighlightPit === idx ? ' is-active-hop' : ''}`;
+      btn.textContent = String(congkakPits[idx] || 0);
+      btn.disabled = !playable;
+      btn.addEventListener('click', () => startCongkakMove(idx, 'player'));
+      plWrap.appendChild(btn);
+    }
+  }
+
+  function checkCongkakFinished() {
+    let pSum = 0;
+    let aSum = 0;
+    for (let i = 0; i <= 6; i++) pSum += congkakPits[i];
+    for (let i = 8; i <= 14; i++) aSum += congkakPits[i];
+    if (pSum > 0 && aSum > 0) return false;
+
+    for (let i = 0; i <= 6; i++) { congkakPits[7] += congkakPits[i]; congkakPits[i] = 0; }
+    for (let i = 8; i <= 14; i++) { congkakPits[15] += congkakPits[i]; congkakPits[i] = 0; }
+    congkakTurn = 'done';
+    congkakAnimating = false;
+    congkakHighlightPit = -1;
+    renderCongkakBoard();
+    showCongkakCountQuiz();
+    return true;
+  }
+
+  function showCongkakCountQuiz() {
+    const myCount = congkakPits[7];
+    const aiCount = congkakPits[15];
+    const total = myCount + aiCount;
+    const quizBox = document.getElementById('congkakQuizBox');
+    const prompt = document.getElementById('congkakQuizPrompt');
+    const optsWrap = document.getElementById('congkakQuizOptions');
+    prompt.textContent = `🧮 Kira-Kira Congkak! Rumah Kamu (${myCount}) + Rumah Pak Long (${aiCount}) = Berapa jumlah guli semuanya?`;
+    optsWrap.innerHTML = '';
+
+    const choices = new Set([total, total + 3, Math.max(10, total - 4)]);
+    while (choices.size < 3) choices.add(total + choices.size + 1);
+    Array.from(choices).sort((a, b) => a - b).forEach((val) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'pill-btn';
+      b.textContent = `${val} Biji Guli`;
+      b.addEventListener('click', () => {
+        const fb = document.getElementById('congkakFeedback');
+        fb.classList.remove('hidden', 'is-success', 'is-error');
+        optsWrap.querySelectorAll('button').forEach((x) => { x.disabled = true; });
+        const winNote = myCount >= aiCount ? 'Kamu menang pusingan ini!' : 'Bagus cubaan melawan Pak Long!';
+        if (val === total) {
+          playCheer();
+          state.tradisiWins = (state.tradisiWins || 0) + 1;
+          grantXp(25);
+          fb.classList.add('is-success');
+          fb.textContent = `🎉 Tepat! Jumlahnya ${total} biji guli. ${winNote} (+25 XP)`;
+        } else {
+          playPop();
+          state.tradisiWins = (state.tradisiWins || 0) + 1;
+          grantXp(15);
+          fb.classList.add('is-success');
+          fb.textContent = `👏 ${myCount} + ${aiCount} = ${total} biji guli. ${winNote} (+15 XP penyertaan)`;
+        }
+      });
+      optsWrap.appendChild(b);
+    });
+    quizBox.classList.remove('hidden');
+  }
+
+  function runAiCongkakTurn() {
+    if (checkCongkakFinished()) return;
+    const choices = [];
+    for (let i = 8; i <= 14; i++) {
+      if (congkakPits[i] > 0) choices.push(i);
+    }
+    if (!choices.length) { checkCongkakFinished(); return; }
+    // Utamakan lubang yang tepat masuk ke rumah sendiri (15)
+    const ideal = choices.find((idx) => idx + congkakPits[idx] === 15);
+    const pick = ideal !== undefined ? ideal : choices[Math.floor(Math.random() * choices.length)];
+    startCongkakMove(pick, 'ai');
+  }
+
+  function startCongkakMove(startIdx, side) {
+    if (congkakAnimating || congkakPits[startIdx] <= 0) return;
+    congkakAnimating = true;
+    let hand = congkakPits[startIdx];
+    congkakPits[startIdx] = 0;
+    let pos = startIdx;
+    playPop();
+    renderCongkakBoard();
+
+    function step() {
+      pos = (pos + 1) % 16;
+      if (side === 'player' && pos === 15) pos = 0;
+      if (side === 'ai' && pos === 7) pos = 8;
+
+      congkakPits[pos] += 1;
+      hand -= 1;
+      congkakHighlightPit = pos;
+      renderCongkakBoard();
+
+      if (hand > 0) {
+        congkakTimer = setTimeout(step, 95);
+        return;
+      }
+
+      // Syarat tembak jika jatuh di lubang sendiri yang tadinya kosong
+      const isOwnPit = side === 'player' ? (pos >= 0 && pos <= 6) : (pos >= 8 && pos <= 14);
+      if (isOwnPit && congkakPits[pos] === 1) {
+        const opp = 14 - pos;
+        if (congkakPits[opp] > 0) {
+          const ownRumah = side === 'player' ? 7 : 15;
+          congkakPits[ownRumah] += congkakPits[opp] + 1;
+          congkakPits[pos] = 0;
+          congkakPits[opp] = 0;
+          playBling();
+        }
+      }
+
+      congkakAnimating = false;
+      congkakHighlightPit = -1;
+      if (checkCongkakFinished()) return;
+
+      const landedRumah = (side === 'player' && pos === 7) || (side === 'ai' && pos === 15);
+      if (landedRumah) {
+        renderCongkakBoard();
+        if (side === 'ai') {
+          congkakTimer = setTimeout(runAiCongkakTurn, 450);
+        }
+      } else {
+        congkakTurn = side === 'player' ? 'ai' : 'player';
+        renderCongkakBoard();
+        if (congkakTurn === 'ai') {
+          congkakTimer = setTimeout(runAiCongkakTurn, 450);
+        }
+      }
+    }
+
+    congkakTimer = setTimeout(step, 95);
+  }
+
+  document.getElementById('btnCongkakReset').addEventListener('click', () => {
+    playPop();
+    initCongkakGame();
+  });
+
+  // --- MINI-GAME 2: MAIN GULI KAMPUNG (HTML5 CANVAS) ---
+  const guliCanvas = document.getElementById('guliCanvas');
+  const guliCtx = guliCanvas.getContext('2d');
+  const GULI_RING = { x: 210, y: 122, r: 68 };
+  let guliTargets = [];
+  let guliShooter = { x: 210, y: 236, vx: 0, vy: 0, r: 10, moving: false };
+  let guliShotsLeft = 6;
+  let guliOutCount = 0;
+  let guliAngleDeg = 0;
+  let guliPower = 55;
+  let guliPowerDir = 1;
+  let guliCharging = false;
+  let guliRafId = null;
+
+  function resetGuliGame() {
+    guliShotsLeft = 6;
+    guliOutCount = 0;
+    guliAngleDeg = 0;
+    guliPower = 55;
+    guliPowerDir = 1;
+    guliCharging = false;
+    document.getElementById('guliAngleRange').value = '0';
+    document.getElementById('guliPowerFill').style.width = '55%';
+    document.getElementById('guliFeedback').classList.add('hidden');
+    guliShooter = { x: 210, y: 236, vx: 0, vy: 0, r: 10, moving: false };
+    const cols = ['#ef4444', '#38bdf8', '#facc15', '#4ade80', '#c084fc'];
+    const offsets = [[0, 0], [-24, -14], [24, -14], [-22, 18], [22, 18]];
+    guliTargets = offsets.map(([ox, oy], i) => ({
+      x: GULI_RING.x + ox,
+      y: GULI_RING.y + oy,
+      vx: 0,
+      vy: 0,
+      r: 9,
+      color: cols[i],
+      out: false
+    }));
+    updateGuliHud();
+  }
+
+  function updateGuliHud() {
+    document.getElementById('guliShotsText').textContent = `Baki Lontaran: ${guliShotsLeft}`;
+    document.getElementById('guliScoreText').textContent = `Guli Keluar: ${guliOutCount} / ${guliTargets.length}`;
+  }
+
+  function finishGuliRoundCheck() {
+    const fb = document.getElementById('guliFeedback');
+    if (guliOutCount >= guliTargets.length) {
+      playCheer();
+      state.tradisiWins = (state.tradisiWins || 0) + 1;
+      grantXp(20);
+      fb.classList.remove('hidden', 'is-info', 'is-error');
+      fb.classList.add('is-success');
+      fb.textContent = '🏆 Semua 5 guli berjaya dikeluarkan dari bulatan! Bonus Juara +20 XP!';
+      return;
+    }
+    if (guliShotsLeft <= 0) {
+      playPop();
+      if (guliOutCount > 0) state.tradisiWins = (state.tradisiWins || 0) + 1;
+      fb.classList.remove('hidden', 'is-success', 'is-error');
+      fb.classList.add('is-info');
+      fb.textContent = `🎯 Lontaran tamat! Kamu mengeluarkan ${guliOutCount} daripada ${guliTargets.length} guli. Tekan Main Semula untuk cuba lagi!`;
+      return;
+    }
+    guliShooter.x = 210;
+    guliShooter.y = 236;
+    guliShooter.vx = 0;
+    guliShooter.vy = 0;
+  }
+
+  function stepGuliPhysics() {
+    if (guliCharging) {
+      guliPower += guliPowerDir * 2.4;
+      if (guliPower >= 100) { guliPower = 100; guliPowerDir = -1; }
+      else if (guliPower <= 18) { guliPower = 18; guliPowerDir = 1; }
+      document.getElementById('guliPowerFill').style.width = `${Math.round(guliPower)}%`;
+    }
+
+    const allBalls = [guliShooter].concat(guliTargets.filter((t) => !t.out));
+    let anyMoving = false;
+    allBalls.forEach((b) => {
+      if (Math.hypot(b.vx, b.vy) > 0.08) {
+        anyMoving = true;
+        b.x += b.vx;
+        b.y += b.vy;
+        b.vx *= 0.982;
+        b.vy *= 0.982;
+        if (b.x - b.r < 12) { b.x = 12 + b.r; b.vx = Math.abs(b.vx) * 0.78; }
+        if (b.x + b.r > guliCanvas.width - 12) { b.x = guliCanvas.width - 12 - b.r; b.vx = -Math.abs(b.vx) * 0.78; }
+        if (b.y - b.r < 12) { b.y = 12 + b.r; b.vy = Math.abs(b.vy) * 0.78; }
+        if (b.y + b.r > guliCanvas.height - 12) { b.y = guliCanvas.height - 12 - b.r; b.vy = -Math.abs(b.vy) * 0.78; }
+      } else {
+        b.vx = 0;
+        b.vy = 0;
+      }
+    });
+
+    for (let i = 0; i < allBalls.length; i++) {
+      for (let j = i + 1; j < allBalls.length; j++) {
+        const a = allBalls[i];
+        const b = allBalls[j];
+        const dx = b.x - a.x;
+        const dy = b.y - a.y;
+        const dist = Math.hypot(dx, dy);
+        const minDist = a.r + b.r;
+        if (dist > 0 && dist < minDist) {
+          const nx = dx / dist;
+          const ny = dy / dist;
+          const overlap = (minDist - dist) * 0.5;
+          a.x -= nx * overlap; a.y -= ny * overlap;
+          b.x += nx * overlap; b.y += ny * overlap;
+          const dvx = a.vx - b.vx;
+          const dvy = a.vy - b.vy;
+          const relVel = dvx * nx + dvy * ny;
+          if (relVel > 0) {
+            a.vx -= relVel * nx * 0.92;
+            a.vy -= relVel * ny * 0.92;
+            b.vx += relVel * nx * 0.92;
+            b.vy += relVel * ny * 0.92;
+            playPop();
+          }
+        }
+      }
+    }
+
+    let knockedNow = false;
+    guliTargets.forEach((t) => {
+      if (!t.out && Math.hypot(t.x - GULI_RING.x, t.y - GULI_RING.y) > GULI_RING.r + t.r * 0.4) {
+        t.out = true;
+        guliOutCount += 1;
+        knockedNow = true;
+        playBling();
+        grantXp(8);
+      }
+    });
+    if (knockedNow) updateGuliHud();
+
+    if (guliShooter.moving && !anyMoving) {
+      guliShooter.moving = false;
+      finishGuliRoundCheck();
+    }
+  }
+
+  function renderGuliCanvas() {
+    const w = guliCanvas.width;
+    const h = guliCanvas.height;
+    guliCtx.clearRect(0, 0, w, h);
+
+    // Tanah gelanggang kampung
+    guliCtx.fillStyle = '#854d0e';
+    guliCtx.fillRect(0, 0, w, h);
+    guliCtx.fillStyle = '#a16207';
+    guliCtx.fillRect(10, 10, w - 20, h - 20);
+
+    // Bulatan sasaran kapur putih
+    guliCtx.save();
+    guliCtx.strokeStyle = '#fef3c7';
+    guliCtx.lineWidth = 3;
+    guliCtx.setLineDash([7, 5]);
+    guliCtx.beginPath();
+    guliCtx.arc(GULI_RING.x, GULI_RING.y, GULI_RING.r, 0, Math.PI * 2);
+    guliCtx.stroke();
+    guliCtx.restore();
+
+    // Garisan bidik sebelum melontar
+    if (!guliShooter.moving && guliShotsLeft > 0 && guliOutCount < guliTargets.length) {
+      const rad = (guliAngleDeg - 90) * (Math.PI / 180);
+      guliCtx.save();
+      guliCtx.strokeStyle = 'rgba(250, 204, 21, 0.75)';
+      guliCtx.lineWidth = 2.5;
+      guliCtx.setLineDash([5, 5]);
+      guliCtx.beginPath();
+      guliCtx.moveTo(guliShooter.x, guliShooter.y);
+      guliCtx.lineTo(guliShooter.x + Math.cos(rad) * 85, guliShooter.y + Math.sin(rad) * 85);
+      guliCtx.stroke();
+      guliCtx.restore();
+    }
+
+    // Lukis guli sasaran
+    guliTargets.forEach((t) => {
+      if (t.out) return;
+      guliCtx.fillStyle = t.color;
+      guliCtx.beginPath();
+      guliCtx.arc(t.x, t.y, t.r, 0, Math.PI * 2);
+      guliCtx.fill();
+      guliCtx.strokeStyle = '#0f172a';
+      guliCtx.lineWidth = 2;
+      guliCtx.stroke();
+      guliCtx.fillStyle = 'rgba(255,255,255,0.65)';
+      guliCtx.beginPath();
+      guliCtx.arc(t.x - 3, t.y - 3, 2.5, 0, Math.PI * 2);
+      guliCtx.fill();
+    });
+
+    // Lukis guli induk pemain
+    guliCtx.fillStyle = '#ffffff';
+    guliCtx.beginPath();
+    guliCtx.arc(guliShooter.x, guliShooter.y, guliShooter.r, 0, Math.PI * 2);
+    guliCtx.fill();
+    guliCtx.strokeStyle = '#2563eb';
+    guliCtx.lineWidth = 2.5;
+    guliCtx.stroke();
+  }
+
+  function guliLoop() {
+    if (document.getElementById('tradisiModal').classList.contains('hidden') ||
+        document.getElementById('tradisiPanelGuli').classList.contains('hidden')) {
+      guliRafId = null;
+      return;
+    }
+    stepGuliPhysics();
+    renderGuliCanvas();
+    guliRafId = requestAnimationFrame(guliLoop);
+  }
+
+  function startGuliLoop() {
+    if (!guliRafId) guliRafId = requestAnimationFrame(guliLoop);
+  }
+
+  function stopGuliLoop() {
+    if (guliRafId) {
+      cancelAnimationFrame(guliRafId);
+      guliRafId = null;
+    }
+  }
+
+  document.getElementById('guliAngleRange').addEventListener('input', (e) => {
+    guliAngleDeg = Number(e.target.value) || 0;
+  });
+
+  guliCanvas.addEventListener('pointerdown', (ev) => {
+    if (guliShooter.moving) return;
+    const rect = guliCanvas.getBoundingClientRect();
+    const cx = ((ev.clientX - rect.left) / rect.width) * guliCanvas.width;
+    const cy = ((ev.clientY - rect.top) / rect.height) * guliCanvas.height;
+    const deg = Math.round((Math.atan2(cy - guliShooter.y, cx - guliShooter.x) * 180 / Math.PI) + 90);
+    guliAngleDeg = Math.max(-50, Math.min(50, deg));
+    document.getElementById('guliAngleRange').value = String(guliAngleDeg);
+  });
+
+  const shootBtn = document.getElementById('btnGuliShoot');
+  shootBtn.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    if (guliShooter.moving || guliShotsLeft <= 0 || guliOutCount >= guliTargets.length) return;
+    guliCharging = true;
+  });
+
+  function releaseGuliShot() {
+    if (!guliCharging) return;
+    guliCharging = false;
+    if (guliShooter.moving || guliShotsLeft <= 0) return;
+    const rad = (guliAngleDeg - 90) * (Math.PI / 180);
+    const speed = 5.5 + (guliPower / 100) * 11.5;
+    guliShooter.vx = Math.cos(rad) * speed;
+    guliShooter.vy = Math.sin(rad) * speed;
+    guliShooter.moving = true;
+    guliShotsLeft -= 1;
+    playPop();
+    updateGuliHud();
+  }
+  shootBtn.addEventListener('pointerup', releaseGuliShot);
+  shootBtn.addEventListener('pointercancel', releaseGuliShot);
+  document.getElementById('btnGuliReset').addEventListener('click', () => {
+    playPop();
+    resetGuliGame();
+  });
+
+  function renderWarisanCards() {
+    const grid = document.getElementById('warisanCardGrid');
+    if (!grid) return;
+    grid.innerHTML = '';
+    (Data.HERITAGE_GAMES || []).forEach((g) => {
+      const card = document.createElement('div');
+      card.className = 'warisan-card';
+      const top = document.createElement('div');
+      top.style.display = 'flex';
+      top.style.justifyContent = 'space-between';
+      top.style.alignItems = 'center';
+      const title = document.createElement('strong');
+      title.textContent = `${g.emoji} ${g.name}`;
+      const badge = document.createElement('span');
+      badge.className = 'zone-chip';
+      badge.style.marginBottom = '0';
+      badge.textContent = g.status;
+      top.appendChild(title);
+      top.appendChild(badge);
+
+      const fact = document.createElement('div');
+      fact.style.fontSize = '0.82rem';
+      fact.style.color = '#e2e8f0';
+      fact.textContent = g.fact;
+
+      const rules = document.createElement('div');
+      rules.style.fontSize = '0.78rem';
+      rules.style.color = '#94a3b8';
+      rules.textContent = `Cara main: ${g.rules}`;
+
+      card.appendChild(top);
+      card.appendChild(fact);
+      card.appendChild(rules);
+      grid.appendChild(card);
+    });
+  }
+
+  function switchTradisiTab(tabKey) {
+    document.querySelectorAll('#tradisiTabs .pill-btn').forEach((b) => {
+      b.classList.toggle('is-active', b.dataset.tt === tabKey);
+    });
+    document.getElementById('tradisiPanelCongkak').classList.toggle('hidden', tabKey !== 'congkak');
+    document.getElementById('tradisiPanelGuli').classList.toggle('hidden', tabKey !== 'guli');
+    document.getElementById('tradisiPanelWarisan').classList.toggle('hidden', tabKey !== 'warisan');
+    if (tabKey === 'guli') {
+      renderGuliCanvas();
+      startGuliLoop();
+    } else {
+      stopGuliLoop();
+    }
+  }
+
+  document.querySelectorAll('#tradisiTabs .pill-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      playPop();
+      switchTradisiTab(btn.dataset.tt);
+    });
+  });
+
+  function openTradisiModal() {
+    initCongkakGame();
+    resetGuliGame();
+    renderWarisanCards();
+    switchTradisiTab('congkak');
+    openModal('tradisiModal');
+  }
+
+  document.getElementById('btnCloseTradisi').addEventListener('click', () => {
+    playPop();
+    stopGuliLoop();
+    if (congkakTimer) { clearTimeout(congkakTimer); congkakTimer = null; }
+    closeModal('tradisiModal');
+  });
+
+  // ===================================================================
   // 9. INISIALISASI KAMPUNG ILMU 2D & KAWALAN D-PAD SENTUH
   // ===================================================================
   function handleWorldInteraction(target) {
@@ -2217,6 +2944,9 @@
       case 'hall':
         renderHallModal();
         openModal('hallModal');
+        break;
+      case 'gelanggang':
+        openTradisiModal();
         break;
       case 'tok_ketua':
         openTokKetuaModal();
@@ -2292,6 +3022,10 @@
   initAvatarCreatorUi();
   updateHud();
   worldEngine.start();
+  fetchPrayerSchedule(state.prayerZone || 'SGR01', false).then(() => {
+    checkPrayerTimeNow();
+  });
+  setInterval(checkPrayerTimeNow, 30000);
 
   if (!state.avatarCreated) {
     openModal('avatarOverlay');

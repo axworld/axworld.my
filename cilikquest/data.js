@@ -423,7 +423,7 @@
   const LITTER_SPOTS = [
     [330, 375], [495, 355], [760, 340], [960, 335],
     [1145, 345], [405, 725], [355, 935], [680, 915],
-    [950, 660], [1135, 775], [1380, 790], [845, 430]
+    [870, 695], [1135, 775], [1380, 790], [845, 430]
   ];
 
   const NATURE_SPOTS = [
@@ -588,6 +588,81 @@
     { id: 'purple', hex: '#7c3aed', name: 'Ungu Kreatif' }
   ];
 
+  const JAKIM_ZONES = [
+    { code: 'SGR01', label: 'SGR01 — Selangor (Shah Alam, Petaling, Gombak)' },
+    { code: 'WLY01', label: 'WLY01 — Kuala Lumpur & Putrajaya' },
+    { code: 'JHR02', label: 'JHR02 — Johor (Johor Bahru, Kulai, Kota Tinggi)' },
+    { code: 'PNG01', label: 'PNG01 — Pulau Pinang (Seluruh Negeri)' },
+    { code: 'KDH01', label: 'KDH01 — Kedah (Kota Setar, Kubang Pasu)' },
+    { code: 'PRK02', label: 'PRK02 — Perak (Ipoh, Kuala Kangsar, Kampar)' },
+    { code: 'MLK01', label: 'MLK01 — Melaka (Seluruh Negeri)' },
+    { code: 'NSN01', label: 'NSN01 — Negeri Sembilan (Tampin, Jempol)' },
+    { code: 'PHG02', label: 'PHG02 — Pahang (Kuantan, Pekan, Rompin)' },
+    { code: 'TRG01', label: 'TRG01 — Terengganu (Kuala Terengganu, Marang)' },
+    { code: 'KTN01', label: 'KTN01 — Kelantan (Kota Bharu, Bachok, Pasir Mas)' },
+    { code: 'SBH07', label: 'SBH07 — Sabah (Kota Kinabalu, Penampang)' },
+    { code: 'SWK08', label: 'SWK08 — Sarawak (Kuching, Samarahan, Bau)' }
+  ];
+
+  const PRAYER_META = [
+    { key: 'fajr', name: 'Subuh' },
+    { key: 'dhuhr', name: 'Zohor' },
+    { key: 'asr', name: 'Asar' },
+    { key: 'maghrib', name: 'Maghrib' },
+    { key: 'isha', name: 'Isyak' }
+  ];
+
+  const HERITAGE_GAMES = [
+    {
+      id: 'tarik_upih',
+      emoji: '🌴',
+      name: 'Tarik Upih',
+      fact: 'Menggunakan pelepah pokok pinang tua sebagai kereta tarik di halaman rumah kampung.',
+      rules: 'Seorang duduk di atas pelepah upih sambil memegang hujung pangkalnya, seorang lagi menarik menuju garisan penamat.',
+      status: 'Akan Datang'
+    },
+    {
+      id: 'gasing',
+      emoji: '🌀',
+      name: 'Gasing Pangkah',
+      fact: 'Permainan tradisional terkenal di Kelantan, Terengganu dan Melaka yang menguji imbangan serta ketangkasan tali.',
+      rules: 'Lilit tali pada paksi gasing, hayun ke gelanggang tanah untuk berpusing paling lama atau memangkah gasing lawan.',
+      status: 'Akan Datang'
+    },
+    {
+      id: 'galah_panjang',
+      emoji: '🏃',
+      name: 'Galah Panjang',
+      fact: 'Dimainkan berpasukan atas petak gelanggang yang dilukis dengan kapur atau kayu di tanah lapang.',
+      rules: 'Pasukan penyerang cuba melepasi setiap garisan pertahanan hingga ke hujung dan berpatah balik tanpa disentuh penjaga.',
+      status: 'Akan Datang'
+    },
+    {
+      id: 'baling_selipar',
+      emoji: '🩴',
+      name: 'Baling Selipar',
+      fact: 'Permainan lasak yang mengasah ketepatan membidik serta strategi mengelak pihak lawan.',
+      rules: 'Runtuhkan menara 3 selipar dengan balingan tepat, kemudian bina semula susunan sebelum terkena balingan pasukan lawan.',
+      status: 'Akan Datang'
+    },
+    {
+      id: 'konda_kondi',
+      emoji: '🪵',
+      name: 'Konda Kondi',
+      fact: 'Permainan dua batang kayu pendek dan panjang yang turut melatih kemahiran mengira jarak mata.',
+      rules: 'Pukul atau cungkil kayu pendek sejauh mungkin dari lubang asas sebelum pasukan lawan sempat menyambut atau membaling balik.',
+      status: 'Akan Datang'
+    },
+    {
+      id: 'teng_teng',
+      emoji: '⬜',
+      name: 'Teng-Teng (Ketinting)',
+      fact: 'Permainan melompat petak bernombor yang melatih keseimbangan sebelah kaki kanak-kanak.',
+      rules: 'Campak gundu ke petak sasaran mengikut giliran, lompat satu kaki melangkaui petak gundu hingga ke rumah atas dan patah balik.',
+      status: 'Akan Datang'
+    }
+  ];
+
   global.CQData = {
     QARI_CDN,
     SURAHS,
@@ -603,6 +678,9 @@
     HEADWEAR_BY_GENDER,
     DEFAULT_COUPONS,
     SHIRT_COLORS,
+    JAKIM_ZONES,
+    PRAYER_META,
+    HERITAGE_GAMES,
     getDailyQuizSet,
     getDailyWorldSpawns,
     getDailyTokKetuaQuest,

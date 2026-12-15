@@ -6,15 +6,15 @@
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="description" content="CilikQuest v2.4 — Kampung Ilmu (2D Open World): Kembara Ilmu, Al-Quran & Minda Cergas." />
-  <title>CilikQuest v2.4 — Kampung Ilmu</title>
+  <meta name="description" content="CilikQuest v2.5 — Kampung Ilmu (2D Open World): Kembara Ilmu, Al-Quran &amp; Minda Cergas." />
+  <title>CilikQuest v2.5 — Kampung Ilmu</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" href="icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="icon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=2.4" />
+  <link rel="stylesheet" href="style.css?v=2.5" />
 </head>
 <body>
   <!-- Notis Koleksi Trofi -->
@@ -35,7 +35,7 @@
         <div class="hud-identity">
           <div class="hud-title-line">
             <span class="hud-app-name">CilikQuest</span>
-            <span class="hud-ver-tag">v2.4</span>
+            <span class="hud-ver-tag">v2.5</span>
           </div>
           <div id="hudPlayerXp" class="hud-sub-xp">Juara Cilik • 0 XP • Tahap 1</div>
         </div>
@@ -582,6 +582,27 @@
           <div id="parentSaveFeedback" class="feedback-banner hidden"></div>
         </div>
 
+        <!-- Peringatan Waktu Solat Real-Time JAKIM -->
+        <div class="parent-sec">
+          <h3 class="parent-sec-title">🕌 Peringatan Waktu Solat Real-Time (JAKIM)</h3>
+          <div class="form-field">
+            <label for="pPrayerZoneSelect" class="field-label">Zon Solat JAKIM:</label>
+            <select id="pPrayerZoneSelect" class="text-input"></select>
+          </div>
+          <label class="toggle-row" for="pTogglePrayerReminder" style="margin-top:8px;">
+            <div>
+              <div style="font-weight:800;">🔔 Aktifkan Peringatan Waktu Solat</div>
+              <div style="font-size:0.8rem; color:#cbd5e1;">Berbunyi lembut apabila masuk waktu Subuh, Zohor, Asar, Maghrib atau Isyak mengikut masa sebenar peranti.</div>
+            </div>
+            <input type="checkbox" id="pTogglePrayerReminder" class="toggle-checkbox" />
+          </label>
+          <div id="pPrayerSchedulePreview" class="prayer-preview-row">Memuatkan jadual waktu solat JAKIM...</div>
+          <div class="modal-actions" style="justify-content:flex-start;">
+            <button type="button" id="btnRefreshPrayer" class="btn btn-blue btn-sm">🔄 Muat Semula Jadual</button>
+            <button type="button" id="btnTestPrayerNotify" class="btn btn-gold btn-sm">🔔 Uji Notifikasi Solat</button>
+          </div>
+        </div>
+
         <!-- Editor Kupon Dunia Sebenar -->
         <div class="parent-sec">
           <h3 class="parent-sec-title">🎟️ Editor Kupon Dunia Sebenar</h3>
@@ -658,7 +679,97 @@
     </div>
   </div>
 
-  <!-- GENTLE TIMEOUT / REST / HARD LOCK MODALS -->
+  <!-- GENTLE TIMEOUT / REST / HARD LOCK / PRAYER / TRADISI MODALS -->
+  <div id="prayerModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="prayerModalTitle">
+    <div class="modal-card modal-gentle">
+      <div style="font-size:3.2rem;">🕌</div>
+      <span id="prayerModalZoneBadge" class="zone-chip">Zon SGR01 • Waktu Solat JAKIM</span>
+      <h2 id="prayerModalTitle" class="modal-title">Pesanan Ustazah Aminah</h2>
+      <p id="prayerModalMsg" class="modal-copy">🕌 Dah masuk waktu solat! Jom kita rehat kejap dan pergi solat dulu ya!</p>
+      <div class="modal-actions">
+        <button type="button" id="btnPrayerDone" class="btn btn-teal btn-lg">🤲 Saya Dah Solat! (+15 XP)</button>
+        <button type="button" id="btnPrayerLater" class="btn btn-outline">⏳ Nanti Kejap</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="tradisiModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="tradisiModalTitle">
+    <div class="modal-card modal-wide">
+      <div class="modal-top-bar">
+        <div>
+          <span class="zone-chip">🎲 GELANGGANG WARISAN • PAK LONG</span>
+          <h2 id="tradisiModalTitle" class="modal-title">Permainan Tradisional Kampung</h2>
+        </div>
+        <button type="button" id="btnCloseTradisi" class="close-modal-btn" aria-label="Tutup">✕</button>
+      </div>
+
+      <div class="pill-row" id="tradisiTabs" style="margin-bottom:10px;">
+        <button type="button" class="pill-btn is-active" data-tt="congkak">🪵 Congkak Kira-Kira</button>
+        <button type="button" class="pill-btn" data-tt="guli">🔮 Main Guli Kampung</button>
+        <button type="button" class="pill-btn" data-tt="warisan">📜 Kad Warisan</button>
+      </div>
+
+      <div id="tradisiPanelCongkak">
+        <div class="quiz-meta-row" style="margin-bottom:8px;">
+          <span id="congkakTurnText" class="seed-pill">Giliran Kamu! Pilih lubang bawah (1–7).</span>
+          <span id="congkakScoreText" class="score-pill">Rumah Kamu: 0 • Pak Long: 0</span>
+        </div>
+        <div id="congkakBoard" class="congkak-board">
+          <div class="congkak-rumah-col">
+            <small>Rumah Pak Long</small>
+            <div id="congkakAiRumah" class="congkak-rumah">0</div>
+          </div>
+          <div class="congkak-rows">
+            <div id="congkakAiHoles" class="congkak-row"></div>
+            <div id="congkakPlayerHoles" class="congkak-row"></div>
+          </div>
+          <div class="congkak-rumah-col">
+            <small>Rumah Kamu</small>
+            <div id="congkakPlayerRumah" class="congkak-rumah">0</div>
+          </div>
+        </div>
+        <div id="congkakQuizBox" class="tk-quest-box hidden" style="margin-top:10px; flex-direction:column; align-items:stretch;">
+          <div id="congkakQuizPrompt" style="font-weight:800;">Kira jumlah guli dalam kedua-dua rumah ibu!</div>
+          <div id="congkakQuizOptions" class="pill-row" style="margin-top:8px;"></div>
+        </div>
+        <div id="congkakFeedback" class="feedback-banner hidden"></div>
+        <div class="modal-actions" style="justify-content:flex-start; margin-top:10px;">
+          <button type="button" id="btnCongkakReset" class="btn btn-outline btn-sm">🔄 Mula Semula</button>
+        </div>
+      </div>
+
+      <div id="tradisiPanelGuli" class="hidden">
+        <div class="quiz-meta-row" style="margin-bottom:8px;">
+          <span id="guliShotsText" class="seed-pill">Baki Lontaran: 6</span>
+          <span id="guliScoreText" class="score-pill">Guli Keluar: 0 / 5</span>
+        </div>
+        <div style="text-align:center;">
+          <canvas id="guliCanvas" width="420" height="270" aria-label="Gelanggang Main Guli Kampung"></canvas>
+        </div>
+        <div class="guli-controls-box">
+          <div class="form-field" style="flex:1; min-width:170px;">
+            <label for="guliAngleRange" class="field-label" style="margin-bottom:4px;">Sudut Bidik Guli:</label>
+            <input id="guliAngleRange" type="range" min="-50" max="50" value="0" style="width:100%;" />
+          </div>
+          <div style="flex:1; min-width:160px;">
+            <div class="field-label" style="margin-bottom:4px;">Kuasa Lontaran:</div>
+            <div class="guli-power-track"><div id="guliPowerFill" class="guli-power-fill"></div></div>
+          </div>
+        </div>
+        <div class="modal-actions" style="margin-top:10px;">
+          <button type="button" id="btnGuliShoot" class="btn btn-gold btn-lg">🎯 Tahan &amp; Lepas Lontar</button>
+          <button type="button" id="btnGuliReset" class="btn btn-outline btn-sm">🔄 Main Semula</button>
+        </div>
+        <div id="guliFeedback" class="feedback-banner hidden"></div>
+      </div>
+
+      <div id="tradisiPanelWarisan" class="hidden">
+        <p class="modal-copy" style="margin-bottom:10px;">Kenali permainan warisan rakyat Malaysia yang bakal hadir dalam kemas kini akan datang:</p>
+        <div id="warisanCardGrid" class="warisan-grid"></div>
+      </div>
+    </div>
+  </div>
+
   <div id="softTimeoutModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="softTimeoutTitle">
     <div class="modal-card modal-gentle">
       <div style="font-size:3rem;">🔔</div>
@@ -697,8 +808,8 @@
     </div>
   </div>
 
-  <script src="data.js?v=2.4"></script>
-  <script src="world.js?v=2.4"></script>
-  <script src="app.js?v=2.4"></script>
+  <script src="data.js?v=2.5"></script>
+  <script src="world.js?v=2.5"></script>
+  <script src="app.js?v=2.5"></script>
 </body>
 </html>
