@@ -82,7 +82,10 @@
     pokok_kelapa: 'assets/sprites/pokok_kelapa.png',
     pokok_rambutan: 'assets/sprites/pokok_rambutan.png',
     ayam: 'assets/sprites/ayam.png',
-    burung_terbang: 'assets/sprites/burung_terbang.png'
+    burung_terbang: 'assets/sprites/burung_terbang.png',
+    congkak_pov: 'assets/sprites/congkak_pov.png',
+    guli_marbles: 'assets/sprites/guli_marbles.png',
+    gelanggang_guli_pov: 'assets/sprites/gelanggang_guli_pov.png'
   };
   const SPRITE_CACHE = {};
 

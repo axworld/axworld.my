@@ -2366,10 +2366,86 @@
   });
 
   // ===================================================================
-  // 8C. GELANGGANG WARISAN (CONGKAK KIRA-KIRA, MAIN GULI & KAD WARISAN)
+  // 8C. GELANGGANG WARISAN (MOD 1ST-PERSON POV: CONGKAK, MAIN GULI & KAD WARISAN)
   // ===================================================================
-  // Susunan 16 petak: 0..6 = Pemain (kiri ke kanan), 7 = Rumah Pemain,
-  // 8..14 = Pak Long (kanan ke kiri di baris atas), 15 = Rumah Pak Long
+  const povSprites = {
+    congkak: new Image(),
+    marbles: new Image(),
+    guliBg: new Image()
+  };
+  povSprites.congkak.onload = () => { if (congkakPits.length === 16) renderCongkakBoard(); };
+  povSprites.marbles.onload = () => {
+    if (congkakPits.length === 16) renderCongkakBoard();
+    if (guliTargets.length > 0) renderGuliCanvas();
+  };
+  povSprites.guliBg.onload = () => { if (guliTargets.length > 0) renderGuliCanvas(); };
+  povSprites.congkak.src = 'assets/sprites/congkak_pov.png';
+  povSprites.marbles.src = 'assets/sprites/guli_marbles.png';
+  povSprites.guliBg.src = 'assets/sprites/gelanggang_guli_pov.png';
+
+  function isImgReady(img) {
+    return Boolean(img && img.complete && img.naturalWidth > 0);
+  }
+
+  function drawMarbleSprite(targetCtx, colorIdx, cx, cy, size) {
+    const idx = ((colorIdx % 5) + 5) % 5;
+    if (isImgReady(povSprites.marbles)) {
+      targetCtx.save();
+      targetCtx.imageSmoothingEnabled = false;
+      targetCtx.drawImage(povSprites.marbles, idx * 64, 0, 64, 64, Math.round(cx - size / 2), Math.round(cy - size / 2), size, size);
+      targetCtx.restore();
+      return;
+    }
+    const fallbackCols = ['#22c55e', '#3b82f6', '#f59e0b', '#ef4444', '#e2e8f0'];
+    targetCtx.fillStyle = fallbackCols[idx];
+    targetCtx.beginPath();
+    targetCtx.arc(cx, cy, size * 0.45, 0, Math.PI * 2);
+    targetCtx.fill();
+  }
+
+  // Susunan 16 petak: 0..6 = Pemain (bawah kiri->kanan), 7 = Rumah Pemain (kanan),
+  // 8..14 = Pak Long (atas kanan->kiri), 15 = Rumah Pak Long (kiri)
+  const congkakCanvas = document.getElementById('congkakCanvas');
+  const congkakCtx = congkakCanvas.getContext('2d');
+  const CONGKAK_RECT = { x: 12, y: 15, w: 616, h: 159 };
+  const CONGKAK_PIT_REL_X = [0.237, 0.325, 0.413, 0.500, 0.588, 0.677, 0.764];
+  const CONGKAK_SLOTS = (() => {
+    const slots = new Array(16);
+    for (let i = 0; i <= 6; i++) {
+      slots[i] = {
+        idx: i,
+        cx: CONGKAK_RECT.x + CONGKAK_PIT_REL_X[i] * CONGKAK_RECT.w,
+        cy: CONGKAK_RECT.y + 0.675 * CONGKAK_RECT.h,
+        isRumah: false,
+        side: 'player'
+      };
+    }
+    slots[7] = {
+      idx: 7,
+      cx: CONGKAK_RECT.x + 0.860 * CONGKAK_RECT.w,
+      cy: CONGKAK_RECT.y + 0.505 * CONGKAK_RECT.h,
+      isRumah: true,
+      side: 'player'
+    };
+    for (let i = 8; i <= 14; i++) {
+      slots[i] = {
+        idx: i,
+        cx: CONGKAK_RECT.x + CONGKAK_PIT_REL_X[14 - i] * CONGKAK_RECT.w,
+        cy: CONGKAK_RECT.y + 0.340 * CONGKAK_RECT.h,
+        isRumah: false,
+        side: 'ai'
+      };
+    }
+    slots[15] = {
+      idx: 15,
+      cx: CONGKAK_RECT.x + 0.138 * CONGKAK_RECT.w,
+      cy: CONGKAK_RECT.y + 0.505 * CONGKAK_RECT.h,
+      isRumah: true,
+      side: 'ai'
+    };
+    return slots;
+  })();
+
   let congkakPits = [];
   let congkakTurn = 'player';
   let congkakAnimating = false;
@@ -2387,9 +2463,29 @@
     renderCongkakBoard();
   }
 
+  function drawRoundedBadge(tCtx, cx, cy, text, bg, border, txtCol) {
+    tCtx.font = '700 10.5px Fredoka, sans-serif';
+    const padX = 7;
+    const bw = Math.max(22, Math.ceil(tCtx.measureText(text).width) + padX * 2);
+    const bh = 16;
+    const x = Math.round(cx - bw / 2);
+    const y = Math.round(cy - bh / 2);
+    tCtx.save();
+    tCtx.fillStyle = bg;
+    tCtx.strokeStyle = border;
+    tCtx.lineWidth = 1.5;
+    tCtx.beginPath();
+    tCtx.roundRect(x, y, bw, bh, 8);
+    tCtx.fill();
+    tCtx.stroke();
+    tCtx.fillStyle = txtCol;
+    tCtx.textAlign = 'center';
+    tCtx.textBaseline = 'middle';
+    tCtx.fillText(text, cx, cy + 0.5);
+    tCtx.restore();
+  }
+
   function renderCongkakBoard() {
-    document.getElementById('congkakPlayerRumah').textContent = String(congkakPits[7] || 0);
-    document.getElementById('congkakAiRumah').textContent = String(congkakPits[15] || 0);
     document.getElementById('congkakScoreText').textContent = `Rumah Kamu: ${congkakPits[7] || 0} • Pak Long: ${congkakPits[15] || 0}`;
 
     const turnEl = document.getElementById('congkakTurnText');
@@ -2399,32 +2495,105 @@
       turnEl.textContent = '🏁 Pusingan Congkak Tamat!';
     } else {
       turnEl.textContent = congkakTurn === 'player'
-        ? 'Giliran Kamu! Pilih lubang bawah (1–7).'
+        ? 'Giliran Kamu! Sentuh lubang kayu baris bawah (1–7).'
         : 'Giliran Pak Long...';
     }
 
-    const aiWrap = document.getElementById('congkakAiHoles');
-    aiWrap.innerHTML = '';
-    for (let idx = 14; idx >= 8; idx--) {
-      const pit = document.createElement('div');
-      pit.className = `congkak-pit${congkakHighlightPit === idx ? ' is-active-hop' : ''}`;
-      pit.textContent = String(congkakPits[idx] || 0);
-      aiWrap.appendChild(pit);
+    const w = congkakCanvas.width;
+    const h = congkakCanvas.height;
+    congkakCtx.clearRect(0, 0, w, h);
+
+    if (isImgReady(povSprites.congkak)) {
+      congkakCtx.imageSmoothingEnabled = false;
+      congkakCtx.drawImage(povSprites.congkak, CONGKAK_RECT.x, CONGKAK_RECT.y, CONGKAK_RECT.w, CONGKAK_RECT.h);
+    } else {
+      congkakCtx.fillStyle = '#92400e';
+      congkakCtx.beginPath();
+      congkakCtx.roundRect(CONGKAK_RECT.x, CONGKAK_RECT.y, CONGKAK_RECT.w, CONGKAK_RECT.h, 75);
+      congkakCtx.fill();
     }
 
-    const plWrap = document.getElementById('congkakPlayerHoles');
-    plWrap.innerHTML = '';
-    for (let idx = 0; idx <= 6; idx++) {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      const playable = congkakTurn === 'player' && !congkakAnimating && congkakPits[idx] > 0;
-      btn.className = `congkak-pit${playable ? ' is-playable' : ''}${congkakHighlightPit === idx ? ' is-active-hop' : ''}`;
-      btn.textContent = String(congkakPits[idx] || 0);
-      btn.disabled = !playable;
-      btn.addEventListener('click', () => startCongkakMove(idx, 'player'));
-      plWrap.appendChild(btn);
+    congkakCtx.font = '700 10px Nunito, sans-serif';
+    congkakCtx.fillStyle = '#fef3c7';
+    congkakCtx.textAlign = 'left';
+    congkakCtx.textBaseline = 'middle';
+    congkakCtx.fillText('▲ Pak Long', 10, 9);
+    congkakCtx.textAlign = 'right';
+    congkakCtx.fillText('Kamu ▼', w - 10, h - 9);
+
+    for (let idx = 0; idx < 16; idx++) {
+      const slot = CONGKAK_SLOTS[idx];
+      const count = congkakPits[idx] || 0;
+      const playable = congkakTurn === 'player' && !congkakAnimating && idx <= 6 && count > 0;
+      const isHighlight = congkakHighlightPit === idx;
+
+      if (playable || isHighlight) {
+        congkakCtx.save();
+        congkakCtx.strokeStyle = isHighlight ? '#5eead4' : 'rgba(250, 204, 21, 0.85)';
+        congkakCtx.lineWidth = isHighlight ? 3 : 2;
+        congkakCtx.beginPath();
+        congkakCtx.arc(slot.cx, slot.cy, slot.isRumah ? 27 : 20, 0, Math.PI * 2);
+        congkakCtx.stroke();
+        congkakCtx.restore();
+      }
+
+      const shown = Math.min(count, slot.isRumah ? 18 : 10);
+      const maxRadius = slot.isRumah ? 17 : 11;
+      const mSize = slot.isRumah ? 12 : 11;
+      for (let k = 0; k < shown; k++) {
+        const ang = k * 2.39996 + idx * 0.7;
+        const frac = shown === 1 ? 0 : Math.sqrt((k + 0.5) / shown);
+        const mx = slot.cx + Math.cos(ang) * maxRadius * frac;
+        const my = slot.cy + Math.sin(ang) * maxRadius * 0.84 * frac;
+        congkakCtx.fillStyle = 'rgba(15, 23, 42, 0.35)';
+        congkakCtx.beginPath();
+        congkakCtx.ellipse(mx, my + 3, mSize * 0.38, mSize * 0.2, 0, 0, Math.PI * 2);
+        congkakCtx.fill();
+        drawMarbleSprite(congkakCtx, idx + k, mx, my, mSize);
+      }
+
+      if (slot.idx === 15) {
+        drawRoundedBadge(congkakCtx, slot.cx, 13, `Pak Long: ${count}`, 'rgba(15, 23, 42, 0.92)', '#94a3b8', '#f8fafc');
+      } else if (slot.idx === 7) {
+        drawRoundedBadge(congkakCtx, slot.cx, h - 13, `Kamu: ${count}`, 'rgba(15, 23, 42, 0.92)', '#facc15', '#facc15');
+      } else if (slot.side === 'ai') {
+        drawRoundedBadge(congkakCtx, slot.cx, 10, String(count), 'rgba(15, 23, 42, 0.88)', isHighlight ? '#5eead4' : '#64748b', '#e2e8f0');
+      } else {
+        drawRoundedBadge(
+          congkakCtx,
+          slot.cx,
+          h - 10,
+          String(count),
+          playable ? 'rgba(30, 58, 138, 0.94)' : 'rgba(15, 23, 42, 0.88)',
+          isHighlight ? '#5eead4' : (playable ? '#facc15' : '#64748b'),
+          playable ? '#facc15' : '#cbd5e1'
+        );
+      }
     }
   }
+
+  congkakCanvas.addEventListener('pointerdown', (ev) => {
+    if (congkakTurn !== 'player' || congkakAnimating) return;
+    const rect = congkakCanvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const mx = ((ev.clientX - rect.left) / rect.width) * congkakCanvas.width;
+    const my = ((ev.clientY - rect.top) / rect.height) * congkakCanvas.height;
+
+    let bestIdx = -1;
+    let bestDist = Infinity;
+    for (let idx = 0; idx <= 6; idx++) {
+      if (congkakPits[idx] <= 0) continue;
+      const slot = CONGKAK_SLOTS[idx];
+      const d = Math.hypot(mx - slot.cx, my - slot.cy);
+      if (d <= 28 && d < bestDist) {
+        bestDist = d;
+        bestIdx = idx;
+      }
+    }
+    if (bestIdx >= 0) {
+      startCongkakMove(bestIdx, 'player');
+    }
+  });
 
   function checkCongkakFinished() {
     let pSum = 0;
@@ -2561,12 +2730,12 @@
     initCongkakGame();
   });
 
-  // --- MINI-GAME 2: MAIN GULI KAMPUNG (HTML5 CANVAS) ---
+  // --- MINI-GAME 2: MAIN GULI KAMPUNG (1ST-PERSON POV CANVAS) ---
   const guliCanvas = document.getElementById('guliCanvas');
   const guliCtx = guliCanvas.getContext('2d');
-  const GULI_RING = { x: 210, y: 122, r: 68 };
+  const GULI_RING = { x: 240, y: 162, rx: 62, ry: 34 };
   let guliTargets = [];
-  let guliShooter = { x: 210, y: 236, vx: 0, vy: 0, r: 10, moving: false };
+  let guliShooter = { x: 240, y: 240, vx: 0, vy: 0, r: 10, moving: false };
   let guliShotsLeft = 6;
   let guliOutCount = 0;
   let guliAngleDeg = 0;
@@ -2585,16 +2754,16 @@
     document.getElementById('guliAngleRange').value = '0';
     document.getElementById('guliPowerFill').style.width = '55%';
     document.getElementById('guliFeedback').classList.add('hidden');
-    guliShooter = { x: 210, y: 236, vx: 0, vy: 0, r: 10, moving: false };
-    const cols = ['#ef4444', '#38bdf8', '#facc15', '#4ade80', '#c084fc'];
-    const offsets = [[0, 0], [-24, -14], [24, -14], [-22, 18], [22, 18]];
+    guliShooter = { x: 240, y: 240, vx: 0, vy: 0, r: 10, moving: false };
+    const offsets = [[0, 0], [-25, -11], [25, -11], [-22, 12], [22, 12]];
+    const spriteOrder = [0, 1, 2, 3, 2];
     guliTargets = offsets.map(([ox, oy], i) => ({
       x: GULI_RING.x + ox,
       y: GULI_RING.y + oy,
       vx: 0,
       vy: 0,
       r: 9,
-      color: cols[i],
+      spriteIdx: spriteOrder[i],
       out: false
     }));
     updateGuliHud();
@@ -2624,8 +2793,8 @@
       fb.textContent = `🎯 Lontaran tamat! Kamu mengeluarkan ${guliOutCount} daripada ${guliTargets.length} guli. Tekan Main Semula untuk cuba lagi!`;
       return;
     }
-    guliShooter.x = 210;
-    guliShooter.y = 236;
+    guliShooter.x = 240;
+    guliShooter.y = 240;
     guliShooter.vx = 0;
     guliShooter.vy = 0;
   }
@@ -2649,8 +2818,8 @@
         b.vy *= 0.982;
         if (b.x - b.r < 12) { b.x = 12 + b.r; b.vx = Math.abs(b.vx) * 0.78; }
         if (b.x + b.r > guliCanvas.width - 12) { b.x = guliCanvas.width - 12 - b.r; b.vx = -Math.abs(b.vx) * 0.78; }
-        if (b.y - b.r < 12) { b.y = 12 + b.r; b.vy = Math.abs(b.vy) * 0.78; }
-        if (b.y + b.r > guliCanvas.height - 12) { b.y = guliCanvas.height - 12 - b.r; b.vy = -Math.abs(b.vy) * 0.78; }
+        if (b.y - b.r < 75) { b.y = 75 + b.r; b.vy = Math.abs(b.vy) * 0.78; }
+        if (b.y + b.r > guliCanvas.height - 10) { b.y = guliCanvas.height - 10 - b.r; b.vy = -Math.abs(b.vy) * 0.78; }
       } else {
         b.vx = 0;
         b.vy = 0;
@@ -2687,7 +2856,9 @@
 
     let knockedNow = false;
     guliTargets.forEach((t) => {
-      if (!t.out && Math.hypot(t.x - GULI_RING.x, t.y - GULI_RING.y) > GULI_RING.r + t.r * 0.4) {
+      const nx = (t.x - GULI_RING.x) / (GULI_RING.rx + 4);
+      const ny = (t.y - GULI_RING.y) / (GULI_RING.ry + 4);
+      if (!t.out && (nx * nx + ny * ny) > 1) {
         t.out = true;
         guliOutCount += 1;
         knockedNow = true;
@@ -2704,64 +2875,74 @@
   }
 
   function renderGuliCanvas() {
+    if (!guliTargets.length) return;
     const w = guliCanvas.width;
     const h = guliCanvas.height;
     guliCtx.clearRect(0, 0, w, h);
 
-    // Tanah gelanggang kampung
-    guliCtx.fillStyle = '#854d0e';
-    guliCtx.fillRect(0, 0, w, h);
-    guliCtx.fillStyle = '#a16207';
-    guliCtx.fillRect(10, 10, w - 20, h - 20);
+    if (isImgReady(povSprites.guliBg)) {
+      guliCtx.imageSmoothingEnabled = false;
+      guliCtx.drawImage(povSprites.guliBg, 0, 0, w, h);
+    } else {
+      guliCtx.fillStyle = '#854d0e';
+      guliCtx.fillRect(0, 0, w, h);
+      guliCtx.fillStyle = '#a16207';
+      guliCtx.fillRect(10, 10, w - 20, h - 20);
+      guliCtx.strokeStyle = '#fef3c7';
+      guliCtx.lineWidth = 3;
+      guliCtx.beginPath();
+      guliCtx.ellipse(GULI_RING.x, GULI_RING.y, GULI_RING.rx, GULI_RING.ry, 0, 0, Math.PI * 2);
+      guliCtx.stroke();
+    }
 
-    // Bulatan sasaran kapur putih
+    // Penunjuk zon sasaran halus sejajar bulatan kapur putih
     guliCtx.save();
-    guliCtx.strokeStyle = '#fef3c7';
-    guliCtx.lineWidth = 3;
-    guliCtx.setLineDash([7, 5]);
+    guliCtx.strokeStyle = 'rgba(254, 243, 199, 0.32)';
+    guliCtx.lineWidth = 1.5;
+    guliCtx.setLineDash([5, 5]);
     guliCtx.beginPath();
-    guliCtx.arc(GULI_RING.x, GULI_RING.y, GULI_RING.r, 0, Math.PI * 2);
+    guliCtx.ellipse(GULI_RING.x, GULI_RING.y, GULI_RING.rx, GULI_RING.ry, 0, 0, Math.PI * 2);
     guliCtx.stroke();
     guliCtx.restore();
 
-    // Garisan bidik sebelum melontar
+    // Garisan panduan bidikan sebelum melontar
     if (!guliShooter.moving && guliShotsLeft > 0 && guliOutCount < guliTargets.length) {
       const rad = (guliAngleDeg - 90) * (Math.PI / 180);
       guliCtx.save();
-      guliCtx.strokeStyle = 'rgba(250, 204, 21, 0.75)';
+      guliCtx.strokeStyle = 'rgba(250, 204, 21, 0.85)';
       guliCtx.lineWidth = 2.5;
-      guliCtx.setLineDash([5, 5]);
+      guliCtx.setLineDash([6, 4]);
       guliCtx.beginPath();
       guliCtx.moveTo(guliShooter.x, guliShooter.y);
-      guliCtx.lineTo(guliShooter.x + Math.cos(rad) * 85, guliShooter.y + Math.sin(rad) * 85);
+      guliCtx.lineTo(guliShooter.x + Math.cos(rad) * 95, guliShooter.y + Math.sin(rad) * 95);
       guliCtx.stroke();
       guliCtx.restore();
     }
 
-    // Lukis guli sasaran
+    // Lukis guli sasaran menggunakan sprite guli_marbles.png + bayang lembut
     guliTargets.forEach((t) => {
       if (t.out) return;
-      guliCtx.fillStyle = t.color;
+      guliCtx.fillStyle = 'rgba(15, 23, 42, 0.36)';
       guliCtx.beginPath();
-      guliCtx.arc(t.x, t.y, t.r, 0, Math.PI * 2);
+      guliCtx.ellipse(t.x, t.y + t.r * 0.72, t.r * 0.9, t.r * 0.42, 0, 0, Math.PI * 2);
       guliCtx.fill();
-      guliCtx.strokeStyle = '#0f172a';
-      guliCtx.lineWidth = 2;
-      guliCtx.stroke();
-      guliCtx.fillStyle = 'rgba(255,255,255,0.65)';
-      guliCtx.beginPath();
-      guliCtx.arc(t.x - 3, t.y - 3, 2.5, 0, Math.PI * 2);
-      guliCtx.fill();
+      drawMarbleSprite(guliCtx, t.spriteIdx, t.x, t.y, t.r * 2.25);
     });
 
-    // Lukis guli induk pemain
-    guliCtx.fillStyle = '#ffffff';
+    // Lukis guli induk pemain (guli putih kristal #4) + halo bidik
+    guliCtx.fillStyle = 'rgba(15, 23, 42, 0.42)';
     guliCtx.beginPath();
-    guliCtx.arc(guliShooter.x, guliShooter.y, guliShooter.r, 0, Math.PI * 2);
+    guliCtx.ellipse(guliShooter.x, guliShooter.y + guliShooter.r * 0.75, guliShooter.r, guliShooter.r * 0.46, 0, 0, Math.PI * 2);
     guliCtx.fill();
-    guliCtx.strokeStyle = '#2563eb';
-    guliCtx.lineWidth = 2.5;
+
+    guliCtx.save();
+    guliCtx.strokeStyle = 'rgba(250, 204, 21, 0.8)';
+    guliCtx.lineWidth = 2;
+    guliCtx.beginPath();
+    guliCtx.arc(guliShooter.x, guliShooter.y, guliShooter.r + 3, 0, Math.PI * 2);
     guliCtx.stroke();
+    guliCtx.restore();
+    drawMarbleSprite(guliCtx, 4, guliShooter.x, guliShooter.y, guliShooter.r * 2.35);
   }
 
   function guliLoop() {
