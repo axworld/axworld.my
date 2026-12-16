@@ -163,7 +163,7 @@
     const pet = { x: 190, y: 960, phase: 0, facing: 1, moving: false };
     const camera = { x: 0, y: 0 };
 
-    // Keadaan rondaan santai 5 NPC hotspot + Tok Ketua (6 NPC hidup)
+    // Keadaan 6 NPC berdiri tetap di pos asal masing-masing
     const npcStates = {};
     HOTSPOTS.forEach((h, idx) => {
       if (!h.npc) return;
@@ -172,26 +172,19 @@
         baseY: h.y - 8,
         x: h.x,
         y: h.y - 8,
-        rx: h.id === 'field' ? 24 : 15,
-        ry: 5,
         phase: idx * 1.4,
-        speed: 0.72 + (idx % 3) * 0.14,
         facing: 1,
         moving: false
       };
     });
 
-    // Tok Ketua meronda santai di persimpangan kampung utara-tengah
+    // Tok Ketua berdiri tetap di persimpangan kampung utara-tengah
     const tokKetua = {
       id: 'tok_ketua',
       x: 845,
       y: 330,
-      minX: 730,
-      maxX: 980,
-      dir: 1,
       facing: 1,
-      moving: true,
-      speed: 36,
+      moving: false,
       walkPhase: 0
     };
 
@@ -528,39 +521,19 @@
         player.moving = false;
       }
 
-      // Pergerakan 6 NPC hidup (ronda santai & berpaling ke arah pemain bila berdekatan)
-      if (!modalOpen) {
-        const dTokPlayer = Math.hypot(player.x - tokKetua.x, player.y - tokKetua.y);
-        if (dTokPlayer <= 88) {
-          tokKetua.moving = false;
-          tokKetua.facing = player.x >= tokKetua.x ? 1 : -1;
-        } else {
-          tokKetua.moving = true;
-          tokKetua.x += tokKetua.dir * tokKetua.speed * dt;
-          tokKetua.walkPhase += dt * 6;
-          if (tokKetua.x >= tokKetua.maxX) { tokKetua.x = tokKetua.maxX; tokKetua.dir = -1; }
-          else if (tokKetua.x <= tokKetua.minX) { tokKetua.x = tokKetua.minX; tokKetua.dir = 1; }
-          tokKetua.facing = tokKetua.dir;
-        }
+      // Kesemua 6 NPC berdiri tetap di pos masing-masing & berpaling ke arah pemain bila berdekatan
+      const dTokPlayer = Math.hypot(player.x - tokKetua.x, player.y - tokKetua.y);
+      tokKetua.moving = false;
+      tokKetua.facing = dTokPlayer <= 110 ? (player.x >= tokKetua.x ? 1 : -1) : 1;
 
-        Object.keys(npcStates).forEach((id) => {
-          const ns = npcStates[id];
-          const dp = Math.hypot(player.x - ns.x, player.y - ns.y);
-          if (dp <= 85) {
-            ns.moving = false;
-            ns.facing = player.x >= ns.x ? 1 : -1;
-          } else {
-            ns.moving = true;
-            ns.phase += dt * ns.speed;
-            const prevX = ns.x;
-            ns.x = ns.baseX + Math.sin(ns.phase) * ns.rx;
-            ns.y = ns.baseY + Math.cos(ns.phase * 1.4) * ns.ry;
-            if (Math.abs(ns.x - prevX) > 0.01) {
-              ns.facing = ns.x >= prevX ? 1 : -1;
-            }
-          }
-        });
-      }
+      Object.keys(npcStates).forEach((id) => {
+        const ns = npcStates[id];
+        ns.x = ns.baseX;
+        ns.y = ns.baseY;
+        ns.moving = false;
+        const dp = Math.hypot(player.x - ns.x, player.y - ns.y);
+        ns.facing = dp <= 110 ? (player.x >= ns.x ? 1 : -1) : 1;
+      });
 
       flyingBirds.forEach((bird) => {
         bird.x += bird.vx * dt;
@@ -1563,7 +1536,7 @@
         const colIdx = moving ? Math.floor(walkPhase) % cols : 0;
         const drawH = 56;
         const drawW = Math.round(drawH * (cw / ch));
-        const breathe = moving ? 0 : Math.sin((nowSec || 0) * 2.6 + x * 0.05) * 0.018;
+        const breathe = Math.sin((nowSec || 0) * 2.4 + x * 0.05) * 0.015;
         drawSoftShadow(x, y + 15, 12, 5);
         ctx.save();
         ctx.translate(Math.round(x), Math.round(y + 15));
@@ -1584,16 +1557,13 @@
         return;
       }
       if (spr) {
-        const bob = moving ? Math.abs(Math.sin(walkPhase)) * -2.5 : 0;
-        const tilt = moving ? Math.sin(walkPhase) * 0.03 : 0;
-        const breathe = moving ? 0 : Math.sin((nowSec || 0) * 2.6 + x * 0.05) * 0.018;
+        const breathe = Math.sin((nowSec || 0) * 2.4 + x * 0.05) * 0.015;
         const drawH = 56;
         const drawW = Math.round(drawH * (spr.naturalWidth / spr.naturalHeight));
         drawSoftShadow(x, y + 15, 12, 5);
         ctx.save();
-        ctx.translate(Math.round(x), Math.round(y + 15 + bob));
+        ctx.translate(Math.round(x), Math.round(y + 15));
         if (facing < 0) ctx.scale(-1, 1);
-        if (tilt) ctx.rotate(tilt);
         ctx.scale(1, 1 + breathe);
         ctx.imageSmoothingEnabled = false;
         ctx.drawImage(spr, -Math.round(drawW / 2), -drawH, drawW, drawH);
@@ -1733,8 +1703,8 @@
         }
       });
 
-      // NPC Tok Ketua berjalan di tengah kampung
-      drawNpcSpriteOrFallback('npc_tok_ketua', tokKetua.x, tokKetua.y, tokKetua.facing, tokKetua.walkPhase, tokKetua.moving && !modalOpen, {
+      // NPC Tok Ketua berdiri tetap di pos tengah kampung
+      drawNpcSpriteOrFallback('npc_tok_ketua', tokKetua.x, tokKetua.y, tokKetua.facing, 0, false, {
         shirtColor: '#7c3aed',
         headwear: 'songkok',
         moustache: true,
