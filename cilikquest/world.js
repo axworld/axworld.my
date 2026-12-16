@@ -101,6 +101,9 @@
     ayam_sheet: 'assets/sprites/ayam_sheet.png',
     burung_terbang: 'assets/sprites/burung_terbang.png',
     burung_sheet: 'assets/sprites/burung_sheet.png',
+    lampu_kampung: 'assets/sprites/lampu_kampung.png',
+    bunga_hiasan: 'assets/sprites/bunga_hiasan.png',
+    kebun_plot: 'assets/sprites/kebun_plot.png',
     congkak_pov: 'assets/sprites/congkak_pov.png',
     guli_marbles: 'assets/sprites/guli_marbles.png',
     gelanggang_guli_pov: 'assets/sprites/gelanggang_guli_pov.png'
@@ -633,10 +636,19 @@
     }
 
     function drawWoodPlankStrip(x, y, w, h) {
-      pxBox(x, y, w, h, '#8a5a36', '#6b4423', 2);
+      pxBox(x, y, w, h, '#7c4d2b', '#4a2c16', 2);
+      let row = 0;
       for (let py = y + 3; py < y + h - 4; py += 10) {
-        pxRect(x + 3, py, w - 6, 7, '#a57148');
-        pxRect(x + 3, py, w - 6, 2, '#c48f60');
+        const plankTone = row % 2 === 0 ? '#a97449' : '#9b673e';
+        pxRect(x + 3, py, w - 6, 8, plankTone);
+        pxRect(x + 3, py, w - 6, 2, '#c89262');
+        pxRect(x + 3, py + 7, w - 6, 1, '#5e381d');
+        // Urat kayu & paku sudut papan
+        const grainOff = (row * 17) % Math.max(12, w - 26);
+        pxRect(x + 8 + grainOff, py + 3, 12, 1, '#7c4d2b');
+        pxRect(x + 5, py + 3, 2, 2, '#4a2c16');
+        pxRect(x + w - 8, py + 3, 2, 2, '#4a2c16');
+        row++;
       }
     }
 
@@ -692,11 +704,20 @@
       pxRect(rx - 8, ry - 2, 10, 4, '#cbd5e1');
     }
 
-    function drawWildFlowerClump(fx, fy, colA, colB) {
+    function drawWildFlowerClump(fx, fy, colA, colB, scaleH) {
+      const spr = getReadySprite('bunga_hiasan');
+      if (spr) {
+        const drawH = scaleH || 30;
+        const drawW = Math.round(drawH * (spr.naturalWidth / spr.naturalHeight));
+        drawSoftShadow(fx, fy + 4, Math.round(drawW * 0.4), 5);
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(spr, Math.round(fx - drawW / 2), Math.round(fy + 6 - drawH), drawW, drawH);
+        return;
+      }
       pxRect(fx - 10, fy - 2, 20, 6, '#22c55e');
-      pxRect(fx - 8, fy - 5, 5, 5, colA);
+      pxRect(fx - 8, fy - 5, 5, 5, colA || '#f43f5e');
       pxRect(fx - 6, fy - 3, 2, 2, '#fef08a');
-      pxRect(fx + 3, fy - 6, 5, 5, colB);
+      pxRect(fx + 3, fy - 6, 5, 5, colB || '#f6e8a6');
       pxRect(fx + 5, fy - 4, 2, 2, '#ffffff');
     }
 
@@ -947,33 +968,32 @@
     }
 
     function drawPixelTerrain(nowSec) {
-      // Padang rumput hijau hangat semula jadi ala Stardew Valley
+      // Padang rumput hijau hangat semula jadi dengan bilah rumput halus berselerak (tanpa tompok bujur)
       pxRect(0, 0, WORLD_W, WORLD_H, '#6ea854');
 
-      const startX = Math.max(0, Math.floor(camera.x / 120) * 120);
-      const startY = Math.max(0, Math.floor(camera.y / 120) * 120);
-      const endX = Math.min(WORLD_W, camera.x + canvas.width + 120);
-      const endY = Math.min(WORLD_H, camera.y + canvas.height + 120);
+      const startX = Math.max(0, Math.floor(camera.x / 72) * 72);
+      const startY = Math.max(0, Math.floor(camera.y / 72) * 72);
+      const endX = Math.min(WORLD_W, camera.x + canvas.width + 72);
+      const endY = Math.min(WORLD_H, camera.y + canvas.height + 72);
 
-      // Tompok rumput organik hangat & bunga padang lembut
-      for (let py = startY; py < endY; py += 120) {
-        for (let px = startX; px < endX; px += 120) {
-          const h = (px * 13 + py * 29) % 100;
-          ctx.save();
-          ctx.fillStyle = h < 35 ? '#649c4b' : (h < 70 ? '#78b25d' : '#5e9647');
-          ctx.beginPath();
-          ctx.ellipse(px + 48 + (h % 25), py + 44 + ((h * 3) % 28), 46, 28, 0.25, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.restore();
-
-          // Rumpun rumput 3 helai halus
-          const gx = px + 26 + ((h * 7) % 62);
-          const gy = py + 24 + ((h * 11) % 66);
-          pxRect(gx, gy, 3, 6, '#4b7f38');
-          pxRect(gx + 5, gy - 3, 3, 9, '#85bd68');
-          pxRect(gx + 10, gy + 1, 3, 5, '#4b7f38');
-          if (h % 5 === 0) {
-            pxRect(gx + 18, gy + 8, 4, 4, '#f6e8a6');
+      for (let py = startY; py < endY; py += 72) {
+        for (let px = startX; px < endX; px += 72) {
+          const seed = ((px * 73856093) ^ (py * 19349663)) >>> 0;
+          const h = seed % 100;
+          const gx = px + 10 + (seed % 48);
+          const gy = py + 12 + ((seed >> 6) % 48);
+          if (h < 72) {
+            // Bilah rumput halus 2-3 tona semula jadi
+            pxRect(gx, gy, 2, 5, '#4e8339');
+            pxRect(gx + 3, gy - 2, 2, 7, '#7ab65f');
+            pxRect(gx + 6, gy + 1, 2, 4, '#5c9445');
+          }
+          if (h % 9 === 0) {
+            // Semanggi / kelopak rumput halus kedua berselerak
+            const cx2 = px + 14 + ((seed >> 11) % 44);
+            const cy2 = py + 14 + ((seed >> 16) % 44);
+            pxRect(cx2, cy2, 2, 2, '#88c56b');
+            pxRect(cx2 + 3, cy2 + 1, 2, 2, '#5c9445');
           }
         }
       }
@@ -1054,36 +1074,83 @@
         }
       }
 
-      // Daun teratai & bunga teratai di atas lengkungan sungai
+      // Daun teratai bulat organik bertakik V & bunga teratai lembut
       const lotusXs = [195, 560, 795, 1185, 1410];
       lotusXs.forEach((lx, i) => {
-        const driftX = Math.round(Math.cos(nowSec * 1.1 + i * 1.5) * 3);
-        const ly = Math.round(riverCenterY(lx) + ((i % 2 === 0) ? -6 : 8));
-        const bob = Math.round(Math.sin(nowSec * 2 + i) * 2.5);
-        pxBox(lx + driftX - 11, ly + bob - 7, 22, 14, '#4d8a3f', '#2e5726', 1.5);
-        pxRect(lx + driftX - 3, ly + bob - 3, 6, 4, '#78b25d');
-        if (i % 2 === 0) {
-          pxBox(lx + driftX - 4, ly + bob - 8, 8, 6, '#f472b6', '#831843', 1);
+        const driftX = Math.cos(nowSec * 1.1 + i * 1.5) * 3;
+        const cx = lx + driftX;
+        const cy = riverCenterY(lx) + ((i % 2 === 0) ? -6 : 8) + Math.sin(nowSec * 2 + i) * 2.5;
+        const notchAng = (i % 2 === 0) ? 0.35 : 2.6;
+        ctx.save();
+        // Bayang teratai dalam air
+        ctx.fillStyle = 'rgba(20, 62, 74, 0.35)';
+        ctx.beginPath();
+        ctx.ellipse(cx + 1, cy + 3, 12, 8, 0, 0, Math.PI * 2);
+        ctx.fill();
+        // Daun bulat organik bertakik V
+        ctx.fillStyle = '#3f8a3c';
+        ctx.strokeStyle = '#235123';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, 11, notchAng + 0.32, notchAng + Math.PI * 2 - 0.32);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        // Urat daun halus
+        ctx.strokeStyle = '#75bf65';
+        ctx.lineWidth = 1;
+        for (let v = 1; v <= 3; v++) {
+          const va = notchAng + v * 1.45;
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.lineTo(cx + Math.cos(va) * 7, cy + Math.sin(va) * 5.5);
+          ctx.stroke();
         }
+        // Bunga teratai lembut berkelopak
+        if (i % 2 === 0) {
+          const fx = cx - 2;
+          const fy = cy - 4;
+          ctx.fillStyle = '#f472b6';
+          for (let p = 0; p < 5; p++) {
+            const pa = (p * Math.PI * 2) / 5 - Math.PI / 2;
+            ctx.beginPath();
+            ctx.ellipse(fx + Math.cos(pa) * 3.5, fy + Math.sin(pa) * 2.8, 3.2, 2.2, pa, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.fillStyle = '#fbcfe8';
+          ctx.beginPath(); ctx.arc(fx, fy, 3, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#facc15';
+          ctx.beginPath(); ctx.arc(fx, fy, 1.5, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.restore();
       });
 
-      // 2 Jambatan Papan Kayu ramping merentas tebing sungai berkelok
+      // 2 Jambatan Papan Kayu berurat dengan susur pemegang & tiang hangat serasi bangunan
       BRIDGES.forEach((b) => {
         const bTop = Math.min(riverTopAt(b.x), riverTopAt(b.x + b.w)) - 14;
         const bBot = Math.max(riverBotAt(b.x), riverBotAt(b.x + b.w)) + 14;
         const bH = bBot - bTop;
-        pxRect(b.x + 5, bTop + 14, b.w, bH - 22, 'rgba(15, 23, 42, 0.22)');
+        pxRect(b.x + 5, bTop + 14, b.w, bH - 22, 'rgba(15, 23, 42, 0.24)');
         drawWoodPlankStrip(b.x, bTop, b.w, bH);
-        pxBox(b.x - 2, bTop - 2, 8, bH + 4, '#6b4423', '#452812', 2);
-        pxBox(b.x + b.w - 6, bTop - 2, 8, bH + 4, '#6b4423', '#452812', 2);
-        pxRect(b.x, bTop, 5, 5, '#e8b954');
-        pxRect(b.x + b.w - 5, bTop, 5, 5, '#e8b954');
+        // Susur sisi & pemegang kayu hangat
+        pxBox(b.x - 3, bTop - 2, 9, bH + 4, '#8b5a34', '#452812', 2);
+        pxRect(b.x - 1, bTop, 3, bH, '#b87d4b');
+        pxBox(b.x + b.w - 6, bTop - 2, 9, bH + 4, '#8b5a34', '#452812', 2);
+        pxRect(b.x + b.w - 4, bTop, 3, bH, '#b87d4b');
+        // Tiang kepala jambatan atas, tengah & bawah
+        [bTop - 4, bTop + Math.round(bH * 0.5) - 4, bBot - 4].forEach((py) => {
+          pxBox(b.x - 5, py, 12, 10, '#a56d3f', '#452812', 1.5);
+          pxRect(b.x - 3, py + 1, 8, 3, '#eab308');
+          pxBox(b.x + b.w - 7, py, 12, 10, '#a56d3f', '#452812', 1.5);
+          pxRect(b.x + b.w - 5, py + 1, 8, 3, '#eab308');
+        });
       });
 
-      // Rumpun bunga liar & batu hiasan
+      // Rumpun bunga kampung (menggunakan bunga_hiasan.png) & batu hiasan
       const flowers = [[465, 255], [790, 250], [1075, 235], [1425, 275], [275, 675], [670, 745], [1495, 845]];
       flowers.forEach(([fx, fy], idx) => {
-        drawWildFlowerClump(fx, fy, idx % 2 === 0 ? '#f43f5e' : '#a855f7', '#f6e8a6');
+        drawWildFlowerClump(fx, fy, idx % 2 === 0 ? '#f43f5e' : '#a855f7', '#f6e8a6', 28);
       });
       const rocks = [[115, 425], [472, 462], [885, 445], [1495, 520], [92, 985]];
       rocks.forEach(([rx, ry]) => drawDecorativeRock(rx, ry));
@@ -1094,56 +1161,102 @@
       SIGNPOSTS.forEach((sp) => drawPixelSign(sp.x, sp.y, sp.text));
     }
 
-    function drawKebunMini(st) {
+    function drawOrganicPlant(px, py, stage, idx, nowSec) {
+      const sway = Math.sin((nowSec || 0) * 2.1 + idx * 1.1) * (1.2 + stage * 0.5);
+      const stemH = 10 + stage * 6.5;
+      const topX = px + sway;
+      const topY = py - stemH;
+
+      ctx.save();
+      // Bayang pokok di atas batas tanah
+      ctx.fillStyle = 'rgba(28, 17, 9, 0.35)';
+      ctx.beginPath();
+      ctx.ellipse(px, py + 2, 7 + stage * 1.2, 3, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Batang melengkung lembut
+      ctx.strokeStyle = '#15803d';
+      ctx.lineWidth = stage >= 3 ? 3 : 2.2;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(px, py);
+      ctx.quadraticCurveTo(px + sway * 0.3 - 2, py - stemH * 0.55, topX, topY);
+      ctx.stroke();
+
+      // Daun rimbun berbentuk titisan / bujur organik
+      const drawLeaf = (lx, ly, rx, ry, rot, fill) => {
+        ctx.save();
+        ctx.translate(lx, ly);
+        ctx.rotate(rot);
+        ctx.fillStyle = fill;
+        ctx.strokeStyle = '#14532d';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      };
+
+      const leafScale = 0.75 + stage * 0.16;
+      drawLeaf(px - 5 * leafScale, py - stemH * 0.45, 5.5 * leafScale, 2.8 * leafScale, -0.55, '#22c55e');
+      drawLeaf(px + 5 * leafScale, py - stemH * 0.55, 5.5 * leafScale, 2.8 * leafScale, 0.55, '#4ade80');
+      if (stage >= 2) {
+        drawLeaf(topX - 4 * leafScale, topY + 4, 5 * leafScale, 2.6 * leafScale, -0.35, '#16a34a');
+        drawLeaf(topX + 4 * leafScale, topY + 3, 5 * leafScale, 2.6 * leafScale, 0.35, '#22c55e');
+      }
+      if (stage >= 3) {
+        const petalCol = idx % 2 === 0 ? '#fb7185' : '#facc15';
+        for (let p = 0; p < 5; p++) {
+          const pa = (p * Math.PI * 2) / 5;
+          ctx.fillStyle = petalCol;
+          ctx.beginPath();
+          ctx.arc(topX + Math.cos(pa) * 3.5, topY + Math.sin(pa) * 3.5, 2.4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.fillStyle = '#fef08a';
+        ctx.beginPath();
+        ctx.arc(topX, topY, 1.8, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      if (stage >= 4) {
+        ctx.fillStyle = '#ef4444';
+        ctx.beginPath(); ctx.arc(px - 4, py - stemH * 0.35, 2.6, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(px + 5, py - stemH * 0.48, 2.6, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function drawKebunMini(st, nowSec) {
       const gx = 395;
       const gy = 790;
-      const gw = 235;
-      const gh = 155;
+      const gw = 238;
+      const plotSpr = getReadySprite('kebun_plot');
+      const gh = plotSpr ? Math.round(gw * (plotSpr.naturalHeight / plotSpr.naturalWidth)) : 164;
 
-      drawSoftShadow(gx + gw / 2, gy + gh + 4, gw / 2 - 4, 12);
-      pxRect(gx + 8, gy + 8, gw - 16, gh - 16, '#5c4033');
-
-      // Pagar kayu mengelilingi Kebun Mini (pintu masuk terbuka di bahagian kiri)
-      for (let fx = gx; fx <= gx + gw - 10; fx += 20) {
-        drawSoftShadow(fx + 5, gy + 10, 6, 3);
-        pxBox(fx, gy, 10, 16, '#b45309', '#451a03', 1.5);
-        if (fx < gx + 80 || fx > gx + 145) {
-          pxBox(fx, gy + gh - 16, 10, 16, '#b45309', '#451a03', 1.5);
-        }
-      }
-      pxRect(gx, gy + 5, gw, 4, '#d97706');
-      pxRect(gx, gy + gh - 10, 85, 4, '#d97706');
-      pxRect(gx + 150, gy + gh - 10, 100, 4, '#d97706');
-      for (let fy = gy + 20; fy <= gy + gh - 24; fy += 24) {
-        pxBox(gx, fy, 10, 16, '#b45309', '#451a03', 1.5);
-        pxBox(gx + gw - 10, fy, 10, 16, '#b45309', '#451a03', 1.5);
+      drawSoftShadow(gx + gw / 2, gy + gh, gw / 2 - 4, 12);
+      if (plotSpr) {
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(plotSpr, gx, gy, gw, gh);
+      } else {
+        pxRect(gx + 8, gy + 8, gw - 16, gh - 16, '#5c4033');
       }
 
       const waterCount = (st && st.gardenWaterCount) || 0;
       const stage = Math.min(4, waterCount);
 
-      for (let i = 0; i < 3; i++) {
-        const px = gx + 54 + i * 70;
-        const py = gy + 92;
+      // Lukis tumbuhan organik di atas 3 batas tanah pada kebun_plot.png
+      const rowYRatios = [0.35, 0.54, 0.73];
+      const colXRatios = [0.26, 0.50, 0.74];
+      rowYRatios.forEach((yr, rIdx) => {
+        colXRatios.forEach((xr, cIdx) => {
+          const px = gx + gw * xr;
+          const py = gy + gh * yr;
+          drawOrganicPlant(px, py, stage, rIdx * 3 + cIdx, nowSec);
+        });
+      });
 
-        pxBox(px - 22, py + 12, 44, 18, '#3e2723', '#0f172a', 2);
-        const stemH = 10 + stage * 11;
-        pxRect(px - 2, py + 12 - stemH, 4, stemH, '#4ade80');
-
-        const leafW = 8 + stage * 3;
-        pxBox(px - leafW - 2, py + 8 - Math.round(stemH * 0.65), leafW, 6, '#22c55e', '#0f172a', 1);
-        pxBox(px + 2, py + 8 - Math.round(stemH * 0.65), leafW, 6, '#22c55e', '#0f172a', 1);
-
-        if (stage >= 3) {
-          pxBox(px - 6, py + 4 - stemH, 12, 10, i === 1 ? '#facc15' : '#fb7185', '#0f172a', 1);
-        }
-        if (stage >= 4) {
-          pxRect(px - 8, py + 4 - Math.round(stemH * 0.4), 5, 5, '#ef4444');
-          pxRect(px + 4, py + 4 - Math.round(stemH * 0.4), 5, 5, '#ef4444');
-        }
-      }
-
-      pxBox(gx + 44, gy - 24, 162, 20, '#0f172a', '#14b8a6', 2);
+      pxBox(gx + 38, gy - 24, 162, 20, '#0f172a', '#14b8a6', 2);
       ctx.fillStyle = '#5eead4';
       ctx.font = '700 12px Fredoka, sans-serif';
       ctx.textAlign = 'center';
@@ -1348,10 +1461,7 @@
       if (decos.includes('deco_flowers')) {
         const beds = [[185, 315], [345, 315], [1175, 285], [1345, 285], [150, 910], [300, 910], [1195, 750], [1385, 750]];
         beds.forEach(([fx, fy]) => {
-          pxBox(fx - 16, fy - 6, 32, 12, '#15803d', '#0f172a', 1);
-          pxRect(fx - 12, fy - 4, 6, 6, '#f43f5e');
-          pxRect(fx - 2, fy - 2, 6, 6, '#facc15');
-          pxRect(fx + 8, fy - 4, 6, 6, '#c084fc');
+          drawWildFlowerClump(fx, fy, '#f43f5e', '#facc15', 34);
         });
       }
 
@@ -1403,8 +1513,36 @@
       }
     }
 
-    function drawStreetLamps(isLampLit) {
-      LAMP_POSTS.forEach((lp) => {
+    function drawStreetLamps(isLampLit, nowSec) {
+      const lampSpr = getReadySprite('lampu_kampung');
+      LAMP_POSTS.forEach((lp, idx) => {
+        if (lampSpr) {
+          const drawH = 74;
+          const drawW = Math.round(drawH * (lampSpr.naturalWidth / lampSpr.naturalHeight));
+          const drawX = Math.round(lp.x - drawW / 2);
+          const drawY = Math.round(lp.y + 4 - drawH);
+          drawSoftShadow(lp.x, lp.y + 4, 11, 4);
+          ctx.imageSmoothingEnabled = false;
+          ctx.drawImage(lampSpr, drawX, drawY, drawW, drawH);
+
+          if (isLampLit) {
+            const lanternX = lp.x;
+            const lanternY = drawY + Math.round(drawH * 0.28);
+            const flicker = 36 + Math.sin((nowSec || 0) * 7 + idx * 1.3) * 4;
+            ctx.save();
+            const grad = ctx.createRadialGradient(lanternX, lanternY, 3, lanternX, lanternY, flicker);
+            grad.addColorStop(0, 'rgba(254, 240, 138, 0.65)');
+            grad.addColorStop(0.45, 'rgba(251, 191, 36, 0.28)');
+            grad.addColorStop(1, 'rgba(251, 191, 36, 0)');
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.arc(lanternX, lanternY, flicker, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+          return;
+        }
+
         drawSoftShadow(lp.x, lp.y + 4, 7, 3);
         pxBox(lp.x - 3, lp.y - 36, 6, 38, '#334155', '#0f172a', 1);
         pxBox(lp.x - 6, lp.y - 44, 12, 10, isLampLit ? '#fef08a' : '#94a3b8', '#0f172a', 2);
@@ -1532,6 +1670,21 @@
         hall: 'npc_penjaga'
       };
 
+      // Tentukan 1 NPC paling hampir dengan pemain supaya dialog Senja tidak bertindih di atas bangunan
+      let closestNpcId = null;
+      let closestNpcDist = Infinity;
+      HOTSPOTS.forEach((h) => {
+        if (!h.npc) return;
+        const ns = npcStates[h.id];
+        const nx = ns ? ns.x : h.x;
+        const ny = ns ? ns.y : (h.y - 8);
+        const d = Math.hypot(player.x - nx, player.y - ny);
+        if (d < closestNpcDist) {
+          closestNpcDist = d;
+          closestNpcId = h.id;
+        }
+      });
+
       HOTSPOTS.forEach((h) => {
         const isNear = nearestInteractable && nearestInteractable.id === h.id;
         ctx.save();
@@ -1557,14 +1710,25 @@
             name: h.npc.name
           }, nowSec);
           if (showSenjaBubble) {
-            const msg = phase === 'senja' ? 'Sudah Senja, jom siap pulang!' : 'Sudah Malam, jom tidur di rumah!';
-            ctx.font = '700 10px Nunito, sans-serif';
-            const bw = Math.ceil(ctx.measureText(msg).width) + 14;
-            pxBox(nx - bw / 2, ny - 74, bw, 20, '#fef08a', '#0f172a', 2);
-            ctx.fillStyle = '#0f172a';
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.fillText(msg, nx, ny - 64);
+            const isActiveTalker = (h.id === closestNpcId && (closestNpcDist <= 95 || isNear));
+            if (isActiveTalker) {
+              const msg = phase === 'senja' ? 'Sudah Senja, jom siap pulang!' : 'Sudah Malam, jom tidur di rumah!';
+              ctx.font = '700 10px Nunito, sans-serif';
+              const bw = Math.ceil(ctx.measureText(msg).width) + 14;
+              pxBox(nx - bw / 2, ny - 74, bw, 20, '#fef08a', '#0f172a', 2);
+              ctx.fillStyle = '#0f172a';
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.fillText(msg, nx, ny - 64);
+            } else {
+              const bob = Math.sin(nowSec * 3.5 + nx * 0.04) > 0 ? -2 : 0;
+              pxBox(nx - 10, ny - 72 + bob, 20, 15, 'rgba(254, 240, 138, 0.92)', '#0f172a', 1.5);
+              ctx.fillStyle = '#0f172a';
+              ctx.font = '700 10px sans-serif';
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.fillText('💬', nx, ny - 64.5 + bob);
+            }
           }
         }
       });
@@ -1671,7 +1835,7 @@
       ctx.translate(-Math.round(camera.x), -Math.round(camera.y));
 
       drawPixelTerrain(nowSec);
-      drawKebunMini(st);
+      drawKebunMini(st, nowSec);
       drawDecorations(st, isLampLit, nowSec);
       drawPixelBuildings(isLampLit, nowSec);
       drawChickens(nowSec);
@@ -1718,7 +1882,7 @@
           st.avatar || {}
         );
       }
-      drawStreetLamps(isLampLit);
+      drawStreetLamps(isLampLit, nowSec);
       drawFlyingBirds(nowSec);
       drawAtmosphereAndFireflies(phase, nowSec);
 
