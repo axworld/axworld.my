@@ -3,6 +3,13 @@
 
   const QARI_CDN = 'https://cdn.islamic.network/quran/audio/128/ar.alafasy/';
 
+  const BISMILLAH = {
+    globalId: 1,
+    ar: 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ',
+    rumi: 'Bismillāhir-raḥmānir-raḥīm',
+    ms: 'Dengan nama Allah, Yang Maha Pemurah, lagi Maha Mengasihani.'
+  };
+
   const SURAHS = [
     {
       id: 'fatihah',
@@ -903,6 +910,7 @@
 
   global.CQData = {
     QARI_CDN,
+    BISMILLAH,
     SURAHS,
     DOAS,
     WUDUK_STEPS,

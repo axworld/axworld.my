@@ -32,7 +32,7 @@
     { x: 1098, y: 278, text: 'Surau 🕌' },
     { x: 358, y: 792, text: 'Rumah 🏠' },
     { x: 702, y: 818, text: 'Padang 🏃' },
-    { x: 896, y: 642, text: 'Warisan 🎲' },
+    { x: 836, y: 622, text: 'Warisan 🎲' },
     { x: 1168, y: 772, text: 'Sekolah 🏫' }
   ];
 
@@ -44,12 +44,20 @@
   ];
 
   const LAMP_POSTS = [
-    { x: 325, y: 368 },
-    { x: 760, y: 362 },
+    { x: 318, y: 342 },
+    { x: 760, y: 378 },
     { x: 1052, y: 368 },
     { x: 432, y: 708 },
     { x: 722, y: 942 },
     { x: 1472, y: 758 }
+  ];
+
+  const TREE_SPOTS = [
+    [66, 94, 'palm'], [112, 118, 'bush'], [442, 115, 'rambutan'], [825, 108, 'palm'],
+    [1062, 128, 'rambutan'], [1418, 118, 'rambutan'], [1478, 185, 'palm'], [1528, 132, 'bush'],
+    [72, 385, 'rambutan'], [185, 482, 'palm'], [755, 588, 'palm'], [1530, 392, 'palm'],
+    [66, 705, 'palm'], [102, 650, 'bush'], [365, 995, 'palm'], [465, 1020, 'rambutan'],
+    [960, 1025, 'palm'], [1220, 1005, 'rambutan'], [1522, 655, 'bush'], [1515, 995, 'rambutan']
   ];
 
   const PELITA_SPOTS = [
@@ -69,11 +77,17 @@
     player_girl_sheet: 'assets/sprites/player_girl_sheet.png',
     pets_sheet: 'assets/sprites/pets_sheet.png',
     npc_ustazah: 'assets/sprites/npc_ustazah.png',
+    npc_ustazah_sheet: 'assets/sprites/npc_ustazah_sheet.png',
     npc_cikgu: 'assets/sprites/npc_cikgu.png',
+    npc_cikgu_sheet: 'assets/sprites/npc_cikgu_sheet.png',
     npc_jurulatih: 'assets/sprites/npc_jurulatih.png',
+    npc_jurulatih_sheet: 'assets/sprites/npc_jurulatih_sheet.png',
     npc_tok_ketua: 'assets/sprites/npc_tok_ketua.png',
+    npc_tok_ketua_sheet: 'assets/sprites/npc_tok_ketua_sheet.png',
     npc_pak_long: 'assets/sprites/npc_pak_long.png',
+    npc_pak_long_sheet: 'assets/sprites/npc_pak_long_sheet.png',
     npc_penjaga: 'assets/sprites/npc_penjaga.png',
+    npc_penjaga_sheet: 'assets/sprites/npc_penjaga_sheet.png',
     home: 'assets/sprites/rumah.png',
     surau: 'assets/sprites/surau.png',
     school: 'assets/sprites/sekolah.png',
@@ -84,7 +98,9 @@
     pokok_kelapa: 'assets/sprites/pokok_kelapa.png',
     pokok_rambutan: 'assets/sprites/pokok_rambutan.png',
     ayam: 'assets/sprites/ayam.png',
+    ayam_sheet: 'assets/sprites/ayam_sheet.png',
     burung_terbang: 'assets/sprites/burung_terbang.png',
+    burung_sheet: 'assets/sprites/burung_sheet.png',
     congkak_pov: 'assets/sprites/congkak_pov.png',
     guli_marbles: 'assets/sprites/guli_marbles.png',
     gelanggang_guli_pov: 'assets/sprites/gelanggang_guli_pov.png'
@@ -258,6 +274,46 @@
           nx - radius < b.x + b.w - 14 &&
           ny + radius > footTop &&
           ny - radius < b.y + b.h - 6
+        ) {
+          return true;
+        }
+      }
+
+      // Perlanggaran pangkal batang pokok
+      for (let i = 0; i < TREE_SPOTS.length; i++) {
+        const tx = TREE_SPOTS[i][0];
+        const ty = TREE_SPOTS[i][1];
+        if (
+          nx + radius > tx - 11 &&
+          nx - radius < tx + 11 &&
+          ny + radius > ty + 20 &&
+          ny - radius < ty + 38
+        ) {
+          return true;
+        }
+      }
+
+      // Perlanggaran tiang papan tanda
+      for (let i = 0; i < SIGNPOSTS.length; i++) {
+        const sp = SIGNPOSTS[i];
+        if (
+          nx + radius > sp.x - 10 &&
+          nx - radius < sp.x + 10 &&
+          ny + radius > sp.y - 4 &&
+          ny - radius < sp.y + 16
+        ) {
+          return true;
+        }
+      }
+
+      // Perlanggaran tapak tiang lampu
+      for (let i = 0; i < LAMP_POSTS.length; i++) {
+        const lp = LAMP_POSTS[i];
+        if (
+          nx + radius > lp.x - 9 &&
+          nx - radius < lp.x + 9 &&
+          ny + radius > lp.y - 8 &&
+          ny - radius < lp.y + 6
         ) {
           return true;
         }
@@ -758,6 +814,7 @@
     }
 
     function drawChickens(nowSec) {
+      const ayamSheet = getReadySprite('ayam_sheet');
       const ayamSpr = getReadySprite('ayam');
       chickens.forEach((ch) => {
         const ax = ch.cx + Math.cos(nowSec * ch.speed + ch.phase) * ch.rX;
@@ -766,6 +823,23 @@
         const peckWave = Math.sin(nowSec * 5.5 + ch.phase);
         const peckRot = peckWave > 0.72 ? -0.18 : 0;
         const peckDrop = peckWave > 0.72 ? 2 : 0;
+
+        if (ayamSheet) {
+          const cols = 4;
+          const cw = ayamSheet.naturalWidth / cols;
+          const chH = ayamSheet.naturalHeight;
+          const colIdx = Math.floor(nowSec * 6 + ch.phase * 2) % cols;
+          const drawH = ch.kind === 'hen' ? 28 : 19;
+          const drawW = Math.round(drawH * (cw / chH));
+          drawSoftShadow(ax, ay + 6, ch.kind === 'hen' ? 9 : 6, 4);
+          ctx.save();
+          ctx.translate(Math.round(ax), Math.round(ay + 5));
+          if (dir > 0) ctx.scale(-1, 1);
+          ctx.imageSmoothingEnabled = false;
+          ctx.drawImage(ayamSheet, colIdx * cw, 0, cw, chH, -Math.round(drawW / 2), -drawH, drawW, drawH);
+          ctx.restore();
+          return;
+        }
 
         if (ayamSpr) {
           const drawH = ch.kind === 'hen' ? 28 : 19;
@@ -903,12 +977,12 @@
         }
       }
 
-      // Laluan batu susun (cobblestone) berliku menyambungkan kawasan utama & jambatan ramping
+      // Laluan batu susun (cobblestone) berliku mengelilingi Gelanggang Warisan (tidak melintas di bawah bangunan)
       drawCurvedCobblePath([[262, 324], [404, 345], [615, 335], [845, 330], [1025, 325], [1246, 324]], 50);
       drawCurvedCobblePath([[630, 335], [632, 548]], 42);
       drawCurvedCobblePath([[404, 345], [404, 515], [404, 725], [218, 926]], 48);
       drawCurvedCobblePath([[218, 926], [375, 955], [515, 945], [735, 910], [925, 895], [1165, 815], [1318, 760]], 48);
-      drawCurvedCobblePath([[1025, 325], [1025, 530], [1172, 695], [1318, 760]], 46);
+      drawCurvedCobblePath([[1025, 325], [1025, 512], [905, 526], [886, 628], [924, 738], [1045, 742], [1195, 755], [1318, 760]], 44);
 
       // Padang Cergas (rumput hijau lembut berlapis tanpa kotak putih besar di bawah Jurulatih)
       drawSoftShadow(925, 864, 174, 110);
@@ -930,32 +1004,53 @@
       ctx.stroke();
       ctx.restore();
 
-      // Sungai berkelok (meandering river) dengan tebing pasir hangat beralun
-      const segW = 14;
-      for (let x = 0; x < WORLD_W; x += segW) {
+      // Sungai berkelok (meandering river) dengan aliran air piksel bergerak berterusan & pantulan berkilau
+      const segW = 8;
+      const wavePhase = nowSec * 28;
+      const glintPhase = nowSec * 3.6;
+      const viewX0 = Math.max(0, Math.floor(camera.x / segW) * segW - 16);
+      const viewX1 = Math.min(WORLD_W, Math.ceil((camera.x + canvas.width) / segW) * segW + 16);
+      for (let x = viewX0; x < viewX1; x += segW) {
         const top = Math.round(riverTopAt(x));
         const bot = Math.round(riverBotAt(x));
+        const waterH = bot - top;
+        const mid = top + Math.round(waterH * 0.5);
+
+        // Tebing pasir hangat & sempadan tanah
         pxRect(x, top - 11, segW, 13, '#d9be8c');
         pxRect(x, top - 13, segW, 4, '#9a7d52');
         pxRect(x, bot - 2, segW, 13, '#d9be8c');
         pxRect(x, bot + 9, segW, 4, '#9a7d52');
-        pxRect(x, top, segW, bot - top, '#3b8ea5');
-        pxRect(x, top, segW, 8, '#2f778c');
-        pxRect(x, bot - 7, segW, 7, '#2f778c');
-      }
 
-      // Riak air beranimasi lembut mengikut lengkungan sungai (2 lapisan aliran)
-      const shift = Math.floor(nowSec * 24) % 48;
-      const shift2 = Math.floor(nowSec * 36) % 64;
-      for (let wx = -64; wx < WORLD_W + 64; wx += 52) {
-        const sx = wx + shift;
-        const cy = Math.round(riverCenterY(sx));
-        pxRect(sx, cy - 12, 16, 4, '#8ecae6');
-        pxRect(sx + 18, cy - 16, 6, 4, '#cae9f5');
-        pxRect(sx + 10, cy + 14, 18, 4, '#8ecae6');
-        const sx2 = wx + shift2;
-        const cy2 = Math.round(riverCenterY(sx2));
-        pxRect(sx2 + 4, cy2 + 2, 12, 3, 'rgba(224, 242, 254, 0.72)');
+        // Asas air sungai dalam
+        pxRect(x, top, segW, waterH, '#327e96');
+        pxRect(x, top, segW, 7, '#27657a');
+        pxRect(x, bot - 7, segW, 7, '#27657a');
+
+        // Gelombang piksel arus air mengalir berterusan dari kiri ke kanan
+        const flowOffA = Math.round(Math.sin((x - wavePhase) * 0.055) * 6);
+        const flowOffB = Math.round(Math.cos((x - wavePhase * 1.35) * 0.07) * 5);
+        pxRect(x, mid - 16 + flowOffA, segW, 6, '#3f95af');
+        pxRect(x, mid + 6 + flowOffB, segW, 6, '#48a4bf');
+
+        // Puncak ombak piksel beralun berterusan (#8ecae6 & #bae6fd)
+        if (((Math.floor((x - wavePhase) / segW)) % 5 + 5) % 5 < 3) {
+          pxRect(x, top + 14 + flowOffA, segW, 3, '#8ecae6');
+        }
+        if (((Math.floor((x - wavePhase * 1.4) / segW)) % 6 + 6) % 6 < 3) {
+          pxRect(x, mid + flowOffB, segW, 3, '#bae6fd');
+        }
+        if (((Math.floor((x - wavePhase * 0.9) / segW)) % 7 + 7) % 7 < 3) {
+          pxRect(x, bot - 16 - flowOffA, segW, 3, '#7cc0d8');
+        }
+
+        // Pantulan air berkilau piksel mengikut fasa masa
+        const glint = Math.sin(x * 0.13 - glintPhase);
+        if (glint > 0.92) {
+          pxRect(x + 2, mid - 8 + flowOffA, 4, 3, '#ffffff');
+        } else if (glint < -0.9) {
+          pxRect(x + 1, mid + 10 + flowOffB, 5, 3, '#e0f2fe');
+        }
       }
 
       // Daun teratai & bunga teratai di atas lengkungan sungai
@@ -993,14 +1088,7 @@
       rocks.forEach(([rx, ry]) => drawDecorativeRock(rx, ry));
 
       // Kepelbagaian pokok: kelapa tepi sungai/rumah, rambutan kawasan kampung, & pokok rimbun sempadan
-      const treeSpots = [
-        [66, 94, 'palm'], [112, 118, 'bush'], [442, 115, 'rambutan'], [825, 108, 'palm'],
-        [1062, 128, 'rambutan'], [1418, 118, 'rambutan'], [1478, 185, 'palm'], [1528, 132, 'bush'],
-        [72, 385, 'rambutan'], [185, 482, 'palm'], [755, 588, 'palm'], [1530, 392, 'palm'],
-        [66, 705, 'palm'], [102, 650, 'bush'], [365, 995, 'palm'], [465, 1020, 'rambutan'],
-        [960, 1025, 'palm'], [1220, 1005, 'rambutan'], [1522, 655, 'bush'], [1515, 995, 'rambutan']
-      ];
-      treeSpots.forEach(([tx, ty, kind], idx) => drawTreeSpriteOrFallback(tx, ty, kind, nowSec, idx));
+      TREE_SPOTS.forEach(([tx, ty, kind], idx) => drawTreeSpriteOrFallback(tx, ty, kind, nowSec, idx));
 
       SIGNPOSTS.forEach((sp) => drawPixelSign(sp.x, sp.y, sp.text));
     }
@@ -1327,7 +1415,35 @@
     }
 
     function drawNpcSpriteOrFallback(spriteKey, x, y, facing, walkPhase, moving, cfg, nowSec) {
-      const spr = spriteKey ? getReadySprite(spriteKey) : null;
+      const sheet = spriteKey ? getReadySprite(`${spriteKey}_sheet`) : null;
+      const spr = !sheet && spriteKey ? getReadySprite(spriteKey) : null;
+      if (sheet) {
+        const cols = 4;
+        const cw = sheet.naturalWidth / cols;
+        const ch = sheet.naturalHeight;
+        const colIdx = moving ? Math.floor(walkPhase) % cols : 0;
+        const drawH = 56;
+        const drawW = Math.round(drawH * (cw / ch));
+        const breathe = moving ? 0 : Math.sin((nowSec || 0) * 2.6 + x * 0.05) * 0.018;
+        drawSoftShadow(x, y + 15, 12, 5);
+        ctx.save();
+        ctx.translate(Math.round(x), Math.round(y + 15));
+        if (facing < 0) ctx.scale(-1, 1);
+        ctx.scale(1, 1 + breathe);
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(sheet, colIdx * cw, 0, cw, ch, -Math.round(drawW / 2), -drawH, drawW, drawH);
+        ctx.restore();
+        if (cfg && cfg.name) {
+          ctx.font = '700 11px Fredoka, sans-serif';
+          const tw = Math.ceil(ctx.measureText(cfg.name).width) + 14;
+          pxBox(x - tw / 2, y - 56, tw, 16, 'rgba(15, 23, 42, 0.9)', '#14b8a6', 1.5);
+          ctx.fillStyle = '#facc15';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(cfg.name, x, y - 48);
+        }
+        return;
+      }
       if (spr) {
         const bob = moving ? Math.abs(Math.sin(walkPhase)) * -2.5 : 0;
         const tilt = moving ? Math.sin(walkPhase) * 0.03 : 0;
@@ -1358,11 +1474,28 @@
     }
 
     function drawFlyingBirds(nowSec) {
+      const birdSheet = getReadySprite('burung_sheet');
       const birdSpr = getReadySprite('burung_terbang');
       flyingBirds.forEach((b) => {
         const by = b.y + Math.sin(nowSec * 2.2 + b.phase) * b.amp;
         const dir = b.vx >= 0 ? 1 : -1;
         drawSoftShadow(b.x, by + 44, Math.round(9 * b.scale), 3);
+
+        if (birdSheet) {
+          const cols = 4;
+          const cw = birdSheet.naturalWidth / cols;
+          const ch = birdSheet.naturalHeight;
+          const colIdx = Math.floor(nowSec * 9 + b.phase * 2) % cols;
+          const drawH = Math.round(28 * b.scale);
+          const drawW = Math.round(drawH * (cw / ch));
+          ctx.save();
+          ctx.translate(Math.round(b.x), Math.round(by));
+          if (dir < 0) ctx.scale(-1, 1);
+          ctx.imageSmoothingEnabled = false;
+          ctx.drawImage(birdSheet, colIdx * cw, 0, cw, ch, -Math.round(drawW / 2), -Math.round(drawH / 2), drawW, drawH);
+          ctx.restore();
+          return;
+        }
 
         if (birdSpr) {
           const drawH = Math.round(28 * b.scale);

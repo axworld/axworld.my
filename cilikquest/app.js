@@ -1147,6 +1147,54 @@
     const listWrap = document.getElementById('surauAyahList');
     listWrap.innerHTML = '';
 
+    // Papar pembuka Bismillah di bahagian atas untuk semua Surah selain Al-Fatihah
+    if (surah.id !== 'fatihah' && Data.BISMILLAH) {
+      const bCard = document.createElement('div');
+      bCard.className = 'ayah-card';
+      bCard.dataset.gid = String(Data.BISMILLAH.globalId);
+
+      const bTop = document.createElement('div');
+      bTop.className = 'ayah-top';
+
+      const bTag = document.createElement('span');
+      bTag.className = 'zone-chip';
+      bTag.textContent = `${surah.title} • Pembuka (Bismillah)`;
+
+      const bPlayBtn = document.createElement('button');
+      bPlayBtn.type = 'button';
+      bPlayBtn.className = 'btn btn-blue btn-sm';
+      bPlayBtn.textContent = '🔊 Dengar Bismillah';
+      bPlayBtn.addEventListener('click', () => {
+        playQueue = [];
+        queuePos = 0;
+        ayahRepeatLeft = repeat3Enabled ? 3 : 1;
+        playAyahGlobalId(Data.BISMILLAH.globalId);
+      });
+
+      bTop.appendChild(bTag);
+      bTop.appendChild(bPlayBtn);
+
+      const bAr = document.createElement('div');
+      bAr.className = 'ayah-ar';
+      bAr.setAttribute('dir', 'rtl');
+      bAr.setAttribute('lang', 'ar');
+      bAr.textContent = Data.BISMILLAH.ar;
+
+      const bRumi = document.createElement('div');
+      bRumi.className = 'ayah-rumi';
+      bRumi.textContent = Data.BISMILLAH.rumi;
+
+      const bMs = document.createElement('div');
+      bMs.className = 'ayah-ms';
+      bMs.textContent = Data.BISMILLAH.ms;
+
+      bCard.appendChild(bTop);
+      bCard.appendChild(bAr);
+      bCard.appendChild(bRumi);
+      bCard.appendChild(bMs);
+      listWrap.appendChild(bCard);
+    }
+
     surah.ayat.forEach((a) => {
       const card = document.createElement('div');
       card.className = 'ayah-card';
@@ -1209,6 +1257,15 @@
       title.style.color = '#facc15';
       title.textContent = d.title;
 
+      const bismillahEl = document.createElement('div');
+      bismillahEl.className = 'ayah-ar';
+      bismillahEl.setAttribute('dir', 'rtl');
+      bismillahEl.setAttribute('lang', 'ar');
+      bismillahEl.style.fontSize = '1.25rem';
+      bismillahEl.style.color = '#fde047';
+      bismillahEl.style.marginBottom = '4px';
+      bismillahEl.textContent = Data.BISMILLAH ? Data.BISMILLAH.ar : 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ';
+
       const ar = document.createElement('div');
       ar.className = 'ayah-ar';
       ar.setAttribute('dir', 'rtl');
@@ -1240,6 +1297,7 @@
       });
 
       card.appendChild(title);
+      card.appendChild(bismillahEl);
       card.appendChild(ar);
       card.appendChild(rumi);
       card.appendChild(ms);
@@ -1297,7 +1355,10 @@
 
   document.getElementById('btnSurauPlayAll').addEventListener('click', () => {
     const surah = Data.SURAHS[currentSurahIdx];
-    playQueue = surah.ayat.map((a) => a.globalId);
+    const ayatIds = surah.ayat.map((a) => a.globalId);
+    playQueue = (surah.id !== 'fatihah' && Data.BISMILLAH)
+      ? [Data.BISMILLAH.globalId].concat(ayatIds)
+      : ayatIds;
     queuePos = 0;
     ayahRepeatLeft = repeat3Enabled ? 3 : 1;
     playAyahGlobalId(playQueue[0]);
