@@ -271,12 +271,13 @@
   // KITARAN MASA 1 HARI = 20 MINIT (PAGI, PETANG, SENJA, MALAM)
   // ===================================================================
   let sessionRemainingSec = (state.screenTimeLimitMins || 20) * 60;
+  let gameDayElapsedSec = 0;
   let timerPaused = false;
   let timeoutShown = false;
 
   function getDayPhaseInfo() {
     const total = Math.max(60, (state.screenTimeLimitMins || 20) * 60);
-    const elapsedRatio = Math.max(0, Math.min(1, 1 - sessionRemainingSec / total));
+    const elapsedRatio = Math.max(0, Math.min(1, gameDayElapsedSec / total));
     if (elapsedRatio < 0.30) return { key: 'pagi', icon: '🌅', label: 'Pagi' };
     if (elapsedRatio < 0.70) return { key: 'petang', icon: '☀️', label: 'Petang' };
     if (elapsedRatio < 0.90) return { key: 'senja', icon: '🌇', label: 'Senja' };
@@ -314,6 +315,7 @@
 
     if (sessionRemainingSec > 0) {
       sessionRemainingSec -= 1;
+      gameDayElapsedSec += 1;
       updateHud();
       if (sessionRemainingSec <= 0 && !timeoutShown) {
         timeoutShown = true;
@@ -349,6 +351,7 @@
     playPop();
     closeModal('restOverlay');
     sessionRemainingSec = (state.screenTimeLimitMins || 20) * 60;
+    gameDayElapsedSec = 0;
     timeoutShown = false;
     timerPaused = false;
     updateHud();
@@ -362,6 +365,7 @@
       err.classList.add('hidden');
       closeModal('hardLockModal');
       sessionRemainingSec = (state.screenTimeLimitMins || 20) * 60;
+      gameDayElapsedSec = 0;
       timeoutShown = false;
       timerPaused = false;
       updateHud();
@@ -1737,14 +1741,12 @@
     state.recycledLitter = [];
     state.studiedNatureToday = [];
     state.dailyMetrics = defaultDailyMetrics();
-    sessionRemainingSec = (state.screenTimeLimitMins || 20) * 60;
-    timeoutShown = false;
-    timerPaused = false;
+    gameDayElapsedSec = 0;
     grantXp(15);
     const fb = document.getElementById('homeSleepFeedback');
     fb.classList.remove('hidden');
     fb.classList.add('is-success');
-    fb.textContent = `🌞 Selamat Pagi! Hari ${state.gameDay} bermula dengan +15 XP Bonus Tidur Awal!`;
+    fb.textContent = `🌞 Selamat Pagi! Hari ${state.gameDay} bermula dengan +15 XP Bonus Tidur Awal! (Baki masa skrin: ${formatMmSs(sessionRemainingSec)})`;
     updateHud();
   });
   document.getElementById('btnCloseHomeSleep').addEventListener('click', () => { playPop(); closeModal('homeSleepModal'); });
@@ -2108,6 +2110,7 @@
   document.getElementById('btnParentResetTimer').addEventListener('click', () => {
     playPop();
     sessionRemainingSec = (state.screenTimeLimitMins || 20) * 60;
+    gameDayElapsedSec = 0;
     timeoutShown = false;
     timerPaused = false;
     updateHud();
@@ -2176,6 +2179,7 @@
       state.avatarCreated = true;
       saveState();
       sessionRemainingSec = (state.screenTimeLimitMins || 20) * 60;
+      gameDayElapsedSec = 0;
       timeoutShown = false;
       updateHud();
       renderParentDashboard();
@@ -2194,6 +2198,7 @@
     localStorage.removeItem(STORAGE_KEY);
     state = createDefaultState();
     sessionRemainingSec = 20 * 60;
+    gameDayElapsedSec = 0;
     timeoutShown = false;
     closeModal('parentModal');
     if (worldEngine) worldEngine.resetPlayerToHome();
