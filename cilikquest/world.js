@@ -834,7 +834,8 @@
           drawSoftShadow(ax, ay + 6, ch.kind === 'hen' ? 9 : 6, 4);
           ctx.save();
           ctx.translate(Math.round(ax), Math.round(ay + 5));
-          if (dir > 0) ctx.scale(-1, 1);
+          // ayam_sheet.png menghadap KANAN secara semula jadi; flip apabila bergerak ke kiri
+          if (dir < 0) ctx.scale(-1, 1);
           ctx.imageSmoothingEnabled = false;
           ctx.drawImage(ayamSheet, colIdx * cw, 0, cw, chH, -Math.round(drawW / 2), -drawH, drawW, drawH);
           ctx.restore();
