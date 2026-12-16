@@ -6,15 +6,15 @@
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="description" content="CilikQuest v2.8.2 — Kampung Ilmu (2D Open World): Kembara Ilmu, Al-Quran &amp; Minda Cergas." />
-  <title>CilikQuest v2.8.2 — Kampung Ilmu</title>
+  <meta name="description" content="CilikQuest v3.0 — Kampung Ilmu (2D Open World): Kembara Ilmu, Al-Quran &amp; Minda Cergas." />
+  <title>CilikQuest v3.0 — Kampung Ilmu</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" href="icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="icon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=2.8.2" />
+  <link rel="stylesheet" href="style.css?v=3.0" />
 </head>
 <body>
   <!-- Notis Koleksi Trofi -->
@@ -35,7 +35,7 @@
         <div class="hud-identity">
           <div class="hud-title-line">
             <span class="hud-app-name">CilikQuest</span>
-            <span class="hud-ver-tag">v2.8.2</span>
+            <span class="hud-ver-tag">v3.0</span>
           </div>
           <div id="hudPlayerXp" class="hud-sub-xp">Juara Cilik • 0 XP • Tahap 1</div>
         </div>
@@ -61,6 +61,8 @@
         <span>🏆</span>
         <span class="hide-md">Trofi</span>
       </button>
+
+      <button type="button" id="btnSwitchProfile" class="hud-icon-btn" aria-label="Tukar Profil Adik-Beradik" title="Tukar Profil Adik-Beradik">👥</button>
 
       <button type="button" id="btnSoundToggle" class="hud-icon-btn" aria-label="Togol Bunyi" title="Bunyi SFX">🔊</button>
 
@@ -100,23 +102,51 @@
     </div>
   </main>
 
-  <!-- 1. AVATAR CREATOR OVERLAY (FIRST RUN) -->
+  <!-- 0. START PAGE (LOGO RASMI + 3 SLOT PROFIL ADIK-BERADIK) -->
+  <div id="startPageOverlay" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="startPageTitle">
+    <div class="modal-card modal-wide start-page-card">
+      <div class="safe-chip">🛡️ 100% Selamat • 3 Slot Profil Adik-Beradik • Tiada Iklan</div>
+      <div class="start-logo-wrap">
+        <img src="assets/sprites/cilikquest_logo.png" alt="Logo CilikQuest — Learn. Grow. Become." class="start-logo-img" />
+      </div>
+      <h1 id="startPageTitle" class="modal-title" style="text-align:center; margin-bottom:4px;">Pilih atau Cipta Profil Pengembara</h1>
+      <p class="modal-copy" style="text-align:center; margin-bottom:14px;">Setiap adik-beradik mempunyai tahap silibus umur (7, 8, atau 9 tahun), haiwan peneman, trofi dan baki masa skrin tersendiri!</p>
+
+      <div id="profileSlotList" class="profile-slot-grid"></div>
+
+      <div class="modal-actions" style="margin-top:14px;">
+        <button type="button" id="btnStartOpenParent" class="btn btn-outline">👨‍👩‍👧 Zon Ibu Bapa (PIN)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 1. AVATAR CREATOR OVERLAY (FIRST RUN / NEW SLOT) -->
   <div id="avatarOverlay" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="avatarModalTitle">
     <div class="modal-card modal-wide">
       <div class="safe-chip">🛡️ 100% Selamat • Tiada Iklan • Simpanan Tempatan</div>
-      <h1 id="avatarModalTitle" class="modal-title">✨ Selamat Datang ke Kampung Ilmu!</h1>
-      <p class="modal-copy">Cipta watak pengembara kamu untuk memulakan kembara CilikQuest v2.2.</p>
+      <h1 id="avatarModalTitle" class="modal-title">✨ Cipta Watak Kampung Ilmu!</h1>
+      <p class="modal-copy">Cipta watak pengembara kamu &amp; pilih umur untuk memulakan kembara CilikQuest v3.0.</p>
 
       <div class="avatar-creator-grid">
         <div class="avatar-preview-box">
           <canvas id="avPreviewCanvas" width="170" height="170" aria-label="Pratonton Watak"></canvas>
-          <div id="avPreviewCaption" class="preview-caption">Juara Cilik &amp; Kucing</div>
+          <div id="avPreviewCaption" class="preview-caption">Juara Cilik • 8 Thn &amp; Oyen</div>
         </div>
 
         <div class="avatar-form-col">
-          <div class="form-field">
-            <label for="avInputName" class="field-label">Nama Panggilan Kamu:</label>
-            <input id="avInputName" type="text" maxlength="20" class="text-input" placeholder="Contoh: Aisyah / Umar" value="Juara Cilik" />
+          <div class="form-row-2">
+            <div class="form-field">
+              <label for="avInputName" class="field-label">Nama Panggilan Kamu:</label>
+              <input id="avInputName" type="text" maxlength="20" class="text-input" placeholder="Contoh: Aisyah / Umar" value="Juara Cilik" />
+            </div>
+            <div class="form-field">
+              <span class="field-label">Umur / Tahap (Wajib):</span>
+              <div class="pill-row" id="avAgeRow">
+                <button type="button" class="pill-btn" data-age="7">7 Thn (D1)</button>
+                <button type="button" class="pill-btn is-active" data-age="8">8 Thn (D2)</button>
+                <button type="button" class="pill-btn" data-age="9">9 Thn (D3)</button>
+              </div>
+            </div>
           </div>
 
           <div class="form-row-2">
@@ -130,8 +160,8 @@
             <div class="form-field">
               <span class="field-label">Haiwan Peneman (Pet):</span>
               <div class="pill-row" id="avPetRow">
-                <button type="button" class="pill-btn is-active" data-pet="cat">🐱 Kucing</button>
-                <button type="button" class="pill-btn" data-pet="bird">🐦 Burung</button>
+                <button type="button" class="pill-btn is-active" data-pet="oyen">🐱 Oyen (Kucing)</button>
+                <button type="button" class="pill-btn" data-pet="capybara">🦫 Capybara</button>
               </div>
             </div>
           </div>
@@ -158,6 +188,7 @@
       </div>
 
       <div class="modal-actions">
+        <button type="button" id="btnBackToStart" class="btn btn-outline">← Kembali ke Profil</button>
         <button type="button" id="btnSaveAvatar" class="btn btn-gold btn-lg">🚀 Masuk ke Kampung Ilmu!</button>
       </div>
     </div>
@@ -305,6 +336,7 @@
 
       <div class="pill-row" id="artModeTabs">
         <button type="button" class="pill-btn is-active" data-mode="hijaiyah">🕌 Hijaiyah / Jawi</button>
+        <button type="button" class="pill-btn" data-mode="jawi_sambung">✨ Jawi Bersambung (8–9 Thn)</button>
         <button type="button" class="pill-btn" data-mode="numbers">🔢 Nombor 1–9</button>
       </div>
 
@@ -555,9 +587,17 @@
               <input id="pInputName" type="text" maxlength="20" class="text-input" />
             </div>
             <div class="form-field">
-              <label for="pInputPin" class="field-label">Tukar PIN Baharu (4 Angka)</label>
-              <input id="pInputPin" type="text" inputmode="numeric" maxlength="4" class="text-input" placeholder="Biarkan kosong jika kekal" />
+              <label for="pSelectAge" class="field-label">Umur / Tahap Silibus</label>
+              <select id="pSelectAge" class="text-input">
+                <option value="7">7 Tahun (Darjah 1)</option>
+                <option value="8">8 Tahun (Darjah 2)</option>
+                <option value="9">9 Tahun (Darjah 3)</option>
+              </select>
             </div>
+          </div>
+          <div class="form-field" style="margin-top:8px;">
+            <label for="pInputPin" class="field-label">Tukar PIN Baharu (4 Angka)</label>
+            <input id="pInputPin" type="text" inputmode="numeric" maxlength="4" class="text-input" placeholder="Biarkan kosong jika kekal" />
           </div>
 
           <div class="field-label" style="margin-top:8px;">Tempoh 1 Hari / Sesi (Default 20 Minit):</div>
@@ -613,6 +653,12 @@
             <button type="button" id="btnParentAddCoupon" class="btn btn-gold">➕ Tambah</button>
           </div>
           <div id="pCouponList" class="parent-coupon-list"></div>
+        </div>
+
+        <!-- Pengurusan 3 Slot Profil Adik-Beradik -->
+        <div class="parent-sec">
+          <h3 class="parent-sec-title">👥 Pengurusan 3 Slot Profil Adik-Beradik</h3>
+          <div id="pSlotManageList" class="parent-coupon-list"></div>
         </div>
 
         <!-- Export / Import Save Code & Reset -->
@@ -682,7 +728,7 @@
   <!-- GENTLE TIMEOUT / REST / HARD LOCK / PRAYER / TRADISI MODALS -->
   <div id="prayerModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="prayerModalTitle">
     <div class="modal-card modal-gentle">
-      <div style="font-size:3.2rem;">🕌</div>
+      <img src="assets/sprites/npc_ustazah.png" alt="Ustazah Aminah" class="prayer-ustazah-img" />
       <span id="prayerModalZoneBadge" class="zone-chip">Zon SGR01 • Waktu Solat JAKIM</span>
       <h2 id="prayerModalTitle" class="modal-title">Pesanan Ustazah Aminah</h2>
       <p id="prayerModalMsg" class="modal-copy">🕌 Dah masuk waktu solat! Masa permainan direhatkan seketika — jom ambil wuduk &amp; solat dulu ya!</p>
@@ -808,8 +854,8 @@
     </div>
   </div>
 
-  <script src="data.js?v=2.8.2"></script>
-  <script src="world.js?v=2.8.2"></script>
-  <script src="app.js?v=2.8.2"></script>
+  <script src="data.js?v=3.0"></script>
+  <script src="world.js?v=3.0"></script>
+  <script src="app.js?v=3.0"></script>
 </body>
 </html>

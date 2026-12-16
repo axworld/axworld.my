@@ -1304,6 +1304,97 @@ h1, h2, h3,
   color: #facc15;
 }
 
+/* CilikQuest v3.0 Start Page, Profile Slots & Ustazah Prayer Portrait */
+.start-page-card {
+  border-color: rgba(250, 204, 21, 0.55);
+}
+
+.start-logo-wrap {
+  display: flex;
+  justify-content: center;
+  margin: 4px 0 6px;
+}
+
+.start-logo-img {
+  width: min(310px, 76vw);
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.55));
+}
+
+.profile-slot-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.profile-slot-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 13px;
+  border-radius: 16px;
+  background: rgba(15, 23, 42, 0.88);
+  border: 2px solid rgba(59, 130, 246, 0.45);
+  box-shadow: 0 8px 20px rgba(2, 6, 23, 0.4);
+}
+
+.profile-slot-card.is-active-slot {
+  border-color: var(--yellow);
+  background: linear-gradient(160deg, rgba(30, 58, 138, 0.55), rgba(15, 23, 42, 0.92));
+}
+
+.profile-slot-card.profile-slot-empty {
+  border-style: dashed;
+  border-color: rgba(20, 184, 166, 0.55);
+  background: rgba(15, 23, 42, 0.58);
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  min-height: 150px;
+}
+
+.profile-slot-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.profile-slot-title {
+  font-family: 'Fredoka', sans-serif;
+  font-size: 1.05rem;
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.profile-slot-meta {
+  font-size: 0.8rem;
+  color: #cbd5e1;
+  line-height: 1.4;
+}
+
+.profile-slot-timer {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(20, 184, 166, 0.16);
+  border: 1px solid rgba(20, 184, 166, 0.5);
+  color: var(--teal-soft);
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+
+.prayer-ustazah-img {
+  width: 68px;
+  height: auto;
+  image-rendering: pixelated;
+  display: block;
+  margin: 0 auto 6px;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.45));
+}
+
 @media (max-width: 720px) {
   .hide-md { display: none; }
   .avatar-creator-grid,
@@ -1312,6 +1403,7 @@ h1, h2, h3,
   .shop-grid,
   .quiz-options-grid,
   .warisan-grid,
+  .profile-slot-grid,
   .form-row-2 {
     grid-template-columns: 1fr;
   }

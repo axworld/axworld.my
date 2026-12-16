@@ -1,7 +1,9 @@
 (function () {
   'use strict';
 
-  const STORAGE_KEY = 'cilikquest_v2_state';
+  const STORE_KEY = 'cilikquest_v3_store';
+  const LEGACY_KEY = 'cilikquest_v2_state';
+  const AI_DAILY_CACHE_PREFIX = 'cilikquest_ai_daily_v1_';
   const RING_CIRCUMFERENCE = 2 * Math.PI * 58;
   const Data = window.CQData;
 
@@ -13,27 +15,49 @@
     return `${y}-${m}-${day}`;
   }
 
-  function createDefaultState() {
+  function normalizePetId(pet) {
+    if (pet === 'bird' || pet === 'capybara') return 'capybara';
+    return 'oyen';
+  }
+
+  function defaultDailyMetrics() {
+    return { recycled: 0, schoolCorrect: 0, nature: 0, surau: 0, art: 0, field: 0, garden: 0 };
+  }
+
+  function createDefaultShared() {
     return {
-      version: 2,
-      avatarCreated: false,
-      avatar: {
-        name: 'Juara Cilik',
-        gender: 'boy',
-        headwear: 'kopiah',
-        shirtColor: '#2563eb',
-        pet: 'cat'
-      },
-      xp: 0,
-      spentXp: 0,
-      gameDay: 1,
       soundEnabled: true,
       parentPin: '1234',
       screenTimeLimitMins: 20,
       hardLockOnTimeout: false,
+      prayerZone: 'SGR01',
+      prayerReminderEnabled: true,
+      coupons: Data.DEFAULT_COUPONS.map((c) => Object.assign({}, c))
+    };
+  }
+
+  function createDefaultSlotState(slotNum) {
+    const limitMins = 20;
+    return {
+      version: 3,
+      avatarCreated: false,
+      avatar: {
+        name: slotNum ? `Adik ${slotNum}` : 'Juara Cilik',
+        age: 8,
+        gender: 'boy',
+        headwear: 'kopiah',
+        shirtColor: '#2563eb',
+        pet: 'oyen'
+      },
+      xp: 0,
+      spentXp: 0,
+      gameDay: 1,
       checkInDays: [],
       lastMood: 'happy',
       dailyDate: getTodayKey(),
+      sessionDate: getTodayKey(),
+      sessionRemainingSec: limitMins * 60,
+      gameDayElapsedSec: 0,
       surauCompletedCount: 0,
       schoolCompletedRounds: 0,
       completedTracingIds: [],
@@ -45,55 +69,120 @@
       recycledLitter: [],
       totalRecycledCount: 0,
       tokKetuaClaimedDay: 0,
-      dailyMetrics: { recycled: 0, schoolCorrect: 0, nature: 0, surau: 0, art: 0, field: 0, garden: 0 },
-      prayerZone: 'SGR01',
-      prayerReminderEnabled: true,
+      dailyMetrics: defaultDailyMetrics(),
       notifiedPrayersToday: [],
       tradisiWins: 0,
       purchasedDecorations: [],
       unlockedTrophies: [],
-      coupons: Data.DEFAULT_COUPONS.map((c) => Object.assign({}, c)),
       redeemedHistory: []
     };
   }
 
-  function defaultDailyMetrics() {
-    return { recycled: 0, schoolCorrect: 0, nature: 0, surau: 0, art: 0, field: 0, garden: 0 };
+  function sanitizeSlotState(parsed, shared) {
+    const def = createDefaultSlotState();
+    if (!parsed || typeof parsed !== 'object') return def;
+    const merged = Object.assign({}, def, parsed);
+    const av = Object.assign({}, def.avatar, parsed.avatar || {});
+    av.age = Data.normalizeAge(av.age);
+    av.pet = normalizePetId(av.pet);
+    av.gender = av.gender === 'girl' ? 'girl' : 'boy';
+    merged.avatar = av;
+    if (!Array.isArray(merged.checkInDays)) merged.checkInDays = [];
+    if (!Array.isArray(merged.completedTracingIds)) merged.completedTracingIds = [];
+    if (!Array.isArray(merged.collectedCritters)) merged.collectedCritters = [];
+    if (!Array.isArray(merged.studiedNatureToday)) merged.studiedNatureToday = [];
+    if (!Array.isArray(merged.recycledLitter)) merged.recycledLitter = [];
+    if (!Array.isArray(merged.purchasedDecorations)) merged.purchasedDecorations = [];
+    if (!Array.isArray(merged.unlockedTrophies)) merged.unlockedTrophies = [];
+    if (!Array.isArray(merged.redeemedHistory)) merged.redeemedHistory = [];
+    if (!Array.isArray(merged.notifiedPrayersToday)) merged.notifiedPrayersToday = [];
+    merged.dailyMetrics = Object.assign(defaultDailyMetrics(), parsed.dailyMetrics || {});
+    const today = getTodayKey();
+    if (merged.dailyDate !== today) {
+      merged.dailyDate = today;
+      merged.recycledLitter = [];
+      merged.studiedNatureToday = [];
+      merged.notifiedPrayersToday = [];
+      merged.dailyMetrics = defaultDailyMetrics();
+    }
+    const maxSec = ((shared && shared.screenTimeLimitMins) || 20) * 60;
+    if (merged.sessionDate !== today || typeof merged.sessionRemainingSec !== 'number') {
+      merged.sessionDate = today;
+      merged.sessionRemainingSec = maxSec;
+      merged.gameDayElapsedSec = 0;
+    } else {
+      merged.sessionRemainingSec = Math.max(0, Math.min(maxSec, merged.sessionRemainingSec));
+    }
+    return merged;
   }
 
-  function loadState() {
-    const def = createDefaultState();
+  function loadStore() {
+    const sharedDef = createDefaultShared();
+    const emptyStore = { version: 3, activeSlot: 0, shared: sharedDef, slots: [null, null, null] };
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return def;
-      const parsed = JSON.parse(raw);
-      const merged = Object.assign({}, def, parsed);
-      merged.avatar = Object.assign({}, def.avatar, parsed.avatar || {});
-      if (!Array.isArray(merged.checkInDays)) merged.checkInDays = [];
-      if (!Array.isArray(merged.completedTracingIds)) merged.completedTracingIds = [];
-      if (!Array.isArray(merged.collectedCritters)) merged.collectedCritters = [];
-      if (!Array.isArray(merged.studiedNatureToday)) merged.studiedNatureToday = [];
-      if (!Array.isArray(merged.recycledLitter)) merged.recycledLitter = [];
-      if (!Array.isArray(merged.purchasedDecorations)) merged.purchasedDecorations = [];
-      if (!Array.isArray(merged.unlockedTrophies)) merged.unlockedTrophies = [];
-      if (!Array.isArray(merged.coupons) || merged.coupons.length === 0) merged.coupons = def.coupons;
-      if (!Array.isArray(merged.redeemedHistory)) merged.redeemedHistory = [];
-      if (!Array.isArray(merged.notifiedPrayersToday)) merged.notifiedPrayersToday = [];
-      merged.dailyMetrics = Object.assign(defaultDailyMetrics(), parsed.dailyMetrics || {});
-      if (merged.dailyDate !== getTodayKey()) {
-        merged.dailyDate = getTodayKey();
-        merged.recycledLitter = [];
-        merged.studiedNatureToday = [];
-        merged.notifiedPrayersToday = [];
-        merged.dailyMetrics = defaultDailyMetrics();
+      const raw = localStorage.getItem(STORE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        const shared = Object.assign({}, sharedDef, parsed.shared || {});
+        if (!Array.isArray(shared.coupons) || shared.coupons.length === 0) shared.coupons = sharedDef.coupons;
+        const slots = [0, 1, 2].map((i) => {
+          const sl = Array.isArray(parsed.slots) ? parsed.slots[i] : null;
+          return sl ? sanitizeSlotState(sl, shared) : null;
+        });
+        const idx = (typeof parsed.activeSlot === 'number' && parsed.activeSlot >= 0 && parsed.activeSlot < 3) ? parsed.activeSlot : 0;
+        return { version: 3, activeSlot: idx, shared, slots };
       }
-      return merged;
+
+      // Migrasi automatik daripada CilikQuest v2.x
+      const legacyRaw = localStorage.getItem(LEGACY_KEY);
+      if (legacyRaw) {
+        const leg = JSON.parse(legacyRaw);
+        if (leg && typeof leg === 'object') {
+          const shared = Object.assign({}, sharedDef, {
+            soundEnabled: leg.soundEnabled !== false,
+            parentPin: leg.parentPin || '1234',
+            screenTimeLimitMins: leg.screenTimeLimitMins || 20,
+            hardLockOnTimeout: Boolean(leg.hardLockOnTimeout),
+            prayerZone: leg.prayerZone || 'SGR01',
+            prayerReminderEnabled: leg.prayerReminderEnabled !== false,
+            coupons: Array.isArray(leg.coupons) && leg.coupons.length ? leg.coupons : sharedDef.coupons
+          });
+          const migratedSlot = leg.avatarCreated ? sanitizeSlotState(leg, shared) : null;
+          return { version: 3, activeSlot: 0, shared, slots: [migratedSlot, null, null] };
+        }
+      }
     } catch {
-      return def;
+      // Abaikan ralat parse storan
+    }
+    return emptyStore;
+  }
+
+  const store = loadStore();
+  let activeSlotIdx = store.activeSlot;
+  let editingSlotIdx = 0;
+
+  function buildRuntimeState(slotObj) {
+    const s = slotObj || createDefaultSlotState(activeSlotIdx + 1);
+    return Object.assign({}, s, {
+      soundEnabled: store.shared.soundEnabled,
+      parentPin: store.shared.parentPin,
+      screenTimeLimitMins: store.shared.screenTimeLimitMins,
+      hardLockOnTimeout: store.shared.hardLockOnTimeout,
+      prayerZone: store.shared.prayerZone,
+      prayerReminderEnabled: store.shared.prayerReminderEnabled,
+      coupons: store.shared.coupons
+    });
+  }
+
+  let state = buildRuntimeState(store.slots[activeSlotIdx]);
+
+  function persistStore() {
+    try {
+      localStorage.setItem(STORE_KEY, JSON.stringify(store));
+    } catch {
+      // Abaikan jika localStorage disekat
     }
   }
-
-  let state = loadState();
 
   function bumpDailyMetric(key, amount) {
     if (!state.dailyMetrics) state.dailyMetrics = defaultDailyMetrics();
@@ -101,11 +190,33 @@
   }
 
   function saveState() {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch {
-      // Abaikan jika localStorage disekat
+    store.shared.soundEnabled = state.soundEnabled;
+    store.shared.parentPin = state.parentPin;
+    store.shared.screenTimeLimitMins = state.screenTimeLimitMins;
+    store.shared.hardLockOnTimeout = state.hardLockOnTimeout;
+    store.shared.prayerZone = state.prayerZone;
+    store.shared.prayerReminderEnabled = state.prayerReminderEnabled;
+    store.shared.coupons = state.coupons;
+    store.activeSlot = activeSlotIdx;
+
+    if (typeof sessionRemainingSec === 'number') {
+      state.sessionDate = getTodayKey();
+      state.sessionRemainingSec = Math.max(0, sessionRemainingSec);
+      state.gameDayElapsedSec = Math.max(0, gameDayElapsedSec);
     }
+
+    if (state.avatarCreated) {
+      const slotCopy = Object.assign({}, state);
+      delete slotCopy.soundEnabled;
+      delete slotCopy.parentPin;
+      delete slotCopy.screenTimeLimitMins;
+      delete slotCopy.hardLockOnTimeout;
+      delete slotCopy.prayerZone;
+      delete slotCopy.prayerReminderEnabled;
+      delete slotCopy.coupons;
+      store.slots[activeSlotIdx] = slotCopy;
+    }
+    persistStore();
   }
 
   // ===================================================================
@@ -167,7 +278,7 @@
   // ===================================================================
   let worldEngine = null;
   const MODAL_IDS = [
-    'avatarOverlay', 'checkInModal', 'tokKetuaModal', 'journalModal', 'surauModal', 'schoolModal', 'artModal',
+    'startPageOverlay', 'avatarOverlay', 'checkInModal', 'tokKetuaModal', 'journalModal', 'surauModal', 'schoolModal', 'artModal',
     'fieldModal', 'gardenModal', 'natureModal', 'recycleModal', 'homeSleepModal',
     'hallModal', 'parentModal', 'prayerModal', 'tradisiModal', 'softTimeoutModal', 'restOverlay', 'hardLockModal'
   ];
@@ -270,10 +381,12 @@
   // ===================================================================
   // KITARAN MASA 1 HARI = 20 MINIT (PAGI, PETANG, SENJA, MALAM)
   // ===================================================================
-  let sessionRemainingSec = (state.screenTimeLimitMins || 20) * 60;
-  let gameDayElapsedSec = 0;
+  let sessionRemainingSec = typeof state.sessionRemainingSec === 'number'
+    ? state.sessionRemainingSec
+    : (state.screenTimeLimitMins || 20) * 60;
+  let gameDayElapsedSec = state.gameDayElapsedSec || 0;
   let timerPaused = false;
-  let timeoutShown = false;
+  let timeoutShown = sessionRemainingSec <= 0;
 
   function getDayPhaseInfo() {
     const total = Math.max(60, (state.screenTimeLimitMins || 20) * 60);
@@ -292,9 +405,10 @@
   function updateHud() {
     const level = Math.floor(state.xp / 100) + 1;
     const name = (state.avatar && state.avatar.name) || 'Juara Cilik';
+    const age = Data.normalizeAge(state.avatar && state.avatar.age);
     const headIcons = { kopiah: '🧢', topi: '👒', biasa: '👦', tudung: '🧕', reben: '🎀' };
     document.getElementById('hudAvatarIcon').textContent = headIcons[(state.avatar && state.avatar.headwear) || 'kopiah'] || '🧢';
-    document.getElementById('hudPlayerXp').textContent = `${name} • ${state.xp} XP • Tahap ${level}`;
+    document.getElementById('hudPlayerXp').textContent = `${name} (${age} Thn) • ${state.xp} XP • Thp ${level}`;
 
     const phase = getDayPhaseInfo();
     const pill = document.getElementById('hudTimerPill');
@@ -308,7 +422,8 @@
   }
 
   setInterval(() => {
-    const modalBlocking = !document.getElementById('avatarOverlay').classList.contains('hidden') ||
+    const modalBlocking = !document.getElementById('startPageOverlay').classList.contains('hidden') ||
+      !document.getElementById('avatarOverlay').classList.contains('hidden') ||
       !document.getElementById('parentModal').classList.contains('hidden') ||
       !document.getElementById('restOverlay').classList.contains('hidden') ||
       !document.getElementById('prayerModal').classList.contains('hidden');
@@ -317,10 +432,12 @@
     if (sessionRemainingSec > 0) {
       sessionRemainingSec -= 1;
       gameDayElapsedSec += 1;
+      if (sessionRemainingSec % 5 === 0) saveState();
       updateHud();
       if (sessionRemainingSec <= 0 && !timeoutShown) {
         timeoutShown = true;
         timerPaused = true;
+        saveState();
         playGentleBell();
         if (state.hardLockOnTimeout) {
           document.getElementById('hardLockPinInput').value = '';
@@ -384,6 +501,217 @@
   });
 
   // ===================================================================
+  // 0. START PAGE (3 SLOT PROFIL ADIK-BERADIK) & AI DAILY CACHE
+  // ===================================================================
+  const previewImgs = {};
+  ['assets/sprites/player_boy_sheet.png', 'assets/sprites/player_girl_sheet.png', 'assets/sprites/pets_sheet.png'].forEach((src) => {
+    const im = new Image();
+    im.onload = () => {
+      if (!document.getElementById('avatarOverlay').classList.contains('hidden')) renderAvatarPreview();
+    };
+    im.src = src;
+    previewImgs[src] = im;
+  });
+
+  function getAiDailyCacheKey(age) {
+    return `${AI_DAILY_CACHE_PREFIX}${Data.normalizeAge(age)}`;
+  }
+
+  function isValidQuestionItem(q) {
+    return q && typeof q === 'object' && typeof q.q === 'string' && Array.isArray(q.opts) && q.opts.length === 4 && typeof q.ans === 'number' && q.ans >= 0 && q.ans < 4;
+  }
+
+  async function prefetchAiDailySyllabus(age) {
+    const aLevel = Data.normalizeAge(age);
+    const today = getTodayKey();
+    const key = getAiDailyCacheKey(aLevel);
+    try {
+      const raw = localStorage.getItem(key);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.day === today) return;
+      }
+    } catch {}
+
+    const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const tid = ctrl ? setTimeout(() => ctrl.abort(), 3500) : null;
+    try {
+      const url = `https://mia.axworld.my/api/cilikquest/daily?age=${aLevel}&day=${encodeURIComponent(today)}`;
+      const res = await fetch(url, ctrl ? { signal: ctrl.signal } : undefined);
+      if (!res.ok) throw new Error('HTTP error');
+      const json = await res.json();
+      const payload = {
+        day: today,
+        age: aLevel,
+        fetched: true,
+        math: Array.isArray(json && json.math) ? json.math.filter(isValidQuestionItem) : [],
+        science: Array.isArray(json && json.science) ? json.science.filter(isValidQuestionItem) : [],
+        bahasa: Array.isArray(json && json.bahasa) ? json.bahasa.filter(isValidQuestionItem) : []
+      };
+      localStorage.setItem(key, JSON.stringify(payload));
+    } catch {
+      try {
+        localStorage.setItem(key, JSON.stringify({ day: today, age: aLevel, fetched: true, fallback: true }));
+      } catch {}
+    } finally {
+      if (tid) clearTimeout(tid);
+    }
+  }
+
+  function getCachedAiQuestions(subject, age, count) {
+    const aLevel = Data.normalizeAge(age);
+    const today = getTodayKey();
+    try {
+      const raw = localStorage.getItem(getAiDailyCacheKey(aLevel));
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (!parsed || parsed.day !== today) return null;
+      const list = parsed[subject];
+      if (Array.isArray(list) && list.length >= (count || 5)) {
+        return list.slice(0, count || 5);
+      }
+    } catch {}
+    return null;
+  }
+
+  function activateSlot(slotIdx) {
+    saveState();
+    activeSlotIdx = slotIdx;
+    store.activeSlot = slotIdx;
+    const slotData = store.slots[slotIdx];
+    if (!slotData || !slotData.avatarCreated) {
+      editingSlotIdx = slotIdx;
+      openAvatarCreatorForSlot(slotIdx);
+      closeModal('startPageOverlay');
+      return;
+    }
+    state = buildRuntimeState(slotData);
+    const today = getTodayKey();
+    const maxSec = (store.shared.screenTimeLimitMins || 20) * 60;
+    if (state.sessionDate !== today || typeof state.sessionRemainingSec !== 'number') {
+      sessionRemainingSec = maxSec;
+      gameDayElapsedSec = 0;
+    } else {
+      sessionRemainingSec = Math.max(0, Math.min(maxSec, state.sessionRemainingSec));
+      gameDayElapsedSec = state.gameDayElapsedSec || 0;
+    }
+    timeoutShown = sessionRemainingSec <= 0;
+    timerPaused = timeoutShown;
+    saveState();
+    if (worldEngine) worldEngine.resetPlayerToHome();
+    closeModal('startPageOverlay');
+    updateHud();
+    prefetchAiDailySyllabus(state.avatar.age);
+    if (sessionRemainingSec <= 0) {
+      playGentleBell();
+      openModal(state.hardLockOnTimeout ? 'hardLockModal' : 'softTimeoutModal');
+    } else {
+      checkPrayerTimeNow();
+    }
+  }
+
+  function renderStartPage() {
+    const grid = document.getElementById('profileSlotList');
+    if (!grid) return;
+    grid.innerHTML = '';
+    const maxSec = (store.shared.screenTimeLimitMins || 20) * 60;
+    const today = getTodayKey();
+
+    [0, 1, 2].forEach((idx) => {
+      const sl = store.slots[idx];
+      const card = document.createElement('div');
+      if (!sl || !sl.avatarCreated) {
+        card.className = 'profile-slot-card profile-slot-empty';
+        const badge = document.createElement('div');
+        badge.className = 'zone-chip';
+        badge.textContent = `Slot ${idx + 1} • Kosong`;
+        const hint = document.createElement('div');
+        hint.className = 'profile-slot-meta';
+        hint.textContent = 'Cipta watak pengembara baharu (Umur 7, 8 atau 9 Tahun)';
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn btn-teal';
+        btn.textContent = `➕ Cipta Profil ${idx + 1}`;
+        btn.addEventListener('click', () => {
+          playPop();
+          editingSlotIdx = idx;
+          closeModal('startPageOverlay');
+          openAvatarCreatorForSlot(idx);
+        });
+        card.appendChild(badge);
+        card.appendChild(hint);
+        card.appendChild(btn);
+      } else {
+        card.className = `profile-slot-card${idx === activeSlotIdx ? ' is-active-slot' : ''}`;
+        const av = sl.avatar || {};
+        const age = Data.normalizeAge(av.age);
+        const petId = normalizePetId(av.pet);
+        const petTxt = petId === 'capybara' ? '🦫 Capybara' : '🐱 Oyen';
+        const remSec = sl.sessionDate === today && typeof sl.sessionRemainingSec === 'number'
+          ? Math.max(0, Math.min(maxSec, sl.sessionRemainingSec))
+          : maxSec;
+        const level = Math.floor((sl.xp || 0) / 100) + 1;
+        const trophiesCount = Array.isArray(sl.unlockedTrophies) ? sl.unlockedTrophies.length : 0;
+
+        const head = document.createElement('div');
+        head.className = 'profile-slot-head';
+        const nm = document.createElement('div');
+        nm.className = 'profile-slot-title';
+        nm.textContent = `${av.gender === 'girl' ? '👧' : '👦'} ${av.name || 'Juara Cilik'}`;
+        const tPill = document.createElement('span');
+        tPill.className = 'profile-slot-timer';
+        tPill.textContent = `⏱️ ${formatMmSs(remSec)}`;
+        head.appendChild(nm);
+        head.appendChild(tPill);
+
+        const meta = document.createElement('div');
+        meta.className = 'profile-slot-meta';
+        meta.textContent = `🎓 Umur ${age} Thn (Darjah ${age - 6}) • ${petTxt}`;
+
+        const stats = document.createElement('div');
+        stats.className = 'profile-slot-meta';
+        stats.textContent = `⭐ ${sl.xp || 0} XP (Thp ${level}) • 🏆 ${trophiesCount}/${Data.TROPHIES.length} • 🌞 Hari ${sl.gameDay || 1}`;
+
+        const playBtn = document.createElement('button');
+        playBtn.type = 'button';
+        playBtn.className = 'btn btn-gold';
+        playBtn.textContent = '🚀 Masuk Kampung';
+        playBtn.addEventListener('click', () => {
+          playCheer();
+          activateSlot(idx);
+        });
+
+        card.appendChild(head);
+        card.appendChild(meta);
+        card.appendChild(stats);
+        card.appendChild(playBtn);
+      }
+      grid.appendChild(card);
+    });
+  }
+
+  function openStartPage() {
+    saveState();
+    timerPaused = true;
+    renderStartPage();
+    openModal('startPageOverlay');
+  }
+
+  document.getElementById('btnSwitchProfile').addEventListener('click', () => {
+    playPop();
+    openStartPage();
+  });
+
+  document.getElementById('btnStartOpenParent').addEventListener('click', () => {
+    playPop();
+    document.getElementById('parentPinInput').value = '';
+    document.getElementById('parentPinError').classList.add('hidden');
+    document.getElementById('parentPinGate').classList.remove('hidden');
+    document.getElementById('parentDashboard').classList.add('hidden');
+    openModal('parentModal');
+  });
+
+  // ===================================================================
   // 1. AVATAR CREATOR & DAILY CHECK-IN MOOD
   // ===================================================================
   function sanitizeHeadwearForGender(gender, headwear) {
@@ -394,12 +722,44 @@
 
   const avDraft = {
     name: state.avatar.name || 'Juara Cilik',
+    age: Data.normalizeAge(state.avatar.age),
     gender: state.avatar.gender === 'girl' ? 'girl' : 'boy',
     headwear: sanitizeHeadwearForGender(state.avatar.gender === 'girl' ? 'girl' : 'boy', state.avatar.headwear),
     shirtColor: state.avatar.shirtColor || '#2563eb',
-    pet: state.avatar.pet || 'cat',
+    pet: normalizePetId(state.avatar.pet),
     mood: state.lastMood || 'happy'
   };
+
+  function openAvatarCreatorForSlot(slotIdx) {
+    editingSlotIdx = slotIdx;
+    avDraft.name = `Adik ${slotIdx + 1}`;
+    avDraft.age = 8;
+    avDraft.gender = 'boy';
+    avDraft.headwear = 'kopiah';
+    avDraft.shirtColor = '#2563eb';
+    avDraft.pet = 'oyen';
+    avDraft.mood = 'happy';
+
+    document.getElementById('avInputName').value = avDraft.name;
+    document.querySelectorAll('#avAgeRow .pill-btn').forEach((b) => {
+      b.classList.toggle('is-active', Number(b.dataset.age) === avDraft.age);
+    });
+    document.querySelectorAll('#avGenderRow .pill-btn').forEach((b) => {
+      b.classList.toggle('is-active', b.dataset.gender === avDraft.gender);
+    });
+    document.querySelectorAll('#avPetRow .pill-btn').forEach((b) => {
+      b.classList.toggle('is-active', b.dataset.pet === avDraft.pet);
+    });
+    document.querySelectorAll('#avMoodGrid .pill-btn').forEach((b) => {
+      b.classList.toggle('is-active', b.dataset.mood === avDraft.mood);
+    });
+    document.querySelectorAll('#avColorRow .swatch-btn').forEach((b, idx) => {
+      b.classList.toggle('is-active', idx === 0);
+    });
+    renderAvatarHeadwearOptions();
+    renderAvatarPreview();
+    openModal('avatarOverlay');
+  }
 
   function renderAvatarPreview() {
     const cvs = document.getElementById('avPreviewCanvas');
@@ -416,86 +776,51 @@
     c.lineWidth = 4;
     c.strokeRect(10, 10, w - 20, h - 20);
 
-    c.save();
-    c.translate(Math.round(w / 2 - 14), Math.round(h / 2 + 18));
-    c.scale(2.2, 2.2);
+    const charSheetPath = avDraft.gender === 'girl'
+      ? 'assets/sprites/player_girl_sheet.png'
+      : 'assets/sprites/player_boy_sheet.png';
+    const charImg = previewImgs[charSheetPath];
+    const petImg = previewImgs['assets/sprites/pets_sheet.png'];
 
-    // Kaki pixel
-    c.fillStyle = '#1e293b';
-    c.fillRect(-7, 8, 5, 7);
-    c.fillRect(2, 8, 5, 7);
-
-    // Baju pixel
-    c.fillStyle = '#0f172a';
-    c.fillRect(-12, -8, 24, 18);
-    c.fillStyle = avDraft.shirtColor;
-    c.fillRect(-10, -6, 20, 14);
-    c.fillRect(-14, -5, 4, 9);
-    c.fillRect(10, -5, 4, 9);
-
-    if (avDraft.headwear === 'tudung') {
-      c.fillStyle = '#0f172a';
-      c.fillRect(-14, -28, 28, 28);
-      c.fillStyle = '#14b8a6';
-      c.fillRect(-12, -26, 24, 24);
+    if (charImg && charImg.complete && charImg.naturalWidth > 0) {
+      const cw = charImg.naturalWidth / 4;
+      const ch = charImg.naturalHeight / 3;
+      const drawH = 104;
+      const drawW = Math.round(drawH * (cw / ch));
+      c.drawImage(charImg, 0, 0, cw, ch, Math.round(w / 2 - drawW / 2 - 18), Math.round(h / 2 - drawH / 2 + 4), drawW, drawH);
+    } else {
+      c.save();
+      c.translate(Math.round(w / 2 - 18), Math.round(h / 2 + 18));
+      c.scale(2.1, 2.1);
+      c.fillStyle = '#1e293b';
+      c.fillRect(-7, 8, 5, 7);
+      c.fillRect(2, 8, 5, 7);
+      c.fillStyle = avDraft.shirtColor;
+      c.fillRect(-10, -6, 20, 14);
+      c.fillStyle = '#fde68a';
+      c.fillRect(-9, -23, 18, 16);
+      c.restore();
     }
 
-    // Muka pixel
-    c.fillStyle = '#0f172a';
-    c.fillRect(-11, -25, 22, 20);
-    c.fillStyle = '#fde68a';
-    c.fillRect(-9, -23, 18, 16);
-
-    // Mata & pipi
-    c.fillStyle = '#0f172a';
-    c.fillRect(-5, -17, 3, 4);
-    c.fillRect(2, -17, 3, 4);
-    c.fillStyle = '#fda4af';
-    c.fillRect(-7, -12, 3, 2);
-    c.fillRect(4, -12, 3, 2);
-
-    // Gaya Kepala Mengikut Jantina
-    if (avDraft.headwear === 'kopiah') {
-      c.fillStyle = '#0f172a';
-      c.fillRect(-11, -32, 22, 10);
-      c.fillStyle = '#f8fafc';
-      c.fillRect(-9, -30, 18, 8);
-    } else if (avDraft.headwear === 'topi') {
-      c.fillStyle = '#0f172a';
-      c.fillRect(-12, -31, 24, 11);
-      c.fillStyle = '#facc15';
-      c.fillRect(-10, -29, 20, 7);
-      c.fillStyle = '#eab308';
-      c.fillRect(-4, -24, 18, 3);
-    } else if (avDraft.headwear === 'biasa') {
-      c.fillStyle = '#3e2723';
-      c.fillRect(-10, -28, 20, 7);
-      c.fillRect(-6, -23, 4, 3);
-      c.fillRect(2, -23, 4, 3);
-    } else if (avDraft.headwear === 'reben') {
-      c.fillStyle = '#3e2723';
-      c.fillRect(-10, -28, 20, 7);
-      c.fillRect(-11, -22, 3, 10);
-      c.fillRect(8, -22, 3, 10);
-      c.fillStyle = '#f472b6';
-      c.fillRect(-7, -33, 6, 5);
-      c.fillRect(1, -33, 6, 5);
-      c.fillStyle = '#be185d';
-      c.fillRect(-1, -32, 3, 3);
+    if (petImg && petImg.complete && petImg.naturalWidth > 0) {
+      const pw = petImg.naturalWidth / 4;
+      const ph = petImg.naturalHeight / 2;
+      const pRow = avDraft.pet === 'capybara' ? 1 : 0;
+      const dH = 44;
+      const dW = Math.round(dH * (pw / ph));
+      c.drawImage(petImg, 0, pRow * ph, pw, ph, Math.round(w / 2 + 18), Math.round(h / 2 + 12), dW, dH);
+    } else {
+      c.save();
+      c.translate(Math.round(w / 2 + 40), Math.round(h / 2 + 32));
+      c.font = '32px serif';
+      c.textAlign = 'center';
+      c.textBaseline = 'middle';
+      c.fillText(avDraft.pet === 'capybara' ? '🦫' : '🐱', 0, 0);
+      c.restore();
     }
-    c.restore();
 
-    // Pet pixel di sebelah kanan
-    c.save();
-    c.translate(Math.round(w / 2 + 40), Math.round(h / 2 + 32));
-    c.font = '32px serif';
-    c.textAlign = 'center';
-    c.textBaseline = 'middle';
-    c.fillText(avDraft.pet === 'bird' ? '🐦' : '🐱', 0, 0);
-    c.restore();
-
-    const petLabel = avDraft.pet === 'bird' ? 'Burung' : 'Kucing';
-    document.getElementById('avPreviewCaption').textContent = `${avDraft.name || 'Juara Cilik'} & ${petLabel}`;
+    const petLabel = avDraft.pet === 'capybara' ? 'Capybara' : 'Oyen';
+    document.getElementById('avPreviewCaption').textContent = `${avDraft.name || 'Juara Cilik'} (${avDraft.age} Thn) & ${petLabel}`;
   }
 
   function renderAvatarHeadwearOptions() {
@@ -557,10 +882,19 @@
 
     renderAvatarHeadwearOptions();
 
+    document.querySelectorAll('#avAgeRow .pill-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        playPop();
+        avDraft.age = Data.normalizeAge(btn.dataset.age);
+        document.querySelectorAll('#avAgeRow .pill-btn').forEach((x) => x.classList.toggle('is-active', x === btn));
+        renderAvatarPreview();
+      });
+    });
+
     document.querySelectorAll('#avPetRow .pill-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         playPop();
-        avDraft.pet = btn.dataset.pet;
+        avDraft.pet = normalizePetId(btn.dataset.pet);
         document.querySelectorAll('#avPetRow .pill-btn').forEach((x) => x.classList.toggle('is-active', x === btn));
         renderAvatarPreview();
       });
@@ -574,27 +908,48 @@
       });
     });
 
+    document.getElementById('btnBackToStart').addEventListener('click', () => {
+      playPop();
+      closeModal('avatarOverlay');
+      openStartPage();
+    });
+
     document.getElementById('btnSaveAvatar').addEventListener('click', () => {
-      const nameVal = document.getElementById('avInputName').value.trim() || 'Juara Cilik';
-      state.avatarCreated = true;
-      state.avatar = {
+      const nameVal = document.getElementById('avInputName').value.trim() || `Adik ${editingSlotIdx + 1}`;
+      activeSlotIdx = editingSlotIdx;
+      store.activeSlot = editingSlotIdx;
+      const fresh = createDefaultSlotState(editingSlotIdx + 1);
+      fresh.avatarCreated = true;
+      fresh.avatar = {
         name: nameVal,
+        age: Data.normalizeAge(avDraft.age),
         gender: avDraft.gender,
         headwear: avDraft.headwear,
         shirtColor: avDraft.shirtColor,
-        pet: avDraft.pet
+        pet: normalizePetId(avDraft.pet)
       };
-      state.lastMood = avDraft.mood;
+      fresh.lastMood = avDraft.mood;
       const today = getTodayKey();
-      if (!state.checkInDays.includes(today)) {
-        state.checkInDays.push(today);
-        state.xp += 10;
-      }
+      fresh.checkInDays.push(today);
+      fresh.xp = 10;
+      const maxSec = (store.shared.screenTimeLimitMins || 20) * 60;
+      fresh.sessionDate = today;
+      fresh.sessionRemainingSec = maxSec;
+      fresh.gameDayElapsedSec = 0;
+
+      store.slots[editingSlotIdx] = fresh;
+      state = buildRuntimeState(fresh);
+      sessionRemainingSec = maxSec;
+      gameDayElapsedSec = 0;
+      timeoutShown = false;
+      timerPaused = false;
       saveState();
+      if (worldEngine) worldEngine.resetPlayerToHome();
       playCheer();
       closeModal('avatarOverlay');
       evaluateTrophies();
       updateHud();
+      prefetchAiDailySyllabus(state.avatar.age);
     });
 
     renderAvatarPreview();
@@ -1009,6 +1364,10 @@
   });
 
   function openSurauModal() {
+    const age = Data.normalizeAge(state.avatar && state.avatar.age);
+    if (typeof Data.getRecommendedSurahIndex === 'function') {
+      currentSurahIdx = Data.getRecommendedSurahIndex(age);
+    }
     renderSurauSurahPanel();
     renderSurauDoaPanel();
     initWudukScramble();
@@ -1108,16 +1467,18 @@
     });
 
     const today = getTodayKey();
+    const age = Data.normalizeAge(state.avatar && state.avatar.age);
+    const aiSet = !schoolEndlessMode ? getCachedAiQuestions(schoolSubject, age, 5) : null;
     schoolQuestions = schoolEndlessMode
-      ? [Data.generatePracticeQuestion(schoolSubject)]
-      : Data.getDailyQuizSet(schoolSubject, today, 5);
+      ? [Data.generatePracticeQuestion(schoolSubject, age)]
+      : (aiSet || Data.getDailyQuizSet(schoolSubject, today, 5, age));
     schoolIdx = 0;
     schoolScore = 0;
     schoolOutcomes = new Array(schoolQuestions.length).fill('pending');
 
     document.getElementById('schoolDailySeedBadge').textContent = schoolEndlessMode
-      ? '♾️ Mod Tanpa Had (+5 XP/Betul)'
-      : (schoolSubject === 'math' ? '♾️ Penjana Tanpa Had' : `🌱 Set Harian (${today})`);
+      ? `♾️ Mod Tanpa Had (${age} Thn • +5 XP/Betul)`
+      : (aiSet ? `✨ Set AI Harian (${age} Thn • ${today})` : `🎓 Umur ${age} Thn • Set Harian (${today})`);
     document.getElementById('btnSchoolFinishEndless').classList.toggle('hidden', !schoolEndlessMode);
     document.getElementById('schoolBody').classList.remove('hidden');
     document.getElementById('schoolSummary').classList.add('hidden');
@@ -1223,7 +1584,8 @@
   document.getElementById('btnSchoolNext').addEventListener('click', () => {
     playPop();
     if (schoolEndlessMode) {
-      schoolQuestions.push(Data.generatePracticeQuestion(schoolSubject));
+      const age = Data.normalizeAge(state.avatar && state.avatar.age);
+      schoolQuestions.push(Data.generatePracticeQuestion(schoolSubject, age));
       schoolOutcomes.push('pending');
       schoolIdx += 1;
       renderSchoolQuestion();
@@ -1306,7 +1668,7 @@
 
   function drawArtGuideGlyph(targetCtx, cur, w, h, lineWidth) {
     const fontPx = Math.round(h * (cur.boxScale || 0.66));
-    const fontFamily = artMode === 'hijaiyah' ? '"Amiri", serif' : '"Fredoka", sans-serif';
+    const fontFamily = (artMode === 'hijaiyah' || artMode === 'jawi_sambung') ? '"Amiri", serif' : '"Fredoka", sans-serif';
     targetCtx.font = `700 ${fontPx}px ${fontFamily}`;
     targetCtx.textAlign = 'center';
     targetCtx.textBaseline = 'middle';
@@ -1994,6 +2356,8 @@
     document.getElementById('repDays').textContent = String(state.gameDay);
 
     document.getElementById('pInputName').value = state.avatar.name || 'Juara Cilik';
+    const ageSel = document.getElementById('pSelectAge');
+    if (ageSel) ageSel.value = String(Data.normalizeAge(state.avatar && state.avatar.age));
     document.getElementById('pInputPin').value = '';
     parentDraftMins = state.screenTimeLimitMins || 20;
     document.querySelectorAll('#pDurationPills .pill-btn').forEach((b) => {
@@ -2039,6 +2403,47 @@
       row.appendChild(del);
       cList.appendChild(row);
     });
+
+    const slotList = document.getElementById('pSlotManageList');
+    if (slotList) {
+      slotList.innerHTML = '';
+      [0, 1, 2].forEach((idx) => {
+        const sl = store.slots[idx];
+        const row = document.createElement('div');
+        row.className = 'parent-coupon-row';
+        const txt = document.createElement('span');
+        if (!sl || !sl.avatarCreated) {
+          txt.textContent = `Slot ${idx + 1}: Kosong`;
+        } else {
+          const av = sl.avatar || {};
+          txt.textContent = `Slot ${idx + 1}: ${av.name || 'Juara'} (${Data.normalizeAge(av.age)} Thn • ${sl.xp || 0} XP)`;
+        }
+        row.appendChild(txt);
+        if (sl && sl.avatarCreated) {
+          const del = document.createElement('button');
+          del.type = 'button';
+          del.className = 'btn btn-danger btn-sm';
+          del.textContent = 'Padam Slot';
+          del.addEventListener('click', () => {
+            if (!window.confirm(`Padam profil Slot ${idx + 1} (${(sl.avatar && sl.avatar.name) || 'Adik'})?`)) return;
+            playPop();
+            store.slots[idx] = null;
+            if (idx === activeSlotIdx) {
+              const nextActive = [0, 1, 2].find((k) => store.slots[k] && store.slots[k].avatarCreated);
+              activeSlotIdx = typeof nextActive === 'number' ? nextActive : 0;
+              store.activeSlot = activeSlotIdx;
+              state = buildRuntimeState(store.slots[activeSlotIdx]);
+            }
+            persistStore();
+            updateHud();
+            renderStartPage();
+            renderParentDashboard();
+          });
+          row.appendChild(del);
+        }
+        slotList.appendChild(row);
+      });
+    }
   }
 
   document.getElementById('btnOpenParent').addEventListener('click', () => {
@@ -2092,6 +2497,8 @@
     }
 
     if (nm) state.avatar.name = nm;
+    const ageSel = document.getElementById('pSelectAge');
+    if (ageSel) state.avatar.age = Data.normalizeAge(ageSel.value);
     if (newPin) state.parentPin = newPin;
     state.screenTimeLimitMins = parentDraftMins;
     state.hardLockOnTimeout = document.getElementById('pToggleHardLock').checked;
@@ -2176,35 +2583,43 @@
       if (!imported || typeof imported !== 'object' || !imported.avatar) {
         throw new Error('Format kod tidak sah');
       }
-      state = Object.assign(createDefaultState(), imported);
-      state.avatarCreated = true;
+      const cleaned = sanitizeSlotState(imported, store.shared);
+      cleaned.avatarCreated = true;
+      store.slots[activeSlotIdx] = cleaned;
+      state = buildRuntimeState(cleaned);
       saveState();
-      sessionRemainingSec = (state.screenTimeLimitMins || 20) * 60;
-      gameDayElapsedSec = 0;
-      timeoutShown = false;
+      sessionRemainingSec = state.sessionRemainingSec;
+      gameDayElapsedSec = state.gameDayElapsedSec || 0;
+      timeoutShown = sessionRemainingSec <= 0;
       updateHud();
+      renderStartPage();
       renderParentDashboard();
       playCheer();
       msg.classList.add('is-success');
-      msg.textContent = '📥 Kemajuan anak berjaya dipulihkan daripada kod simpanan!';
+      msg.textContent = `📥 Kemajuan berjaya dipulihkan ke Slot ${activeSlotIdx + 1}!`;
     } catch {
       playOops();
       msg.classList.add('is-error');
-      msg.textContent = 'Kod simpanan tidak sah. Pastikan anda menampal kod CQ2 yang lengkap.';
+      msg.textContent = 'Kod simpanan tidak sah. Pastikan anda menampal kod CQ2/CQ3 yang lengkap.';
     }
   });
 
   document.getElementById('btnParentResetAll').addEventListener('click', () => {
-    if (!window.confirm('Padam semua kemajuan CilikQuest v2.0 dan cipta watak baharu?')) return;
-    localStorage.removeItem(STORAGE_KEY);
-    state = createDefaultState();
+    if (!window.confirm('Padam kesemua 3 profil CilikQuest v3.0 dan cipta watak baharu?')) return;
+    localStorage.removeItem(STORE_KEY);
+    localStorage.removeItem(LEGACY_KEY);
+    store.shared = createDefaultShared();
+    store.slots = [null, null, null];
+    activeSlotIdx = 0;
+    store.activeSlot = 0;
+    state = buildRuntimeState(null);
     sessionRemainingSec = 20 * 60;
     gameDayElapsedSec = 0;
     timeoutShown = false;
     closeModal('parentModal');
     if (worldEngine) worldEngine.resetPlayerToHome();
     updateHud();
-    openModal('avatarOverlay');
+    openStartPage();
   });
 
   // ===================================================================
@@ -3310,14 +3725,11 @@
   initAvatarCreatorUi();
   updateHud();
   worldEngine.start();
-  fetchPrayerSchedule(state.prayerZone || 'SGR01', false).then(() => {
-    checkPrayerTimeNow();
-  });
+  fetchPrayerSchedule(state.prayerZone || 'SGR01', false);
   setInterval(checkPrayerTimeNow, 30000);
 
-  if (!state.avatarCreated) {
-    openModal('avatarOverlay');
-  }
+  // Sentiasa paparkan Start Page dengan logo rasmi & 3 slot profil adik-beradik
+  openStartPage();
 
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {

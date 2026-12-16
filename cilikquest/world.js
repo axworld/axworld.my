@@ -65,13 +65,15 @@
 
   // Enjin pemuat aset sprite PNG pilihan (assets/sprites/) tanpa ralat konsol jika belum wujud
   const SPRITE_PATHS = {
-    player: 'assets/sprites/player.png',
-    pet_kucing: 'assets/sprites/pet_kucing.png',
-    pet_burung: 'assets/sprites/pet_burung.png',
+    player_boy_sheet: 'assets/sprites/player_boy_sheet.png',
+    player_girl_sheet: 'assets/sprites/player_girl_sheet.png',
+    pets_sheet: 'assets/sprites/pets_sheet.png',
     npc_ustazah: 'assets/sprites/npc_ustazah.png',
     npc_cikgu: 'assets/sprites/npc_cikgu.png',
     npc_jurulatih: 'assets/sprites/npc_jurulatih.png',
     npc_tok_ketua: 'assets/sprites/npc_tok_ketua.png',
+    npc_pak_long: 'assets/sprites/npc_pak_long.png',
+    npc_penjaga: 'assets/sprites/npc_penjaga.png',
     home: 'assets/sprites/rumah.png',
     surau: 'assets/sprites/surau.png',
     school: 'assets/sprites/sekolah.png',
@@ -134,12 +136,31 @@
       r: 16,
       speed: 225,
       facing: 1,
+      dir: 'down',
       walkPhase: 0,
       moving: false
     };
 
-    const pet = { x: 190, y: 960, phase: 0 };
+    const pet = { x: 190, y: 960, phase: 0, facing: 1, moving: false };
     const camera = { x: 0, y: 0 };
+
+    // Keadaan rondaan santai 5 NPC hotspot + Tok Ketua (6 NPC hidup)
+    const npcStates = {};
+    HOTSPOTS.forEach((h, idx) => {
+      if (!h.npc) return;
+      npcStates[h.id] = {
+        baseX: h.x,
+        baseY: h.y - 8,
+        x: h.x,
+        y: h.y - 8,
+        rx: h.id === 'field' ? 24 : 15,
+        ry: 5,
+        phase: idx * 1.4,
+        speed: 0.72 + (idx % 3) * 0.14,
+        facing: 1,
+        moving: false
+      };
+    });
 
     // Tok Ketua meronda santai di persimpangan kampung utara-tengah
     const tokKetua = {
@@ -149,6 +170,8 @@
       minX: 730,
       maxX: 980,
       dir: 1,
+      facing: 1,
+      moving: true,
       speed: 36,
       walkPhase: 0
     };
@@ -212,8 +235,8 @@
       if (Object.prototype.hasOwnProperty.call(dpad, dir)) dpad[dir] = Boolean(active);
     }
     function resetPlayerToHome() {
-      player.x = 225; player.y = 955;
-      pet.x = 190; pet.y = 960;
+      player.x = 225; player.y = 955; player.dir = 'down'; player.facing = 1;
+      pet.x = 190; pet.y = 960; pet.facing = 1;
     }
 
     function isBlocked(nx, ny, radius) {
@@ -432,21 +455,52 @@
         const vx = (dx / len) * player.speed * dt;
         const vy = (dy / len) * player.speed * dt;
         if (dx !== 0) player.facing = dx > 0 ? 1 : -1;
+        if (Math.abs(dx) >= Math.abs(dy)) {
+          player.dir = dx > 0 ? 'right' : 'left';
+        } else {
+          player.dir = dy > 0 ? 'down' : 'up';
+        }
 
         if (!isBlocked(player.x + vx, player.y, player.r)) player.x += vx;
         if (!isBlocked(player.x, player.y + vy, player.r)) player.y += vy;
         player.moving = true;
-        player.walkPhase += dt * 11;
+        player.walkPhase += dt * 9.5;
       } else {
         player.moving = false;
       }
 
-      // Pergerakan Tok Ketua meronda santai & burung terbang di langit
+      // Pergerakan 6 NPC hidup (ronda santai & berpaling ke arah pemain bila berdekatan)
       if (!modalOpen) {
-        tokKetua.x += tokKetua.dir * tokKetua.speed * dt;
-        tokKetua.walkPhase += dt * 6;
-        if (tokKetua.x >= tokKetua.maxX) { tokKetua.x = tokKetua.maxX; tokKetua.dir = -1; }
-        else if (tokKetua.x <= tokKetua.minX) { tokKetua.x = tokKetua.minX; tokKetua.dir = 1; }
+        const dTokPlayer = Math.hypot(player.x - tokKetua.x, player.y - tokKetua.y);
+        if (dTokPlayer <= 88) {
+          tokKetua.moving = false;
+          tokKetua.facing = player.x >= tokKetua.x ? 1 : -1;
+        } else {
+          tokKetua.moving = true;
+          tokKetua.x += tokKetua.dir * tokKetua.speed * dt;
+          tokKetua.walkPhase += dt * 6;
+          if (tokKetua.x >= tokKetua.maxX) { tokKetua.x = tokKetua.maxX; tokKetua.dir = -1; }
+          else if (tokKetua.x <= tokKetua.minX) { tokKetua.x = tokKetua.minX; tokKetua.dir = 1; }
+          tokKetua.facing = tokKetua.dir;
+        }
+
+        Object.keys(npcStates).forEach((id) => {
+          const ns = npcStates[id];
+          const dp = Math.hypot(player.x - ns.x, player.y - ns.y);
+          if (dp <= 85) {
+            ns.moving = false;
+            ns.facing = player.x >= ns.x ? 1 : -1;
+          } else {
+            ns.moving = true;
+            ns.phase += dt * ns.speed;
+            const prevX = ns.x;
+            ns.x = ns.baseX + Math.sin(ns.phase) * ns.rx;
+            ns.y = ns.baseY + Math.cos(ns.phase * 1.4) * ns.ry;
+            if (Math.abs(ns.x - prevX) > 0.01) {
+              ns.facing = ns.x >= prevX ? 1 : -1;
+            }
+          }
+        });
       }
 
       flyingBirds.forEach((bird) => {
@@ -455,8 +509,10 @@
         else if (bird.vx < 0 && bird.x < -90) bird.x = WORLD_W + 90;
       });
 
-      const targetPetX = player.x - player.facing * 32;
-      const targetPetY = player.y + 12;
+      const behindX = player.dir === 'right' ? -30 : (player.dir === 'left' ? 30 : -player.facing * 24);
+      const behindY = player.dir === 'down' ? -18 : (player.dir === 'up' ? 20 : 12);
+      const targetPetX = player.x + behindX;
+      const targetPetY = player.y + behindY;
       const pdx = targetPetX - pet.x;
       const pdy = targetPetY - pet.y;
       const pdist = Math.hypot(pdx, pdy);
@@ -464,7 +520,11 @@
         const followStep = Math.min(pdist, 195 * dt);
         pet.x += (pdx / pdist) * followStep;
         pet.y += (pdy / pdist) * followStep;
-        pet.phase += dt * 10;
+        if (Math.abs(pdx) > 1.5) pet.facing = pdx >= 0 ? 1 : -1;
+        pet.moving = true;
+        pet.phase += dt * 9;
+      } else {
+        pet.moving = false;
       }
 
       const targetCamX = Math.max(0, Math.min(WORLD_W - canvas.width, player.x - canvas.width / 2));
@@ -655,26 +715,38 @@
       }
     }
 
-    function drawPixelPet(petType, x, y, phase, nowSec) {
+    function drawPixelPet(petType, x, y, phase, facing, moving, nowSec) {
       const px = Math.round(x);
       const py = Math.round(y);
-      drawSoftShadow(px, py + 8, 9, 4);
-      const petSpr = getReadySprite(petType === 'bird' ? 'pet_burung' : 'pet_kucing');
-      if (petSpr) {
-        const hover = petType === 'bird' ? Math.round(Math.sin(nowSec * 5 + phase) * 3) : (Math.abs(Math.sin(phase)) > 0.5 ? -2 : 0);
+      drawSoftShadow(px, py + 8, 11, 4);
+      const isCapy = petType === 'capybara' || petType === 'bird';
+      const petSheet = getReadySprite('pets_sheet');
+      if (petSheet) {
+        const cols = 4;
+        const rows = 2;
+        const cw = petSheet.naturalWidth / cols;
+        const ch = petSheet.naturalHeight / rows;
+        const rowIdx = isCapy ? 1 : 0;
+        const colIdx = moving ? Math.floor(phase) % cols : 0;
+        const drawH = isCapy ? 32 : 30;
+        const drawW = Math.round(drawH * (cw / ch));
+        const breathe = moving ? 0 : Math.sin(nowSec * 3.4) * 0.025;
+        ctx.save();
+        ctx.translate(px, py + 9);
+        if (facing < 0) ctx.scale(-1, 1);
+        ctx.scale(1, 1 + breathe);
         ctx.imageSmoothingEnabled = false;
-        ctx.drawImage(petSpr, px - 14, py - 20 + hover, 28, 28);
+        ctx.drawImage(petSheet, colIdx * cw, rowIdx * ch, cw, ch, -Math.round(drawW / 2), -drawH, drawW, drawH);
+        ctx.restore();
         return;
       }
-      if (petType === 'bird') {
-        const hover = Math.round(Math.sin(nowSec * 5 + phase) * 3);
-        pxBox(px - 8, py - 18 + hover, 16, 12, '#38bdf8', '#0f172a', 2);
-        const flap = Math.sin(nowSec * 14) > 0 ? -4 : 0;
-        pxBox(px - 6, py - 15 + hover + flap, 7, 5, '#bae6fd', '#0f172a', 1);
-        pxRect(px + 8, py - 14 + hover, 5, 4, '#facc15');
-        pxRect(px + 2, py - 15 + hover, 2, 2, '#0f172a');
+      if (isCapy) {
+        const hop = moving && Math.abs(Math.sin(phase)) > 0.5 ? 2 : 0;
+        pxBox(px - 10, py - 10 - hop, 20, 14, '#b47b48', '#0f172a', 2);
+        pxBox(px - 3, py - 15 - hop, 6, 5, '#f97316', '#0f172a', 1);
+        pxRect(px + (facing > 0 ? 5 : -7), py - 6 - hop, 2, 2, '#0f172a');
       } else {
-        const hop = Math.abs(Math.sin(phase)) > 0.5 ? 2 : 0;
+        const hop = moving && Math.abs(Math.sin(phase)) > 0.5 ? 2 : 0;
         pxBox(px - 8, py - 8 - hop, 16, 14, '#fb923c', '#0f172a', 2);
         pxBox(px - 8, py - 13 - hop, 5, 5, '#fb923c', '#0f172a', 1);
         pxBox(px + 3, py - 13 - hop, 5, 5, '#fb923c', '#0f172a', 1);
@@ -691,51 +763,66 @@
         const ax = ch.cx + Math.cos(nowSec * ch.speed + ch.phase) * ch.rX;
         const ay = ch.cy + Math.sin(nowSec * ch.speed * 0.8 + ch.phase) * ch.rY;
         const dir = -Math.sin(nowSec * ch.speed + ch.phase) >= 0 ? 1 : -1;
-        const peck = Math.sin(nowSec * 6 + ch.phase) > 0.75 ? 2 : 0;
+        const peckWave = Math.sin(nowSec * 5.5 + ch.phase);
+        const peckRot = peckWave > 0.72 ? -0.18 : 0;
+        const peckDrop = peckWave > 0.72 ? 2 : 0;
 
         if (ayamSpr) {
-          const sz = ch.kind === 'hen' ? 26 : 18;
+          const drawH = ch.kind === 'hen' ? 28 : 19;
+          const drawW = Math.round(drawH * (ayamSpr.naturalWidth / ayamSpr.naturalHeight));
           drawSoftShadow(ax, ay + 6, ch.kind === 'hen' ? 9 : 6, 4);
           ctx.save();
-          ctx.translate(Math.round(ax), Math.round(ay + peck));
-          if (dir < 0) ctx.scale(-1, 1);
+          ctx.translate(Math.round(ax), Math.round(ay + 5 + peckDrop));
+          // ayam.png menghadap KIRI secara semula jadi; flip apabila bergerak ke kanan
+          if (dir > 0) ctx.scale(-1, 1);
+          if (peckRot) ctx.rotate(peckRot);
           ctx.imageSmoothingEnabled = false;
-          ctx.drawImage(ayamSpr, -sz / 2, -sz / 2, sz, sz);
+          ctx.drawImage(ayamSpr, -Math.round(drawW / 2), -drawH, drawW, drawH);
           ctx.restore();
           return;
         }
 
         if (ch.kind === 'hen') {
           drawSoftShadow(ax, ay + 6, 9, 4);
-          pxBox(ax - 7, ay - 6 + peck, 14, 10, '#f8fafc', '#0f172a', 1.5);
-          pxRect(ax + dir * 2, ay - 9 + peck, 4, 3, '#ef4444'); // jambul merah
-          pxRect(ax + dir * 7, ay - 3 + peck, 4, 3, '#facc15'); // paruh
-          pxRect(ax + dir * 3, ay - 4 + peck, 2, 2, '#0f172a');
+          pxBox(ax - 7, ay - 6 + peckDrop, 14, 10, '#f8fafc', '#0f172a', 1.5);
+          pxRect(ax + dir * 2, ay - 9 + peckDrop, 4, 3, '#ef4444');
+          pxRect(ax + dir * 7, ay - 3 + peckDrop, 4, 3, '#facc15');
+          pxRect(ax + dir * 3, ay - 4 + peckDrop, 2, 2, '#0f172a');
         } else {
           drawSoftShadow(ax, ay + 5, 6, 3);
-          pxBox(ax - 4, ay - 4 + peck, 9, 7, '#fde047', '#0f172a', 1);
-          pxRect(ax + dir * 4, ay - 2 + peck, 3, 2, '#f97316');
-          pxRect(ax + dir * 1, ay - 2 + peck, 1.5, 1.5, '#0f172a');
+          pxBox(ax - 4, ay - 4 + peckDrop, 9, 7, '#fde047', '#0f172a', 1);
+          pxRect(ax + dir * 4, ay - 2 + peckDrop, 3, 2, '#f97316');
+          pxRect(ax + dir * 1, ay - 2 + peckDrop, 1.5, 1.5, '#0f172a');
         }
       });
     }
 
-    function drawTreeSpriteOrFallback(tx, ty, kind) {
+    function drawTreeSpriteOrFallback(tx, ty, kind, nowSec, idx) {
       const sprKey = kind === 'palm' ? 'pokok_kelapa' : (kind === 'rambutan' ? 'pokok_rambutan' : 'pokok');
       const spr = getReadySprite(sprKey) || getReadySprite('pokok');
+      const sway = Math.sin((nowSec || 0) * 1.45 + (idx || 0) * 0.9) * 0.045;
       if (spr) {
         const natRatio = spr.naturalWidth / spr.naturalHeight;
         const drawH = kind === 'palm' ? 112 : (kind === 'rambutan' ? 98 : 96);
         const drawW = Math.round(drawH * natRatio);
         const baseY = ty + 36;
         drawSoftShadow(tx, baseY - 4, Math.round(drawW * 0.34), 9);
+        ctx.save();
+        ctx.translate(Math.round(tx), Math.round(baseY));
+        ctx.transform(1, 0, sway, 1, 0, 0);
         ctx.imageSmoothingEnabled = false;
-        ctx.drawImage(spr, Math.round(tx - drawW / 2), Math.round(baseY - drawH), drawW, drawH);
+        ctx.drawImage(spr, -Math.round(drawW / 2), -drawH, drawW, drawH);
+        ctx.restore();
         return;
       }
+      ctx.save();
+      ctx.translate(tx, ty + 36);
+      ctx.transform(1, 0, sway, 1, 0, 0);
+      ctx.translate(-tx, -(ty + 36));
       if (kind === 'palm') drawPixelPalmTree(tx, ty);
       else if (kind === 'rambutan') drawPixelRambutanTree(tx, ty);
       else drawLushBushTree(tx, ty);
+      ctx.restore();
     }
 
     function drawCurvedCobblePath(points, width) {
@@ -857,25 +944,30 @@
         pxRect(x, bot - 7, segW, 7, '#2f778c');
       }
 
-      // Riak air beranimasi lembut mengikut lengkungan sungai
+      // Riak air beranimasi lembut mengikut lengkungan sungai (2 lapisan aliran)
       const shift = Math.floor(nowSec * 24) % 48;
-      for (let wx = -48; wx < WORLD_W + 48; wx += 52) {
+      const shift2 = Math.floor(nowSec * 36) % 64;
+      for (let wx = -64; wx < WORLD_W + 64; wx += 52) {
         const sx = wx + shift;
         const cy = Math.round(riverCenterY(sx));
         pxRect(sx, cy - 12, 16, 4, '#8ecae6');
         pxRect(sx + 18, cy - 16, 6, 4, '#cae9f5');
         pxRect(sx + 10, cy + 14, 18, 4, '#8ecae6');
+        const sx2 = wx + shift2;
+        const cy2 = Math.round(riverCenterY(sx2));
+        pxRect(sx2 + 4, cy2 + 2, 12, 3, 'rgba(224, 242, 254, 0.72)');
       }
 
       // Daun teratai & bunga teratai di atas lengkungan sungai
       const lotusXs = [195, 560, 795, 1185, 1410];
       lotusXs.forEach((lx, i) => {
+        const driftX = Math.round(Math.cos(nowSec * 1.1 + i * 1.5) * 3);
         const ly = Math.round(riverCenterY(lx) + ((i % 2 === 0) ? -6 : 8));
-        const bob = Math.round(Math.sin(nowSec * 2 + i) * 2);
-        pxBox(lx - 11, ly + bob - 7, 22, 14, '#4d8a3f', '#2e5726', 1.5);
-        pxRect(lx - 3, ly + bob - 3, 6, 4, '#78b25d');
+        const bob = Math.round(Math.sin(nowSec * 2 + i) * 2.5);
+        pxBox(lx + driftX - 11, ly + bob - 7, 22, 14, '#4d8a3f', '#2e5726', 1.5);
+        pxRect(lx + driftX - 3, ly + bob - 3, 6, 4, '#78b25d');
         if (i % 2 === 0) {
-          pxBox(lx - 4, ly + bob - 8, 8, 6, '#f472b6', '#831843', 1);
+          pxBox(lx + driftX - 4, ly + bob - 8, 8, 6, '#f472b6', '#831843', 1);
         }
       });
 
@@ -908,7 +1000,7 @@
         [66, 705, 'palm'], [102, 650, 'bush'], [365, 995, 'palm'], [465, 1020, 'rambutan'],
         [960, 1025, 'palm'], [1220, 1005, 'rambutan'], [1522, 655, 'bush'], [1515, 995, 'rambutan']
       ];
-      treeSpots.forEach(([tx, ty, kind]) => drawTreeSpriteOrFallback(tx, ty, kind));
+      treeSpots.forEach(([tx, ty, kind], idx) => drawTreeSpriteOrFallback(tx, ty, kind, nowSec, idx));
 
       SIGNPOSTS.forEach((sp) => drawPixelSign(sp.x, sp.y, sp.text));
     }
@@ -1234,16 +1326,22 @@
       });
     }
 
-    function drawNpcSpriteOrFallback(spriteKey, x, y, facing, walkPhase, moving, cfg) {
+    function drawNpcSpriteOrFallback(spriteKey, x, y, facing, walkPhase, moving, cfg, nowSec) {
       const spr = spriteKey ? getReadySprite(spriteKey) : null;
       if (spr) {
-        const bob = moving && Math.floor(walkPhase) % 2 === 0 ? -2 : 0;
+        const bob = moving ? Math.abs(Math.sin(walkPhase)) * -2.5 : 0;
+        const tilt = moving ? Math.sin(walkPhase) * 0.03 : 0;
+        const breathe = moving ? 0 : Math.sin((nowSec || 0) * 2.6 + x * 0.05) * 0.018;
+        const drawH = 56;
+        const drawW = Math.round(drawH * (spr.naturalWidth / spr.naturalHeight));
         drawSoftShadow(x, y + 15, 12, 5);
         ctx.save();
-        ctx.translate(Math.round(x), Math.round(y + bob));
+        ctx.translate(Math.round(x), Math.round(y + 15 + bob));
         if (facing < 0) ctx.scale(-1, 1);
+        if (tilt) ctx.rotate(tilt);
+        ctx.scale(1, 1 + breathe);
         ctx.imageSmoothingEnabled = false;
-        ctx.drawImage(spr, -22, -40, 44, 52);
+        ctx.drawImage(spr, -Math.round(drawW / 2), -drawH, drawW, drawH);
         ctx.restore();
         if (cfg && cfg.name) {
           ctx.font = '700 11px Fredoka, sans-serif';
@@ -1267,12 +1365,15 @@
         drawSoftShadow(b.x, by + 44, Math.round(9 * b.scale), 3);
 
         if (birdSpr) {
-          const sz = Math.round(28 * b.scale);
+          const drawH = Math.round(28 * b.scale);
+          const drawW = Math.round(drawH * (birdSpr.naturalWidth / birdSpr.naturalHeight));
+          const wingPulse = 1 + Math.sin(nowSec * 10 + b.phase) * 0.12;
           ctx.save();
           ctx.translate(Math.round(b.x), Math.round(by));
           if (dir < 0) ctx.scale(-1, 1);
+          ctx.scale(1, wingPulse);
           ctx.imageSmoothingEnabled = false;
-          ctx.drawImage(birdSpr, -sz / 2, -sz / 2, sz, sz);
+          ctx.drawImage(birdSpr, -Math.round(drawW / 2), -Math.round(drawH / 2), drawW, drawH);
           ctx.restore();
           return;
         }
@@ -1292,7 +1393,9 @@
       const npcSpriteMap = {
         surau: 'npc_ustazah',
         school: 'npc_cikgu',
-        field: 'npc_jurulatih'
+        field: 'npc_jurulatih',
+        gelanggang: 'npc_pak_long',
+        hall: 'npc_penjaga'
       };
 
       HOTSPOTS.forEach((h) => {
@@ -1308,31 +1411,37 @@
         ctx.restore();
 
         if (h.npc) {
-          drawNpcSpriteOrFallback(npcSpriteMap[h.id], h.x, h.y - 8, 1, 0, false, {
+          const ns = npcStates[h.id];
+          const nx = ns ? ns.x : h.x;
+          const ny = ns ? ns.y : (h.y - 8);
+          const nFacing = ns ? ns.facing : 1;
+          const nMoving = ns ? ns.moving : false;
+          const nPhase = ns ? ns.phase * 4 : 0;
+          drawNpcSpriteOrFallback(npcSpriteMap[h.id], nx, ny, nFacing, nPhase, nMoving, {
             shirtColor: h.npc.color,
             headwear: h.npc.head,
             name: h.npc.name
-          });
+          }, nowSec);
           if (showSenjaBubble) {
             const msg = phase === 'senja' ? 'Sudah Senja, jom siap pulang!' : 'Sudah Malam, jom tidur di rumah!';
             ctx.font = '700 10px Nunito, sans-serif';
             const bw = Math.ceil(ctx.measureText(msg).width) + 14;
-            pxBox(h.x - bw / 2, h.y - 80, bw, 20, '#fef08a', '#0f172a', 2);
+            pxBox(nx - bw / 2, ny - 74, bw, 20, '#fef08a', '#0f172a', 2);
             ctx.fillStyle = '#0f172a';
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
-            ctx.fillText(msg, h.x, h.y - 70);
+            ctx.fillText(msg, nx, ny - 64);
           }
         }
       });
 
       // NPC Tok Ketua berjalan di tengah kampung
-      drawNpcSpriteOrFallback('npc_tok_ketua', tokKetua.x, tokKetua.y, tokKetua.dir, tokKetua.walkPhase, !modalOpen, {
+      drawNpcSpriteOrFallback('npc_tok_ketua', tokKetua.x, tokKetua.y, tokKetua.facing, tokKetua.walkPhase, tokKetua.moving && !modalOpen, {
         shirtColor: '#7c3aed',
         headwear: 'songkok',
         moustache: true,
         name: 'Tok Ketua'
-      });
+      }, nowSec);
       if (!st.tokKetuaClaimed) {
         const bounce = Math.sin(nowSec * 5) > 0 ? -3 : 0;
         pxBox(tokKetua.x - 9, tokKetua.y - 74 + bounce, 18, 18, '#facc15', '#0f172a', 2);
@@ -1433,16 +1542,27 @@
       drawPixelBuildings(isLampLit, nowSec);
       drawChickens(nowSec);
       drawNpcsAndItems(st, phase, nowSec);
-      drawPixelPet((st.avatar && st.avatar.pet) || 'cat', pet.x, pet.y, pet.phase, nowSec);
-      const playerSprite = getReadySprite('player');
-      if (playerSprite) {
-        const stepBob = player.moving && Math.floor(player.walkPhase) % 2 === 0 ? -2 : 0;
+      drawPixelPet((st.avatar && st.avatar.pet) || 'oyen', pet.x, pet.y, pet.phase, pet.facing, pet.moving, nowSec);
+      const isGirl = st.avatar && st.avatar.gender === 'girl';
+      const playerSheet = getReadySprite(isGirl ? 'player_girl_sheet' : 'player_boy_sheet');
+      if (playerSheet) {
+        const cols = 4;
+        const rows = 3;
+        const cw = playerSheet.naturalWidth / cols;
+        const ch = playerSheet.naturalHeight / rows;
+        const rowMap = { down: 0, up: 1, right: 2, left: 2 };
+        const rowIdx = rowMap[player.dir] !== undefined ? rowMap[player.dir] : 0;
+        const colIdx = player.moving ? Math.floor(player.walkPhase) % cols : 0;
+        const drawH = 54;
+        const drawW = Math.round(drawH * (cw / ch));
+        const breathe = player.moving ? 0 : Math.sin(nowSec * 2.8) * 0.015;
         drawSoftShadow(player.x, player.y + 15, 12, 5);
         ctx.save();
-        ctx.translate(Math.round(player.x), Math.round(player.y + stepBob));
-        if (player.facing < 0) ctx.scale(-1, 1);
+        ctx.translate(Math.round(player.x), Math.round(player.y + 15));
+        if (player.dir === 'left') ctx.scale(-1, 1);
+        ctx.scale(1, 1 + breathe);
         ctx.imageSmoothingEnabled = false;
-        ctx.drawImage(playerSprite, -24, -44, 48, 56);
+        ctx.drawImage(playerSheet, colIdx * cw, rowIdx * ch, cw, ch, -Math.round(drawW / 2), -drawH, drawW, drawH);
         ctx.restore();
         const pName = (st.avatar && st.avatar.name) || '';
         if (pName) {

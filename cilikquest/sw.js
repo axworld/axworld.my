@@ -1,21 +1,31 @@
 /**
- * CilikQuest PWA v2.8.2 - Network-First Service Worker
+ * CilikQuest PWA v3.0 - Network-First Service Worker
  * Memastikan fail HTML/CSS/JS/Manifest sentiasa menerima kemas kini terkini.
  */
 
-const CACHE_NAME = 'cilikquest-v2.8.2';
+const CACHE_NAME = 'cilikquest-v3.0';
 
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
-  './style.css?v=2.8.2',
-  './data.js?v=2.8.2',
-  './world.js?v=2.8.2',
-  './app.js?v=2.8.2',
+  './style.css?v=3.0',
+  './data.js?v=3.0',
+  './world.js?v=3.0',
+  './app.js?v=3.0',
   './manifest.json',
   './icon.svg',
   './icon-192.png',
   './icon-512.png',
+  './assets/sprites/cilikquest_logo.png',
+  './assets/sprites/player_boy_sheet.png',
+  './assets/sprites/player_girl_sheet.png',
+  './assets/sprites/pets_sheet.png',
+  './assets/sprites/npc_ustazah.png',
+  './assets/sprites/npc_cikgu.png',
+  './assets/sprites/npc_jurulatih.png',
+  './assets/sprites/npc_tok_ketua.png',
+  './assets/sprites/npc_pak_long.png',
+  './assets/sprites/npc_penjaga.png',
   './assets/sprites/rumah.png',
   './assets/sprites/surau.png',
   './assets/sprites/sekolah.png',
@@ -25,6 +35,8 @@ const ASSETS_TO_CACHE = [
   './assets/sprites/pokok.png',
   './assets/sprites/pokok_kelapa.png',
   './assets/sprites/pokok_rambutan.png',
+  './assets/sprites/ayam.png',
+  './assets/sprites/burung_terbang.png',
   './assets/sprites/congkak_pov.png',
   './assets/sprites/guli_marbles.png',
   './assets/sprites/gelanggang_guli_pov.png'
