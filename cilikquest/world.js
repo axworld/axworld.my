@@ -4,26 +4,26 @@
   const WORLD_W = 1600;
   const WORLD_H = 1100;
 
-  // Susun atur organik (tidak berbaris lurus): Barat Laut, Tepi Sungai, Timur Laut, Barat Daya, Tengah-Tenggara & Gelanggang Warisan
+  // Susun atur organik + nisbah aspek & skala sebenar bagi 6 sprite bangunan PNG
   const BUILDINGS = [
-    { id: 'hall', x: 155, y: 145, w: 220, h: 150, roofColor: '#b45309', roofHi: '#facc15', wallColor: '#fefce8', label: 'Dewan Trofi', icon: '🏆' },
-    { id: 'art', x: 525, y: 390, w: 205, h: 130, roofColor: '#92400e', roofHi: '#d97706', wallColor: '#fef3c7', label: 'Pondok Seni', icon: '🎨' },
-    { id: 'surau', x: 1145, y: 120, w: 230, h: 150, roofColor: '#0f766e', roofHi: '#14b8a6', wallColor: '#ecfeff', label: 'Surau Kampung', icon: '🕌' },
-    { id: 'home', x: 115, y: 745, w: 215, h: 148, roofColor: '#b45309', roofHi: '#d97706', wallColor: '#fef3c7', label: 'Rumah Sendiri', icon: '🏠' },
-    { id: 'school', x: 1155, y: 585, w: 270, h: 150, roofColor: '#1d4ed8', roofHi: '#3b82f6', wallColor: '#eff6ff', label: 'Sekolah Ilmu', icon: '🏫' },
-    { id: 'gelanggang', x: 925, y: 580, w: 170, h: 108, roofColor: '#c2410c', roofHi: '#fb923c', wallColor: '#fff7ed', label: 'Gelanggang Warisan', icon: '🎲' }
+    { id: 'hall', x: 155, y: 120, w: 224, h: 176, roofColor: '#b45309', roofHi: '#facc15', wallColor: '#fefce8', label: 'Dewan Trofi', icon: '🏆' },
+    { id: 'art', x: 525, y: 350, w: 204, h: 172, roofColor: '#92400e', roofHi: '#d97706', wallColor: '#fef3c7', label: 'Pondok Seni', icon: '🎨' },
+    { id: 'surau', x: 1145, y: 92, w: 210, h: 204, roofColor: '#0f766e', roofHi: '#14b8a6', wallColor: '#ecfeff', label: 'Surau Kampung', icon: '🕌' },
+    { id: 'home', x: 115, y: 705, w: 206, h: 194, roofColor: '#b45309', roofHi: '#d97706', wallColor: '#fef3c7', label: 'Rumah Sendiri', icon: '🏠' },
+    { id: 'school', x: 1155, y: 575, w: 244, h: 152, roofColor: '#1d4ed8', roofHi: '#3b82f6', wallColor: '#eff6ff', label: 'Sekolah Ilmu', icon: '🏫' },
+    { id: 'gelanggang', x: 935, y: 554, w: 196, h: 141, roofColor: '#c2410c', roofHi: '#fb923c', wallColor: '#fff7ed', label: 'Gelanggang Warisan', icon: '🎲' }
   ];
 
-  // Zon Interaksi NPC / Lokasi selaras koordinat organik
+  // Zon Interaksi NPC / Lokasi di hadapan tangga setiap bangunan
   const HOTSPOTS = [
-    { id: 'hall', type: 'location', x: 265, y: 332, r: 62, label: 'Dewan Trofi CilikQuest', btnText: '🏆 Masuk Dewan', icon: '🏆', npc: { name: 'Penjaga', color: '#eab308', head: 'topi' } },
-    { id: 'art', type: 'location', x: 627, y: 552, r: 58, label: 'Pondok Seni • Lakaran Jawi', btnText: '✍️ Lukis & Trace', icon: '✍️' },
-    { id: 'surau', type: 'location', x: 1260, y: 312, r: 62, label: 'Surau • Ustazah Aminah', btnText: '🕌 Jumpa Ustazah', icon: '🕌', npc: { name: 'Ustazah', color: '#14b8a6', head: 'tudung' } },
-    { id: 'home', type: 'location', x: 222, y: 928, r: 60, label: 'Katil Rumah (Tidur & Simpan)', btnText: '🛏️ Tidur / Rehat', icon: '🛏️' },
+    { id: 'hall', type: 'location', x: 258, y: 320, r: 64, label: 'Dewan Trofi CilikQuest', btnText: '🏆 Masuk Dewan', icon: '🏆', npc: { name: 'Penjaga', color: '#eab308', head: 'topi' } },
+    { id: 'art', type: 'location', x: 635, y: 548, r: 60, label: 'Pondok Seni • Lakaran Jawi', btnText: '✍️ Lukis & Trace', icon: '✍️' },
+    { id: 'surau', type: 'location', x: 1245, y: 324, r: 64, label: 'Surau • Ustazah Aminah', btnText: '🕌 Jumpa Ustazah', icon: '🕌', npc: { name: 'Ustazah', color: '#14b8a6', head: 'tudung' } },
+    { id: 'home', type: 'location', x: 215, y: 926, r: 62, label: 'Katil Rumah (Tidur & Simpan)', btnText: '🛏️ Tidur / Rehat', icon: '🛏️' },
     { id: 'garden', type: 'location', x: 512, y: 875, r: 72, label: 'Kebun Mini • Siram Pokok', btnText: '🌱 Siram Kebun', icon: '🌱' },
     { id: 'field', type: 'location', x: 925, y: 855, r: 74, label: 'Padang Cergas • Jurulatih', btnText: '🏃 Misi 60 Saat', icon: '🏃', npc: { name: 'Jurulatih', color: '#e11d48', head: 'topi' } },
-    { id: 'school', type: 'location', x: 1290, y: 775, r: 64, label: 'Sekolah Ilmu • Cikgu Amir', btnText: '📚 Masuk Kelas', icon: '📚', npc: { name: 'Cikgu', color: '#2563eb', head: 'kopiah' } },
-    { id: 'gelanggang', type: 'location', x: 1010, y: 714, r: 60, label: 'Gelanggang Warisan • Pak Long', btnText: '🎲 Main Tradisional', icon: '🎲', npc: { name: 'Pak Long', color: '#ea580c', head: 'songkok' } }
+    { id: 'school', type: 'location', x: 1272, y: 758, r: 64, label: 'Sekolah Ilmu • Cikgu Amir', btnText: '📚 Masuk Kelas', icon: '📚', npc: { name: 'Cikgu', color: '#2563eb', head: 'kopiah' } },
+    { id: 'gelanggang', type: 'location', x: 1030, y: 720, r: 62, label: 'Gelanggang Warisan • Pak Long', btnText: '🎲 Main Tradisional', icon: '🎲', npc: { name: 'Pak Long', color: '#ea580c', head: 'songkok' } }
   ];
 
   const SIGNPOSTS = [
@@ -229,11 +229,12 @@
 
       for (let i = 0; i < BUILDINGS.length; i++) {
         const b = BUILDINGS[i];
+        const footTop = b.y + Math.round(b.h * 0.44);
         if (
-          nx + radius > b.x + 8 &&
-          nx - radius < b.x + b.w - 8 &&
-          ny + radius > b.y + 20 &&
-          ny - radius < b.y + b.h
+          nx + radius > b.x + 14 &&
+          nx - radius < b.x + b.w - 14 &&
+          ny + radius > footTop &&
+          ny - radius < b.y + b.h - 6
         ) {
           return true;
         }
@@ -961,25 +962,35 @@
 
     function drawPixelBuildings(isLampLit, nowSec) {
       BUILDINGS.forEach((b) => {
-        // Bayang-bayang lembut di bawah bangunan
+        const customSprite = getReadySprite(b.id);
+        if (customSprite) {
+          // Bayang-bayang lembut di bawah tapak bangunan & skala nisbah aspek sebenar
+          drawSoftShadow(b.x + b.w / 2, b.y + b.h - 10, Math.round(b.w * 0.46), 16);
+          const natRatio = customSprite.naturalWidth / customSprite.naturalHeight;
+          const drawW = b.w;
+          const drawH = Math.round(drawW / natRatio);
+          const drawX = Math.round(b.x);
+          const drawY = Math.round(b.y + b.h - drawH);
+          ctx.imageSmoothingEnabled = false;
+          ctx.drawImage(customSprite, drawX, drawY, drawW, drawH);
+
+          const roofLabelY = Math.max(10, drawY - 18);
+          const pillW = Math.min(drawW - 12, 168);
+          pxBox(b.x + (b.w - pillW) / 2, roofLabelY, pillW, 21, 'rgba(15, 23, 42, 0.92)', '#facc15', 2);
+          ctx.fillStyle = '#facc15';
+          ctx.font = '700 12px Fredoka, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(`${b.icon} ${b.label}`, b.x + b.w / 2, roofLabelY + 10.5);
+          return;
+        }
+
+        // Bayang-bayang lembut di bawah bangunan (sandaran kanvas)
         drawSoftShadow(b.x + b.w / 2 + 4, b.y + b.h + 4, b.w / 2 + 6, 14);
 
         const winCol = isLampLit ? '#fde047' : '#bae6fd';
         let labelY = b.y - 14;
         if (b.id === 'surau') labelY = b.y - 38;
-
-        const customSprite = getReadySprite(b.id);
-        if (customSprite) {
-          ctx.imageSmoothingEnabled = false;
-          ctx.drawImage(customSprite, Math.round(b.x - 10), Math.round(b.y - 16), Math.round(b.w + 20), Math.round(b.h + 20));
-          pxBox(b.x + 20, labelY, b.w - 40, 21, 'rgba(15, 23, 42, 0.92)', '#facc15', 2);
-          ctx.fillStyle = '#facc15';
-          ctx.font = '700 12px Fredoka, sans-serif';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText(`${b.icon} ${b.label}`, b.x + b.w / 2, labelY + 10.5);
-          return;
-        }
 
         // Dinding bangunan
         pxBox(b.x, b.y + 42, b.w, b.h - 42, b.wallColor, '#0f172a', 3);
