@@ -310,7 +310,8 @@
   setInterval(() => {
     const modalBlocking = !document.getElementById('avatarOverlay').classList.contains('hidden') ||
       !document.getElementById('parentModal').classList.contains('hidden') ||
-      !document.getElementById('restOverlay').classList.contains('hidden');
+      !document.getElementById('restOverlay').classList.contains('hidden') ||
+      !document.getElementById('prayerModal').classList.contains('hidden');
     if (timerPaused || modalBlocking) return;
 
     if (sessionRemainingSec > 0) {
@@ -2311,12 +2312,59 @@
     }
   }
 
+  let prayerCountdownSec = 0;
+  let prayerCountdownInterval = null;
+  let prayerPrevTimerPaused = false;
+
+  function clearPrayerCountdown() {
+    if (prayerCountdownInterval) {
+      clearInterval(prayerCountdownInterval);
+      prayerCountdownInterval = null;
+    }
+  }
+
+  function closePrayerModalAndResume() {
+    clearPrayerCountdown();
+    prayerCountdownSec = 0;
+    closeModal('prayerModal');
+    timerPaused = sessionRemainingSec > 0 ? prayerPrevTimerPaused : true;
+  }
+
   function showPrayerNotification(prayerName, timeStr, isDemo) {
+    clearPrayerCountdown();
+    const prayerModalEl = document.getElementById('prayerModal');
+    if (prayerModalEl && prayerModalEl.classList.contains('hidden')) {
+      prayerPrevTimerPaused = timerPaused;
+    }
+    timerPaused = true;
     playGentleBell();
+
     document.getElementById('prayerModalZoneBadge').textContent =
       `Zon ${state.prayerZone || 'SGR01'} • Waktu Solat JAKIM${isDemo ? ' (Ujian)' : ''}`;
     document.getElementById('prayerModalMsg').textContent =
-      `🕌 Dah masuk waktu ${prayerName} (${timeStr})! Jom kita rehat kejap dan pergi solat dulu ya!`;
+      `🕌 Dah masuk waktu ${prayerName} (${timeStr})! Masa permainan direhatkan seketika — jom ambil wuduk & solat dulu ya!`;
+
+    document.getElementById('prayerParentPinBox').classList.add('hidden');
+    document.getElementById('prayerParentPinError').classList.add('hidden');
+    document.getElementById('prayerParentPinInput').value = '';
+
+    prayerCountdownSec = isDemo ? 5 : 90;
+    const doneBtn = document.getElementById('btnPrayerDone');
+    doneBtn.disabled = true;
+    doneBtn.textContent = `⏳ Pergi Solat Dulu... (${prayerCountdownSec}s)`;
+
+    prayerCountdownInterval = setInterval(() => {
+      prayerCountdownSec -= 1;
+      if (prayerCountdownSec <= 0) {
+        clearPrayerCountdown();
+        prayerCountdownSec = 0;
+        doneBtn.disabled = false;
+        doneBtn.textContent = '🤲 Saya Dah Solat! (+15 XP)';
+      } else {
+        doneBtn.textContent = `⏳ Pergi Solat Dulu... (${prayerCountdownSec}s)`;
+      }
+    }, 1000);
+
     openModal('prayerModal');
   }
 
@@ -2348,15 +2396,31 @@
   }
 
   document.getElementById('btnPrayerDone').addEventListener('click', () => {
+    if (prayerCountdownSec > 0) return;
     playCheer();
     state.surauCompletedCount += 1;
     bumpDailyMetric('surau');
     grantXp(15);
-    closeModal('prayerModal');
+    closePrayerModalAndResume();
   });
-  document.getElementById('btnPrayerLater').addEventListener('click', () => {
+  document.getElementById('btnPrayerParentToggle').addEventListener('click', () => {
     playPop();
-    closeModal('prayerModal');
+    const box = document.getElementById('prayerParentPinBox');
+    box.classList.toggle('hidden');
+    document.getElementById('prayerParentPinError').classList.add('hidden');
+    document.getElementById('prayerParentPinInput').value = '';
+  });
+  document.getElementById('btnPrayerParentUnlock').addEventListener('click', () => {
+    const val = document.getElementById('prayerParentPinInput').value.trim();
+    const err = document.getElementById('prayerParentPinError');
+    if (val === (state.parentPin || '1234')) {
+      playBling();
+      err.classList.add('hidden');
+      closePrayerModalAndResume();
+    } else {
+      playOops();
+      err.classList.remove('hidden');
+    }
   });
   document.getElementById('btnRefreshPrayer').addEventListener('click', () => {
     playPop();

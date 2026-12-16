@@ -6,15 +6,15 @@
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="description" content="CilikQuest v2.8.1 — Kampung Ilmu (2D Open World): Kembara Ilmu, Al-Quran &amp; Minda Cergas." />
-  <title>CilikQuest v2.8.1 — Kampung Ilmu</title>
+  <meta name="description" content="CilikQuest v2.8.2 — Kampung Ilmu (2D Open World): Kembara Ilmu, Al-Quran &amp; Minda Cergas." />
+  <title>CilikQuest v2.8.2 — Kampung Ilmu</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" href="icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="icon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=2.8.1" />
+  <link rel="stylesheet" href="style.css?v=2.8.2" />
 </head>
 <body>
   <!-- Notis Koleksi Trofi -->
@@ -35,7 +35,7 @@
         <div class="hud-identity">
           <div class="hud-title-line">
             <span class="hud-app-name">CilikQuest</span>
-            <span class="hud-ver-tag">v2.8.1</span>
+            <span class="hud-ver-tag">v2.8.2</span>
           </div>
           <div id="hudPlayerXp" class="hud-sub-xp">Juara Cilik • 0 XP • Tahap 1</div>
         </div>
@@ -685,10 +685,21 @@
       <div style="font-size:3.2rem;">🕌</div>
       <span id="prayerModalZoneBadge" class="zone-chip">Zon SGR01 • Waktu Solat JAKIM</span>
       <h2 id="prayerModalTitle" class="modal-title">Pesanan Ustazah Aminah</h2>
-      <p id="prayerModalMsg" class="modal-copy">🕌 Dah masuk waktu solat! Jom kita rehat kejap dan pergi solat dulu ya!</p>
+      <p id="prayerModalMsg" class="modal-copy">🕌 Dah masuk waktu solat! Masa permainan direhatkan seketika — jom ambil wuduk &amp; solat dulu ya!</p>
       <div class="modal-actions">
         <button type="button" id="btnPrayerDone" class="btn btn-teal btn-lg">🤲 Saya Dah Solat! (+15 XP)</button>
-        <button type="button" id="btnPrayerLater" class="btn btn-outline">⏳ Nanti Kejap</button>
+      </div>
+      <div style="margin-top:10px;">
+        <button type="button" id="btnPrayerParentToggle" class="btn-link-subtle">🔑 Buka Kunci Ibu Bapa (PIN)</button>
+      </div>
+      <div id="prayerParentPinBox" class="hidden" style="margin-top:10px;">
+        <div class="pin-center">
+          <input id="prayerParentPinInput" type="password" inputmode="numeric" maxlength="4" class="text-input pin-input" placeholder="••••" aria-label="PIN Ibu Bapa" />
+          <div id="prayerParentPinError" class="form-error hidden">PIN ibu bapa tidak tepat.</div>
+        </div>
+        <div class="modal-actions" style="margin-top:8px;">
+          <button type="button" id="btnPrayerParentUnlock" class="btn btn-blue btn-sm">🔓 Buka Kunci Sekarang</button>
+        </div>
       </div>
     </div>
   </div>
@@ -797,8 +808,8 @@
     </div>
   </div>
 
-  <script src="data.js?v=2.8.1"></script>
-  <script src="world.js?v=2.8.1"></script>
-  <script src="app.js?v=2.8.1"></script>
+  <script src="data.js?v=2.8.2"></script>
+  <script src="world.js?v=2.8.2"></script>
+  <script src="app.js?v=2.8.2"></script>
 </body>
 </html>
