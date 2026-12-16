@@ -4,63 +4,63 @@
   const WORLD_W = 1600;
   const WORLD_H = 1100;
 
-  // Susun atur organik + nisbah aspek & skala sebenar bagi 6 sprite bangunan PNG
+  // Susun atur organik + skala bangunan megah (~13% lebih besar) & nisbah aspek sebenar 6 sprite PNG
   const BUILDINGS = [
-    { id: 'hall', x: 155, y: 120, w: 224, h: 176, roofColor: '#b45309', roofHi: '#facc15', wallColor: '#fefce8', label: 'Dewan Trofi', icon: '🏆' },
-    { id: 'art', x: 525, y: 350, w: 204, h: 172, roofColor: '#92400e', roofHi: '#d97706', wallColor: '#fef3c7', label: 'Pondok Seni', icon: '🎨' },
-    { id: 'surau', x: 1145, y: 92, w: 210, h: 204, roofColor: '#0f766e', roofHi: '#14b8a6', wallColor: '#ecfeff', label: 'Surau Kampung', icon: '🕌' },
-    { id: 'home', x: 115, y: 705, w: 206, h: 194, roofColor: '#b45309', roofHi: '#d97706', wallColor: '#fef3c7', label: 'Rumah Sendiri', icon: '🏠' },
-    { id: 'school', x: 1155, y: 575, w: 244, h: 152, roofColor: '#1d4ed8', roofHi: '#3b82f6', wallColor: '#eff6ff', label: 'Sekolah Ilmu', icon: '🏫' },
-    { id: 'gelanggang', x: 935, y: 554, w: 196, h: 141, roofColor: '#c2410c', roofHi: '#fb923c', wallColor: '#fff7ed', label: 'Gelanggang Warisan', icon: '🎲' }
+    { id: 'hall', x: 138, y: 98, w: 254, h: 201, roofColor: '#b45309', roofHi: '#facc15', wallColor: '#fefce8', label: 'Dewan Trofi', icon: '🏆' },
+    { id: 'art', x: 510, y: 328, w: 232, h: 197, roofColor: '#92400e', roofHi: '#d97706', wallColor: '#fef3c7', label: 'Pondok Seni', icon: '🎨' },
+    { id: 'surau', x: 1135, y: 68, w: 238, h: 230, roofColor: '#0f766e', roofHi: '#14b8a6', wallColor: '#ecfeff', label: 'Surau Kampung', icon: '🕌' },
+    { id: 'home', x: 102, y: 678, w: 236, h: 223, roofColor: '#b45309', roofHi: '#d97706', wallColor: '#fef3c7', label: 'Rumah Sendiri', icon: '🏠' },
+    { id: 'school', x: 1185, y: 556, w: 278, h: 174, roofColor: '#1d4ed8', roofHi: '#3b82f6', wallColor: '#eff6ff', label: 'Sekolah Ilmu', icon: '🏫' },
+    { id: 'gelanggang', x: 940, y: 554, w: 220, h: 159, roofColor: '#c2410c', roofHi: '#fb923c', wallColor: '#fff7ed', label: 'Gelanggang Warisan', icon: '🎲' }
   ];
 
   // Zon Interaksi NPC / Lokasi di hadapan tangga setiap bangunan
   const HOTSPOTS = [
-    { id: 'hall', type: 'location', x: 258, y: 320, r: 64, label: 'Dewan Trofi CilikQuest', btnText: '🏆 Masuk Dewan', icon: '🏆', npc: { name: 'Penjaga', color: '#eab308', head: 'topi' } },
-    { id: 'art', type: 'location', x: 635, y: 548, r: 60, label: 'Pondok Seni • Lakaran Jawi', btnText: '✍️ Lukis & Trace', icon: '✍️' },
-    { id: 'surau', type: 'location', x: 1245, y: 324, r: 64, label: 'Surau • Ustazah Aminah', btnText: '🕌 Jumpa Ustazah', icon: '🕌', npc: { name: 'Ustazah', color: '#14b8a6', head: 'tudung' } },
-    { id: 'home', type: 'location', x: 215, y: 926, r: 62, label: 'Katil Rumah (Tidur & Simpan)', btnText: '🛏️ Tidur / Rehat', icon: '🛏️' },
+    { id: 'hall', type: 'location', x: 262, y: 326, r: 66, label: 'Dewan Trofi CilikQuest', btnText: '🏆 Masuk Dewan', icon: '🏆', npc: { name: 'Penjaga', color: '#eab308', head: 'topi' } },
+    { id: 'art', type: 'location', x: 632, y: 552, r: 62, label: 'Pondok Seni • Lakaran Jawi', btnText: '✍️ Lukis & Trace', icon: '✍️' },
+    { id: 'surau', type: 'location', x: 1246, y: 326, r: 66, label: 'Surau • Ustazah Aminah', btnText: '🕌 Jumpa Ustazah', icon: '🕌', npc: { name: 'Ustazah', color: '#14b8a6', head: 'tudung' } },
+    { id: 'home', type: 'location', x: 215, y: 928, r: 64, label: 'Katil Rumah (Tidur & Simpan)', btnText: '🛏️ Tidur / Rehat', icon: '🛏️' },
     { id: 'garden', type: 'location', x: 512, y: 875, r: 72, label: 'Kebun Mini • Siram Pokok', btnText: '🌱 Siram Kebun', icon: '🌱' },
-    { id: 'field', type: 'location', x: 925, y: 855, r: 74, label: 'Padang Cergas • Jurulatih', btnText: '🏃 Misi 60 Saat', icon: '🏃', npc: { name: 'Jurulatih', color: '#e11d48', head: 'topi' } },
-    { id: 'school', type: 'location', x: 1272, y: 758, r: 64, label: 'Sekolah Ilmu • Cikgu Amir', btnText: '📚 Masuk Kelas', icon: '📚', npc: { name: 'Cikgu', color: '#2563eb', head: 'kopiah' } },
-    { id: 'gelanggang', type: 'location', x: 1030, y: 720, r: 62, label: 'Gelanggang Warisan • Pak Long', btnText: '🎲 Main Tradisional', icon: '🎲', npc: { name: 'Pak Long', color: '#ea580c', head: 'songkok' } }
+    { id: 'field', type: 'location', x: 925, y: 862, r: 74, label: 'Padang Cergas • Jurulatih', btnText: '🏃 Misi 60 Saat', icon: '🏃', npc: { name: 'Jurulatih', color: '#e11d48', head: 'topi' } },
+    { id: 'school', type: 'location', x: 1318, y: 760, r: 66, label: 'Sekolah Ilmu • Cikgu Amir', btnText: '📚 Masuk Kelas', icon: '📚', npc: { name: 'Cikgu', color: '#2563eb', head: 'kopiah' } },
+    { id: 'gelanggang', type: 'location', x: 1045, y: 734, r: 62, label: 'Gelanggang Warisan • Pak Long', btnText: '🎲 Main Tradisional', icon: '🎲', npc: { name: 'Pak Long', color: '#ea580c', head: 'songkok' } }
   ];
 
   const SIGNPOSTS = [
-    { x: 395, y: 315, text: 'Dewan 🏆' },
-    { x: 495, y: 515, text: 'Seni 🎨' },
-    { x: 1115, y: 295, text: 'Surau 🕌' },
-    { x: 345, y: 750, text: 'Rumah 🏠' },
-    { x: 710, y: 860, text: 'Padang 🏃' },
-    { x: 895, y: 660, text: 'Warisan 🎲' },
-    { x: 1120, y: 745, text: 'Sekolah 🏫' }
+    { x: 428, y: 292, text: 'Dewan 🏆' },
+    { x: 486, y: 505, text: 'Seni 🎨' },
+    { x: 1098, y: 278, text: 'Surau 🕌' },
+    { x: 358, y: 792, text: 'Rumah 🏠' },
+    { x: 702, y: 818, text: 'Padang 🏃' },
+    { x: 896, y: 642, text: 'Warisan 🎲' },
+    { x: 1168, y: 772, text: 'Sekolah 🏫' }
   ];
 
-  // Sungai berkelok (meandering river) + jambatan penghubung utara-selatan
+  // Sungai berkelok (meandering river) + jambatan kayu lebih kemas & ramping
   const RIVER_HALF_W = 42;
   const BRIDGES = [
-    { x: 345, w: 118 },
-    { x: 965, w: 120 }
+    { x: 362, w: 84 },
+    { x: 982, w: 86 }
   ];
 
   const LAMP_POSTS = [
-    { x: 390, y: 345 },
-    { x: 765, y: 365 },
-    { x: 1120, y: 325 },
-    { x: 365, y: 725 },
-    { x: 735, y: 895 },
-    { x: 1135, y: 780 }
+    { x: 325, y: 368 },
+    { x: 760, y: 362 },
+    { x: 1052, y: 368 },
+    { x: 432, y: 708 },
+    { x: 722, y: 942 },
+    { x: 1472, y: 758 }
   ];
 
   const PELITA_SPOTS = [
-    { x: 170, y: 915 },
-    { x: 275, y: 915 },
-    { x: 1200, y: 300 },
-    { x: 1320, y: 300 },
-    { x: 345, y: 635 },
-    { x: 460, y: 635 },
-    { x: 965, y: 455 },
-    { x: 1085, y: 455 }
+    { x: 168, y: 918 },
+    { x: 272, y: 918 },
+    { x: 1192, y: 306 },
+    { x: 1308, y: 306 },
+    { x: 352, y: 635 },
+    { x: 454, y: 635 },
+    { x: 972, y: 455 },
+    { x: 1076, y: 455 }
   ];
 
   // Enjin pemuat aset sprite PNG pilihan (assets/sprites/) tanpa ralat konsol jika belum wujud
@@ -504,23 +504,23 @@
     }
 
     function drawCobblestoneStrip(x, y, w, h) {
-      pxBox(x, y, w, h, '#8c6b48', '#5c4028', 2);
+      pxBox(x, y, w, h, '#b99970', '#8b6f4e', 2);
       const step = 22;
       for (let sy = y + 4; sy < y + h - 8; sy += 16) {
         const offset = ((Math.floor(sy / 16) % 2) * 10);
         for (let sx = x + 4 + offset; sx < x + w - 12; sx += step) {
-          const shade = ((sx + sy) % 3 === 0) ? '#d6d3d1' : (((sx + sy) % 2 === 0) ? '#cbd5e1' : '#a8a29e');
-          pxBox(sx, sy, 15, 10, shade, '#57534e', 1);
-          pxRect(sx + 2, sy + 1, 10, 2, '#f5f5f4');
+          const shade = ((sx + sy) % 3 === 0) ? '#d8cab4' : (((sx + sy) % 2 === 0) ? '#cfc0a8' : '#beae94');
+          pxBox(sx, sy, 15, 10, shade, '#8f7b62', 1);
+          pxRect(sx + 2, sy + 1, 10, 2, '#ede5d8');
         }
       }
     }
 
     function drawWoodPlankStrip(x, y, w, h) {
-      pxBox(x, y, w, h, '#92400e', '#451a03', 2);
+      pxBox(x, y, w, h, '#8a5a36', '#6b4423', 2);
       for (let py = y + 3; py < y + h - 4; py += 10) {
-        pxRect(x + 3, py, w - 6, 7, '#b45309');
-        pxRect(x + 3, py, w - 6, 2, '#d97706');
+        pxRect(x + 3, py, w - 6, 7, '#a57148');
+        pxRect(x + 3, py, w - 6, 2, '#c48f60');
       }
     }
 
@@ -724,9 +724,13 @@
       const sprKey = kind === 'palm' ? 'pokok_kelapa' : (kind === 'rambutan' ? 'pokok_rambutan' : 'pokok');
       const spr = getReadySprite(sprKey) || getReadySprite('pokok');
       if (spr) {
-        drawSoftShadow(tx, ty + 34, 22, 8);
+        const natRatio = spr.naturalWidth / spr.naturalHeight;
+        const drawH = kind === 'palm' ? 112 : (kind === 'rambutan' ? 98 : 96);
+        const drawW = Math.round(drawH * natRatio);
+        const baseY = ty + 36;
+        drawSoftShadow(tx, baseY - 4, Math.round(drawW * 0.34), 9);
         ctx.imageSmoothingEnabled = false;
-        ctx.drawImage(spr, Math.round(tx - 32), Math.round(ty - 36), 64, 76);
+        ctx.drawImage(spr, Math.round(tx - drawW / 2), Math.round(baseY - drawH), drawW, drawH);
         return;
       }
       if (kind === 'palm') drawPixelPalmTree(tx, ty);
@@ -752,12 +756,12 @@
         ctx.lineTo(last[0], last[1]);
       };
 
-      ctx.strokeStyle = '#5c4028';
-      ctx.lineWidth = width + 6;
+      ctx.strokeStyle = '#8b6f4e';
+      ctx.lineWidth = width + 5;
       traceCurve();
       ctx.stroke();
 
-      ctx.strokeStyle = '#9c7852';
+      ctx.strokeStyle = '#b99970';
       ctx.lineWidth = width;
       traceCurve();
       ctx.stroke();
@@ -773,28 +777,28 @@
           const cx = x0 + (x1 - x0) * t;
           const cy = y0 + (y1 - y0) * t;
           const off = (s % 2 === 0 ? -9 : 7);
-          const shade = s % 3 === 0 ? '#d6d3d1' : (s % 2 === 0 ? '#cbd5e1' : '#a8a29e');
-          pxBox(cx - 8 + off, cy - 6, 15, 10, shade, '#57534e', 1);
-          pxBox(cx - 6 - off, cy + 5, 13, 8, '#cbd5e1', '#57534e', 1);
+          const shade = s % 3 === 0 ? '#d8cab4' : (s % 2 === 0 ? '#cfc0a8' : '#beae94');
+          pxBox(cx - 8 + off, cy - 6, 15, 10, shade, '#8f7b62', 1);
+          pxBox(cx - 6 - off, cy + 5, 13, 8, '#cfc0a8', '#8f7b62', 1);
         }
       }
     }
 
     function drawPixelTerrain(nowSec) {
-      // Padang rumput semula jadi yang lembut (tanpa petak kaku)
-      pxRect(0, 0, WORLD_W, WORLD_H, '#56a84c');
+      // Padang rumput hijau hangat semula jadi ala Stardew Valley
+      pxRect(0, 0, WORLD_W, WORLD_H, '#6ea854');
 
       const startX = Math.max(0, Math.floor(camera.x / 120) * 120);
       const startY = Math.max(0, Math.floor(camera.y / 120) * 120);
       const endX = Math.min(WORLD_W, camera.x + canvas.width + 120);
       const endY = Math.min(WORLD_H, camera.y + canvas.height + 120);
 
-      // Kelompok rumput organik & tunas lembut
+      // Tompok rumput organik hangat & bunga padang lembut
       for (let py = startY; py < endY; py += 120) {
         for (let px = startX; px < endX; px += 120) {
           const h = (px * 13 + py * 29) % 100;
           ctx.save();
-          ctx.fillStyle = h < 35 ? '#4c9b43' : (h < 70 ? '#63b555' : '#46913e');
+          ctx.fillStyle = h < 35 ? '#649c4b' : (h < 70 ? '#78b25d' : '#5e9647');
           ctx.beginPath();
           ctx.ellipse(px + 48 + (h % 25), py + 44 + ((h * 3) % 28), 46, 28, 0.25, 0, Math.PI * 2);
           ctx.fill();
@@ -803,59 +807,64 @@
           // Rumpun rumput 3 helai halus
           const gx = px + 26 + ((h * 7) % 62);
           const gy = py + 24 + ((h * 11) % 66);
-          pxRect(gx, gy, 3, 6, '#357a38');
-          pxRect(gx + 5, gy - 3, 3, 9, '#7ae077');
-          pxRect(gx + 10, gy + 1, 3, 5, '#357a38');
+          pxRect(gx, gy, 3, 6, '#4b7f38');
+          pxRect(gx + 5, gy - 3, 3, 9, '#85bd68');
+          pxRect(gx + 10, gy + 1, 3, 5, '#4b7f38');
           if (h % 5 === 0) {
-            pxRect(gx + 18, gy + 8, 4, 4, '#fef08a');
+            pxRect(gx + 18, gy + 8, 4, 4, '#f6e8a6');
           }
         }
       }
 
-      // Laluan batu susun (cobblestone) berliku menyambungkan kawasan utama
-      drawCurvedCobblePath([[265, 315], [405, 345], [615, 335], [845, 330], [1025, 325], [1260, 305]], 54);
-      drawCurvedCobblePath([[625, 335], [627, 545]], 44);
-      drawCurvedCobblePath([[405, 345], [405, 515], [405, 725], [225, 925]], 52);
-      drawCurvedCobblePath([[225, 925], [375, 955], [515, 945], [735, 910], [925, 890], [1165, 815], [1290, 770]], 52);
-      drawCurvedCobblePath([[1025, 325], [1025, 530], [1125, 685], [1290, 770]], 48);
+      // Laluan batu susun (cobblestone) berliku menyambungkan kawasan utama & jambatan ramping
+      drawCurvedCobblePath([[262, 324], [404, 345], [615, 335], [845, 330], [1025, 325], [1246, 324]], 50);
+      drawCurvedCobblePath([[630, 335], [632, 548]], 42);
+      drawCurvedCobblePath([[404, 345], [404, 515], [404, 725], [218, 926]], 48);
+      drawCurvedCobblePath([[218, 926], [375, 955], [515, 945], [735, 910], [925, 895], [1165, 815], [1318, 760]], 48);
+      drawCurvedCobblePath([[1025, 325], [1025, 530], [1172, 695], [1318, 760]], 46);
 
-      // Papan kayu depan anjung rumah & pondok seni
-      drawWoodPlankStrip(186, 892, 74, 28);
-      drawWoodPlankStrip(592, 518, 72, 26);
+      // Padang Cergas (rumput hijau lembut berlapis tanpa kotak putih besar di bawah Jurulatih)
+      drawSoftShadow(925, 864, 174, 110);
+      pxBox(755, 755, 340, 215, '#629a49', '#5a8d42', 3);
+      for (let si = 0; si < 7; si++) {
+        pxRect(763, 763 + si * 28, 324, 28, si % 2 === 0 ? '#6ba452' : '#629a49');
+      }
+      ctx.save();
+      ctx.strokeStyle = 'rgba(245, 240, 220, 0.55)';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(769, 769, 312, 187);
+      ctx.beginPath();
+      ctx.moveTo(925, 769);
+      ctx.lineTo(925, 956);
+      ctx.stroke();
+      ctx.strokeStyle = 'rgba(245, 240, 220, 0.50)';
+      ctx.beginPath();
+      ctx.arc(925, 862, 28, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
 
-      // Padang Cergas (kawasan tengah-tenggara sebelah sekolah)
-      drawSoftShadow(925, 858, 178, 114);
-      pxBox(755, 745, 340, 220, '#15803d', '#14532d', 4);
-      pxRect(765, 755, 320, 200, '#22c55e');
-      pxRect(765, 755, 320, 4, '#ffffff');
-      pxRect(765, 951, 320, 4, '#ffffff');
-      pxRect(765, 755, 4, 200, '#ffffff');
-      pxRect(1081, 755, 4, 200, '#ffffff');
-      pxRect(923, 755, 4, 200, '#ffffff');
-      pxBox(898, 828, 54, 54, 'rgba(255,255,255,0)', '#ffffff', 3);
-
-      // Sungai berkelok (meandering river) dengan tebing pasir beralun
+      // Sungai berkelok (meandering river) dengan tebing pasir hangat beralun
       const segW = 14;
       for (let x = 0; x < WORLD_W; x += segW) {
         const top = Math.round(riverTopAt(x));
         const bot = Math.round(riverBotAt(x));
-        pxRect(x, top - 11, segW, 13, '#e7c687');
-        pxRect(x, top - 13, segW, 4, '#926731');
-        pxRect(x, bot - 2, segW, 13, '#e7c687');
-        pxRect(x, bot + 9, segW, 4, '#926731');
-        pxRect(x, top, segW, bot - top, '#0284c7');
-        pxRect(x, top, segW, 8, '#0369a1');
-        pxRect(x, bot - 7, segW, 7, '#0369a1');
+        pxRect(x, top - 11, segW, 13, '#d9be8c');
+        pxRect(x, top - 13, segW, 4, '#9a7d52');
+        pxRect(x, bot - 2, segW, 13, '#d9be8c');
+        pxRect(x, bot + 9, segW, 4, '#9a7d52');
+        pxRect(x, top, segW, bot - top, '#3b8ea5');
+        pxRect(x, top, segW, 8, '#2f778c');
+        pxRect(x, bot - 7, segW, 7, '#2f778c');
       }
 
-      // Riak air beranimasi mengikut lengkungan sungai
+      // Riak air beranimasi lembut mengikut lengkungan sungai
       const shift = Math.floor(nowSec * 24) % 48;
       for (let wx = -48; wx < WORLD_W + 48; wx += 52) {
         const sx = wx + shift;
         const cy = Math.round(riverCenterY(sx));
-        pxRect(sx, cy - 12, 16, 4, '#7dd3fc');
-        pxRect(sx + 18, cy - 16, 6, 4, '#e0f2fe');
-        pxRect(sx + 10, cy + 14, 18, 4, '#38bdf8');
+        pxRect(sx, cy - 12, 16, 4, '#8ecae6');
+        pxRect(sx + 18, cy - 16, 6, 4, '#cae9f5');
+        pxRect(sx + 10, cy + 14, 18, 4, '#8ecae6');
       }
 
       // Daun teratai & bunga teratai di atas lengkungan sungai
@@ -863,40 +872,41 @@
       lotusXs.forEach((lx, i) => {
         const ly = Math.round(riverCenterY(lx) + ((i % 2 === 0) ? -6 : 8));
         const bob = Math.round(Math.sin(nowSec * 2 + i) * 2);
-        pxBox(lx - 11, ly + bob - 7, 22, 14, '#16a34a', '#14532d', 1.5);
-        pxRect(lx - 3, ly + bob - 3, 6, 4, '#4ade80');
+        pxBox(lx - 11, ly + bob - 7, 22, 14, '#4d8a3f', '#2e5726', 1.5);
+        pxRect(lx - 3, ly + bob - 3, 6, 4, '#78b25d');
         if (i % 2 === 0) {
           pxBox(lx - 4, ly + bob - 8, 8, 6, '#f472b6', '#831843', 1);
         }
       });
 
-      // 2 Jambatan Papan Kayu merentas tebing sungai berkelok
+      // 2 Jambatan Papan Kayu ramping merentas tebing sungai berkelok
       BRIDGES.forEach((b) => {
         const bTop = Math.min(riverTopAt(b.x), riverTopAt(b.x + b.w)) - 14;
         const bBot = Math.max(riverBotAt(b.x), riverBotAt(b.x + b.w)) + 14;
         const bH = bBot - bTop;
-        pxRect(b.x + 6, bTop + 14, b.w, bH - 22, 'rgba(15, 23, 42, 0.24)');
+        pxRect(b.x + 5, bTop + 14, b.w, bH - 22, 'rgba(15, 23, 42, 0.22)');
         drawWoodPlankStrip(b.x, bTop, b.w, bH);
-        pxBox(b.x - 2, bTop - 2, 10, bH + 4, '#78350f', '#0f172a', 2);
-        pxBox(b.x + b.w - 8, bTop - 2, 10, bH + 4, '#78350f', '#0f172a', 2);
-        pxRect(b.x, bTop, 6, 6, '#facc15');
-        pxRect(b.x + b.w - 6, bTop, 6, 6, '#facc15');
+        pxBox(b.x - 2, bTop - 2, 8, bH + 4, '#6b4423', '#452812', 2);
+        pxBox(b.x + b.w - 6, bTop - 2, 8, bH + 4, '#6b4423', '#452812', 2);
+        pxRect(b.x, bTop, 5, 5, '#e8b954');
+        pxRect(b.x + b.w - 5, bTop, 5, 5, '#e8b954');
       });
 
       // Rumpun bunga liar & batu hiasan
-      const flowers = [[465, 255], [790, 250], [1075, 235], [1415, 265], [275, 690], [670, 745], [1485, 845]];
+      const flowers = [[465, 255], [790, 250], [1075, 235], [1425, 275], [275, 675], [670, 745], [1495, 845]];
       flowers.forEach(([fx, fy], idx) => {
-        drawWildFlowerClump(fx, fy, idx % 2 === 0 ? '#f43f5e' : '#a855f7', '#facc15');
+        drawWildFlowerClump(fx, fy, idx % 2 === 0 ? '#f43f5e' : '#a855f7', '#f6e8a6');
       });
-      const rocks = [[115, 425], [495, 465], [885, 445], [1465, 535], [105, 985]];
+      const rocks = [[115, 425], [472, 462], [885, 445], [1495, 520], [92, 985]];
       rocks.forEach(([rx, ry]) => drawDecorativeRock(rx, ry));
 
-      // Kelompok pokok rimbun di sekeliling sempadan peta & pohon rindang di Surau
+      // Kepelbagaian pokok: kelapa tepi sungai/rumah, rambutan kawasan kampung, & pokok rimbun sempadan
       const treeSpots = [
-        [68, 92, 'palm'], [110, 120, 'bush'], [435, 110, 'rambutan'], [825, 105, 'palm'],
-        [1070, 130, 'bush'], [1415, 118, 'rambutan'], [1465, 185, 'palm'], [1525, 135, 'bush'],
-        [70, 385, 'rambutan'], [1530, 395, 'palm'], [68, 705, 'palm'], [105, 740, 'bush'],
-        [1520, 660, 'bush'], [460, 1020, 'rambutan'], [960, 1025, 'palm'], [1510, 995, 'rambutan']
+        [66, 94, 'palm'], [112, 118, 'bush'], [442, 115, 'rambutan'], [825, 108, 'palm'],
+        [1062, 128, 'rambutan'], [1418, 118, 'rambutan'], [1478, 185, 'palm'], [1528, 132, 'bush'],
+        [72, 385, 'rambutan'], [185, 482, 'palm'], [755, 588, 'palm'], [1530, 392, 'palm'],
+        [66, 705, 'palm'], [102, 650, 'bush'], [365, 995, 'palm'], [465, 1020, 'rambutan'],
+        [960, 1025, 'palm'], [1220, 1005, 'rambutan'], [1522, 655, 'bush'], [1515, 995, 'rambutan']
       ];
       treeSpots.forEach(([tx, ty, kind]) => drawTreeSpriteOrFallback(tx, ty, kind));
 
@@ -1287,7 +1297,15 @@
 
       HOTSPOTS.forEach((h) => {
         const isNear = nearestInteractable && nearestInteractable.id === h.id;
-        pxBox(h.x - 18, h.y + 4, 36, 12, isNear ? 'rgba(250, 204, 21, 0.45)' : 'rgba(20, 184, 166, 0.25)', isNear ? '#facc15' : '#14b8a6', 2);
+        ctx.save();
+        ctx.fillStyle = isNear ? 'rgba(250, 204, 21, 0.36)' : 'rgba(255, 255, 255, 0.14)';
+        ctx.strokeStyle = isNear ? 'rgba(250, 204, 21, 0.85)' : 'rgba(255, 255, 255, 0.25)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.ellipse(h.x, h.y + 10, 20, 7, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
 
         if (h.npc) {
           drawNpcSpriteOrFallback(npcSpriteMap[h.id], h.x, h.y - 8, 1, 0, false, {
@@ -1325,29 +1343,27 @@
         ctx.fillText('!', tokKetua.x, tokKetua.y - 65 + bounce);
       }
 
-      // Spesies Teroka Alam yang belum dikaji hari ini (hilang / vanish selepas diambil)
+      // Spesies Teroka Alam yang belum dikaji hari ini (tanpa kotak latar, terus di atas rumput dengan bayang lembut)
       const activeCritters = getActiveCritters(st);
       activeCritters.forEach((c, idx) => {
         const bobY = Math.round(Math.sin(nowSec * 3.2 + idx) * 4);
         const dx = Math.round(Math.cos(nowSec * 1.4 + idx * 2) * 8);
-        drawSoftShadow(c.x + dx, c.y + 16, 12, 4);
-        pxBox(c.x + dx - 14, c.y + bobY - 14, 28, 28, 'rgba(250, 204, 21, 0.45)', '#facc15', 2);
-        ctx.font = '21px serif';
+        drawSoftShadow(c.x + dx, c.y + 13, 11, 4);
+        ctx.font = '23px serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(c.emoji, Math.round(c.x + dx), Math.round(c.y + bobY + 1));
+        ctx.fillText(c.emoji, Math.round(c.x + dx), Math.round(c.y + bobY));
       });
 
-      // Sampah Kitar Semula yang belum dikutip hari ini (hilang / vanish selepas masuk tong betul)
+      // Sampah Kitar Semula yang belum dikutip hari ini (tanpa kotak latar oren)
       const activeLitter = getActiveLitter(st);
       activeLitter.forEach((l, idx) => {
         const bob = Math.sin(nowSec * 4 + idx) > 0 ? -2 : 0;
-        drawSoftShadow(l.x, l.y + 15, 11, 4);
-        pxBox(l.x - 13, l.y + bob - 13, 26, 26, 'rgba(251, 146, 60, 0.4)', '#fb923c', 2);
-        ctx.font = '19px serif';
+        drawSoftShadow(l.x, l.y + 12, 10, 4);
+        ctx.font = '22px serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(l.emoji, Math.round(l.x), Math.round(l.y + bob + 1));
+        ctx.fillText(l.emoji, Math.round(l.x), Math.round(l.y + bob));
       });
     }
 
