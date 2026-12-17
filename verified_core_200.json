@@ -4822,5 +4822,28 @@
     ],
     "contact_number": "+60 13-700 7096",
     "maps_url": "https://www.google.com/maps/place/Castury/@2.902859,101.7630732,17z/data=!3m1!4b1!4m6!3m5!1s0x31cdc900465b2237:0xa8f6f04f107d2d03!8m2!3d2.902859!4d101.7630732!16s%2Fg%2F11zh88hlhv"
+  },
+  {
+    "name": "Nostalgia Cafe Tropicana Aman",
+    "slug": "nostalgia-cafe-tropicana-aman",
+    "category": "Kafe & Manis",
+    "carb_type": "Nasi / Mi / Roti",
+    "budget_tier": "Mid (RM10-30)",
+    "address": "No. 6-G, Jalan Aman Sinaria 7, Bandar Tropicana Aman, 42500 Telok Panglima Garang, Selangor",
+    "latitude": 2.9438656,
+    "longitude": 101.5289592,
+    "operating_hours": "11:30 AM - 11:00 PM (Sabtu: 11:00 AM - 11:00 PM)",
+    "closed_days": "Tiada Cuti",
+    "specialty_menu": "Nasi Lemak Ayam Berempah, Laksa Nyonya, Char Kuey Teow, Lempeng & Karipap, Kopi Klasik & Caramel Macchiato",
+    "taste_tags": "pedas, manis, sup",
+    "is_halal_verified": 1,
+    "is_active": 1,
+    "confidence_score": 100,
+    "verified_sources": [
+      "Google Maps Ground Truth",
+      "Community Suggestion & Live Review 2026"
+    ],
+    "contact_number": "+60 11-1886 8387",
+    "maps_url": "https://www.google.com/maps/place/Nostalgia+Cafe+Tpocicana+aman/@2.9438656,101.5289592,17z/data=!3m1!4b1!4m6!3m5!1s0x31cdb12752bb5357:0x566278ca992d7ba0!8m2!3d2.9438656!4d101.5289592!16s%2Fg%2F11zxpn5j81"
   }
 ]
