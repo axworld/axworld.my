@@ -73,6 +73,8 @@
       notifiedPrayersToday: [],
       tradisiWins: 0,
       purchasedDecorations: [],
+      purchasedCosmetics: [],
+      equippedCosmetics: [],
       unlockedTrophies: [],
       redeemedHistory: []
     };
@@ -93,6 +95,8 @@
     if (!Array.isArray(merged.studiedNatureToday)) merged.studiedNatureToday = [];
     if (!Array.isArray(merged.recycledLitter)) merged.recycledLitter = [];
     if (!Array.isArray(merged.purchasedDecorations)) merged.purchasedDecorations = [];
+    if (!Array.isArray(merged.purchasedCosmetics)) merged.purchasedCosmetics = [];
+    if (!Array.isArray(merged.equippedCosmetics)) merged.equippedCosmetics = [];
     if (!Array.isArray(merged.unlockedTrophies)) merged.unlockedTrophies = [];
     if (!Array.isArray(merged.redeemedHistory)) merged.redeemedHistory = [];
     if (!Array.isArray(merged.notifiedPrayersToday)) merged.notifiedPrayersToday = [];
@@ -272,6 +276,98 @@
       [1174.66, 0.42, 0.9, 0.09, 'sine']
     ]);
   }
+
+  // ===================================================================
+  // MUZIK LATAR KAMPUNG LEMBUT (BGM KALIMBA/CHIPTUNE PENTATONIK)
+  // ===================================================================
+  const BGM_MELODY = [
+    523.25, 659.25, 783.99, 659.25, 880.0, 783.99, 659.25, 587.33,
+    523.25, 587.33, 659.25, 783.99, 1046.5, 880.0, 783.99, 659.25
+  ];
+  const BGM_BASS = [130.81, 146.83, 164.81, 196.0];
+  let bgmUnlocked = false;
+  let bgmInterval = null;
+  let bgmMasterGain = null;
+  let bgmStep = 0;
+
+  function shouldPlayBgm() {
+    if (!bgmUnlocked || !state.soundEnabled || document.hidden) return false;
+    const prayerEl = document.getElementById('prayerModal');
+    if (prayerEl && !prayerEl.classList.contains('hidden')) return false;
+    if (typeof activePlayingGlobalId !== 'undefined' && activePlayingGlobalId !== null) return false;
+    if (typeof qariAudio !== 'undefined' && qariAudio && !qariAudio.paused && !qariAudio.ended) return false;
+    return true;
+  }
+
+  function tickBgmNote() {
+    if (!shouldPlayBgm()) return;
+    const ctx = getAudioCtx();
+    if (!ctx) return;
+    if (!bgmMasterGain) {
+      bgmMasterGain = ctx.createGain();
+      bgmMasterGain.gain.value = 0.032;
+      bgmMasterGain.connect(ctx.destination);
+    }
+    const now = ctx.currentTime;
+    const freq = BGM_MELODY[bgmStep % BGM_MELODY.length];
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(freq, now);
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.exponentialRampToValueAtTime(0.65, now + 0.03);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.38);
+    osc.connect(g);
+    g.connect(bgmMasterGain);
+    osc.start(now);
+    osc.stop(now + 0.41);
+
+    if (bgmStep % 4 === 0) {
+      const bassFreq = BGM_BASS[Math.floor(bgmStep / 4) % BGM_BASS.length];
+      const bOsc = ctx.createOscillator();
+      const bGain = ctx.createGain();
+      bOsc.type = 'sine';
+      bOsc.frequency.setValueAtTime(bassFreq, now);
+      bGain.gain.setValueAtTime(0.0001, now);
+      bGain.gain.exponentialRampToValueAtTime(0.45, now + 0.04);
+      bGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.72);
+      bOsc.connect(bGain);
+      bGain.connect(bgmMasterGain);
+      bOsc.start(now);
+      bOsc.stop(now + 0.76);
+    }
+    bgmStep = (bgmStep + 1) % BGM_MELODY.length;
+  }
+
+  function syncBgmState() {
+    const active = shouldPlayBgm();
+    const ctx = audioCtx;
+    if (bgmMasterGain && ctx) {
+      try {
+        bgmMasterGain.gain.setTargetAtTime(active ? 0.032 : 0.0001, ctx.currentTime, 0.05);
+      } catch {}
+    }
+    if (active) {
+      if (!bgmInterval) {
+        tickBgmNote();
+        bgmInterval = setInterval(tickBgmNote, 430);
+      }
+    } else if (bgmInterval) {
+      clearInterval(bgmInterval);
+      bgmInterval = null;
+    }
+  }
+
+  function unlockBgmOnGesture() {
+    if (!bgmUnlocked) {
+      bgmUnlocked = true;
+      getAudioCtx();
+    }
+    syncBgmState();
+  }
+  window.addEventListener('pointerdown', unlockBgmOnGesture, { passive: true });
+  window.addEventListener('keydown', unlockBgmOnGesture);
+  document.addEventListener('visibilitychange', syncBgmState);
 
   // ===================================================================
   // KAWALAN MODAL & PAUSE DUNIA 2D
@@ -497,6 +593,7 @@
     state.soundEnabled = !state.soundEnabled;
     saveState();
     updateHud();
+    syncBgmState();
     if (state.soundEnabled) playPop();
   });
 
@@ -753,10 +850,6 @@
     document.querySelectorAll('#avMoodGrid .pill-btn').forEach((b) => {
       b.classList.toggle('is-active', b.dataset.mood === avDraft.mood);
     });
-    document.querySelectorAll('#avColorRow .swatch-btn').forEach((b, idx) => {
-      b.classList.toggle('is-active', idx === 0);
-    });
-    renderAvatarHeadwearOptions();
     renderAvatarPreview();
     openModal('avatarOverlay');
   }
@@ -823,46 +916,7 @@
     document.getElementById('avPreviewCaption').textContent = `${avDraft.name || 'Juara Cilik'} (${avDraft.age} Thn) & ${petLabel}`;
   }
 
-  function renderAvatarHeadwearOptions() {
-    const headRow = document.getElementById('avHeadRow');
-    headRow.innerHTML = '';
-    const options = (Data.HEADWEAR_BY_GENDER && Data.HEADWEAR_BY_GENDER[avDraft.gender]) || [];
-    avDraft.headwear = sanitizeHeadwearForGender(avDraft.gender, avDraft.headwear);
-
-    options.forEach((opt) => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = `pill-btn${opt.id === avDraft.headwear ? ' is-active' : ''}`;
-      btn.dataset.head = opt.id;
-      btn.textContent = `${opt.icon} ${opt.label}`;
-      btn.addEventListener('click', () => {
-        playPop();
-        avDraft.headwear = opt.id;
-        headRow.querySelectorAll('.pill-btn').forEach((x) => x.classList.toggle('is-active', x === btn));
-        renderAvatarPreview();
-      });
-      headRow.appendChild(btn);
-    });
-  }
-
   function initAvatarCreatorUi() {
-    const colorRow = document.getElementById('avColorRow');
-    colorRow.innerHTML = '';
-    Data.SHIRT_COLORS.forEach((col) => {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = `swatch-btn${col.hex === avDraft.shirtColor ? ' is-active' : ''}`;
-      b.style.background = col.hex;
-      b.setAttribute('aria-label', col.name);
-      b.addEventListener('click', () => {
-        playPop();
-        avDraft.shirtColor = col.hex;
-        colorRow.querySelectorAll('.swatch-btn').forEach((x) => x.classList.toggle('is-active', x === b));
-        renderAvatarPreview();
-      });
-      colorRow.appendChild(b);
-    });
-
     document.getElementById('avInputName').addEventListener('input', (e) => {
       avDraft.name = e.target.value.trim() || 'Juara Cilik';
       renderAvatarPreview();
@@ -872,15 +926,11 @@
       btn.addEventListener('click', () => {
         playPop();
         avDraft.gender = btn.dataset.gender === 'girl' ? 'girl' : 'boy';
+        avDraft.headwear = avDraft.gender === 'girl' ? 'tudung' : 'kopiah';
         document.querySelectorAll('#avGenderRow .pill-btn').forEach((x) => x.classList.toggle('is-active', x === btn));
-        const validList = Data.HEADWEAR_BY_GENDER[avDraft.gender] || [];
-        avDraft.headwear = validList.length ? validList[0].id : 'kopiah';
-        renderAvatarHeadwearOptions();
         renderAvatarPreview();
       });
     });
-
-    renderAvatarHeadwearOptions();
 
     document.querySelectorAll('#avAgeRow .pill-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -1082,6 +1132,7 @@
     activePlayingGlobalId = null;
     document.getElementById('surauAudioStatus').textContent = 'Audio Qari Mishary Alafasy (.mp3)';
     highlightPlayingAyah();
+    syncBgmState();
   }
 
   function highlightPlayingAyah() {
@@ -1093,10 +1144,12 @@
 
   function playAyahGlobalId(globalId) {
     activePlayingGlobalId = globalId;
+    syncBgmState();
     highlightPlayingAyah();
     document.getElementById('surauAudioStatus').textContent = `⏳ Memuatkan bacaan Qari (Ayat #${globalId})...`;
     qariAudio.src = `${Data.QARI_CDN}${globalId}.mp3`;
     qariAudio.play().then(() => {
+      syncBgmState();
       const repNote = repeat3Enabled ? ` • Ulang (${4 - ayahRepeatLeft}/3)` : '';
       document.getElementById('surauAudioStatus').textContent = `🔊 Sedang dibaca oleh Qari Mishary Alafasy${repNote}`;
       state.surauCompletedCount += 1;
@@ -1104,6 +1157,8 @@
       saveState();
       evaluateTrophies();
     }).catch(() => {
+      activePlayingGlobalId = null;
+      syncBgmState();
       document.getElementById('surauAudioStatus').textContent = '⚠️ Audio memerlukan sambungan internet aktif ke CDN Qari.';
     });
   }
@@ -1122,6 +1177,7 @@
     }
     activePlayingGlobalId = null;
     highlightPlayingAyah();
+    syncBgmState();
     document.getElementById('surauAudioStatus').textContent = '✅ Bacaan selesai! Barakallahu fiikum.';
     grantXp(10);
   });
@@ -2285,6 +2341,8 @@
 
     const avail = Math.max(0, state.xp - state.spentXp);
     document.getElementById('hallShopXp').textContent = `${avail} XP`;
+    const cosXpEl = document.getElementById('hallCosmeticXp');
+    if (cosXpEl) cosXpEl.textContent = `${avail} XP`;
     document.getElementById('hallCouponXp').textContent = `${avail} XP`;
 
     // Kedai Hias Kampung
@@ -2327,6 +2385,67 @@
       card.appendChild(btn);
       decoGrid.appendChild(card);
     });
+
+    // Gaya & Aksesori Watak (Cosmetics)
+    const cosGrid = document.getElementById('hallCosmeticGrid');
+    if (cosGrid) {
+      cosGrid.innerHTML = '';
+      if (!Array.isArray(state.purchasedCosmetics)) state.purchasedCosmetics = [];
+      if (!Array.isArray(state.equippedCosmetics)) state.equippedCosmetics = [];
+      (Data.SHOP_COSMETICS || []).forEach((item) => {
+        const owned = state.purchasedCosmetics.includes(item.id);
+        const equipped = state.equippedCosmetics.includes(item.id);
+        const card = document.createElement('div');
+        card.className = 'shop-card';
+
+        const left = document.createElement('div');
+        const title = document.createElement('div');
+        title.style.fontWeight = '800';
+        title.textContent = `${item.emoji} ${item.name}`;
+        const desc = document.createElement('div');
+        desc.style.fontSize = '0.78rem';
+        desc.style.color = '#cbd5e1';
+        desc.textContent = `${item.desc} (${item.cost} XP)`;
+        left.appendChild(title);
+        left.appendChild(desc);
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        if (!owned) {
+          btn.className = 'btn btn-sm btn-gold';
+          btn.textContent = `Beli ${item.cost}`;
+          btn.disabled = avail < item.cost;
+          btn.addEventListener('click', () => {
+            const curAvail = Math.max(0, state.xp - state.spentXp);
+            if (curAvail < item.cost) return;
+            state.spentXp += item.cost;
+            if (!state.purchasedCosmetics.includes(item.id)) state.purchasedCosmetics.push(item.id);
+            if (!state.equippedCosmetics.includes(item.id)) state.equippedCosmetics.push(item.id);
+            saveState();
+            playCheer();
+            updateHud();
+            renderHallModal();
+          });
+        } else {
+          btn.className = `btn btn-sm ${equipped ? 'btn-teal' : 'btn-blue'}`;
+          btn.textContent = equipped ? '✓ Dipakai' : 'Pakai';
+          btn.addEventListener('click', () => {
+            playPop();
+            if (equipped) {
+              state.equippedCosmetics = state.equippedCosmetics.filter((id) => id !== item.id);
+            } else {
+              state.equippedCosmetics.push(item.id);
+            }
+            saveState();
+            renderHallModal();
+          });
+        }
+
+        card.appendChild(left);
+        card.appendChild(btn);
+        cosGrid.appendChild(card);
+      });
+    }
 
     // Kupon Ibu Bapa
     const cGrid = document.getElementById('hallCouponGrid');
@@ -2391,6 +2510,7 @@
       document.querySelectorAll('#hallTabs .pill-btn').forEach((b) => b.classList.toggle('is-active', b === btn));
       document.getElementById('hallPanelTrophies').classList.toggle('hidden', target !== 'trophies');
       document.getElementById('hallPanelShop').classList.toggle('hidden', target !== 'shop');
+      document.getElementById('hallPanelCosmetics').classList.toggle('hidden', target !== 'cosmetics');
       document.getElementById('hallPanelCoupons').classList.toggle('hidden', target !== 'coupons');
     });
   });
@@ -2804,6 +2924,7 @@
     prayerCountdownSec = 0;
     closeModal('prayerModal');
     timerPaused = sessionRemainingSec > 0 ? prayerPrevTimerPaused : true;
+    syncBgmState();
   }
 
   function showPrayerNotification(prayerName, timeStr, isDemo) {
@@ -2842,6 +2963,7 @@
     }, 1000);
 
     openModal('prayerModal');
+    syncBgmState();
   }
 
   function parseMinutes(hhmm) {
@@ -3745,6 +3867,7 @@
     return {
       avatar: state.avatar,
       purchasedDecorations: state.purchasedDecorations,
+      equippedCosmetics: state.equippedCosmetics || [],
       studiedNatureToday: state.studiedNatureToday,
       recycledLitter: state.recycledLitter,
       dailyCritters: spawns.dailyCritters,

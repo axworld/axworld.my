@@ -1,17 +1,17 @@
 /**
- * CilikQuest PWA v3.2.1 - Network-First Service Worker
+ * CilikQuest PWA v3.3 - Network-First Service Worker
  * Memastikan fail HTML/CSS/JS/Manifest sentiasa menerima kemas kini terkini.
  */
 
-const CACHE_NAME = 'cilikquest-v3.2.1';
+const CACHE_NAME = 'cilikquest-v3.3';
 
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
-  './style.css?v=3.2.1',
-  './data.js?v=3.2.1',
-  './world.js?v=3.2.1',
-  './app.js?v=3.2.1',
+  './style.css?v=3.3',
+  './data.js?v=3.3',
+  './world.js?v=3.3',
+  './app.js?v=3.3',
   './manifest.json',
   './icon.svg',
   './icon-192.png',

@@ -782,6 +782,13 @@
     { id: 'deco_arch', emoji: '🎊', name: 'Gerbang Kampung Ilmu', desc: 'Gerbang gemilang dengan bendera kecil di tengah jambatan.', cost: 120 }
   ];
 
+  const SHOP_COSMETICS = [
+    { id: 'cos_boots', emoji: '👟', name: 'Kasut Laju Kampung', desc: 'Menambah kelajuan berjalan atas peta dengan kesan jejak debu lembut.', cost: 50 },
+    { id: 'cos_aura', emoji: '✨', name: 'Aura Bintang Emas', desc: 'Gelang cahaya bintang emas berkilau lembut mengelilingi watak atas peta.', cost: 70 },
+    { id: 'cos_crown', emoji: '👑', name: 'Mahkota Juara', desc: 'Mahkota pengembara emas berkilau di atas kepala watak atas peta.', cost: 90 },
+    { id: 'cos_rainbow', emoji: '🌈', name: 'Jejak Pelangi Kampung', desc: 'Meninggalkan kesan jejak warna pelangi lembut setiap kali berjalan.', cost: 80 }
+  ];
+
   const TROPHIES = [
     { id: 't_checkin', tier: 'bronze', medal: '🥉', title: 'Langkah Pertama', desc: 'Buat 1 Daily Check-In di Kampung Ilmu.' },
     { id: 't_surau1', tier: 'bronze', medal: '🥉', title: 'Sahabat Surau', desc: 'Dengar atau lengkapkan 1 aktiviti Surau.' },
@@ -920,6 +927,7 @@
     LITTER_POOL,
     TOK_KETUA_QUESTS,
     SHOP_DECORATIONS,
+    SHOP_COSMETICS,
     TROPHIES,
     HEADWEAR_BY_GENDER,
     AGE_OPTIONS,

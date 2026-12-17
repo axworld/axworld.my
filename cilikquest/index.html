@@ -6,15 +6,15 @@
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="description" content="CilikQuest v3.2.1 — Kampung Ilmu (2D Open World): Kembara Ilmu, Al-Quran &amp; Minda Cergas." />
-  <title>CilikQuest v3.2.1 — Kampung Ilmu</title>
+  <meta name="description" content="CilikQuest v3.3 — Kampung Ilmu (2D Open World): Kembara Ilmu, Al-Quran &amp; Minda Cergas." />
+  <title>CilikQuest v3.3 — Kampung Ilmu</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" href="icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="icon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=3.2.1" />
+  <link rel="stylesheet" href="style.css?v=3.3" />
 </head>
 <body>
   <!-- Notis Koleksi Trofi -->
@@ -35,7 +35,7 @@
         <div class="hud-identity">
           <div class="hud-title-line">
             <span class="hud-app-name">CilikQuest</span>
-            <span class="hud-ver-tag">v3.2.1</span>
+            <span class="hud-ver-tag">v3.3</span>
           </div>
           <div id="hudPlayerXp" class="hud-sub-xp">Juara Cilik • 0 XP • Tahap 1</div>
         </div>
@@ -125,7 +125,7 @@
     <div class="modal-card modal-wide">
       <div class="safe-chip">🛡️ 100% Selamat • Tiada Iklan • Simpanan Tempatan</div>
       <h1 id="avatarModalTitle" class="modal-title">✨ Cipta Watak Kampung Ilmu!</h1>
-      <p class="modal-copy">Cipta watak pengembara kamu &amp; pilih umur untuk memulakan kembara CilikQuest v3.0.</p>
+      <p class="modal-copy">Cipta watak pengembara kamu &amp; pilih umur untuk memulakan kembara CilikQuest.</p>
 
       <div class="avatar-creator-grid">
         <div class="avatar-preview-box">
@@ -164,16 +164,6 @@
                 <button type="button" class="pill-btn" data-pet="capybara">🦫 Capybara</button>
               </div>
             </div>
-          </div>
-
-          <div class="form-field">
-            <span class="field-label">Gaya Kepala:</span>
-            <div class="pill-row" id="avHeadRow"></div>
-          </div>
-
-          <div class="form-field">
-            <span class="field-label">Warna Baju:</span>
-            <div id="avColorRow" class="swatch-row"></div>
           </div>
 
           <div class="form-field">
@@ -496,7 +486,7 @@
       <div class="modal-top-bar">
         <div>
           <span class="zone-chip">🏆 DEWAN TROFI CILIKQUEST &amp; KEDAI</span>
-          <h2 id="hallModalTitle" class="modal-title">Koleksi Trofi, Hias Kampung &amp; Kupon</h2>
+          <h2 id="hallModalTitle" class="modal-title">Koleksi Trofi, Hias Kampung, Gaya &amp; Kupon</h2>
         </div>
         <button type="button" id="btnCloseHall" class="close-modal-btn" aria-label="Tutup">✕</button>
       </div>
@@ -504,6 +494,7 @@
       <div class="pill-row" id="hallTabs">
         <button type="button" class="pill-btn is-active" data-ht="trophies">🏆 Koleksi Trofi</button>
         <button type="button" class="pill-btn" data-ht="shop">🏡 Kedai Hias Kampung</button>
+        <button type="button" class="pill-btn" data-ht="cosmetics">✨ Gaya Watak</button>
         <button type="button" class="pill-btn" data-ht="coupons">🎟️ Kupon Ibu Bapa</button>
       </div>
 
@@ -526,6 +517,16 @@
         </div>
         <p class="modal-copy">Beli hiasan dengan XP — setiap item yang dibeli akan terus muncul di peta Kampung Ilmu!</p>
         <div id="hallDecoGrid" class="shop-grid"></div>
+      </div>
+
+      <!-- Tab Gaya & Aksesori Watak (Cosmetics) -->
+      <div id="hallPanelCosmetics" class="hall-panel hidden">
+        <div class="wallet-row">
+          <span>Baki XP Kamu:</span>
+          <strong id="hallCosmeticXp">0 XP</strong>
+        </div>
+        <p class="modal-copy">Beli &amp; pakai aksesori atau kesan istimewa — kelihatan secara langsung pada watak kamu di peta Kampung Ilmu!</p>
+        <div id="hallCosmeticGrid" class="shop-grid"></div>
       </div>
 
       <!-- Tab Kupon Ibu Bapa -->
@@ -854,8 +855,8 @@
     </div>
   </div>
 
-  <script src="data.js?v=3.2.1"></script>
-  <script src="world.js?v=3.2.1"></script>
-  <script src="app.js?v=3.2.1"></script>
+  <script src="data.js?v=3.3"></script>
+  <script src="world.js?v=3.3"></script>
+  <script src="app.js?v=3.3"></script>
 </body>
 </html>

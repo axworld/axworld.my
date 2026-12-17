@@ -218,6 +218,11 @@
       phase: i * 1.1
     }));
 
+    const footTrails = [];
+    let trailSpawnAcc = 0;
+    let rainbowColorIdx = 0;
+    const RAINBOW_TRAIL_COLORS = ['#fb7185', '#fb923c', '#facc15', '#4ade80', '#38bdf8', '#c084fc'];
+
     let stateProvider = () => ({
       avatar: { name: 'Juara Cilik', gender: 'boy', headwear: 'kopiah', shirtColor: '#2563eb', pet: 'cat' },
       purchasedDecorations: [],
@@ -493,6 +498,11 @@
 
     function update(dt) {
       const st = stateProvider();
+      const equipped = (st && Array.isArray(st.equippedCosmetics)) ? st.equippedCosmetics : [];
+      const hasBoots = equipped.includes('cos_boots');
+      const hasRainbow = equipped.includes('cos_rainbow');
+      const moveSpeed = hasBoots ? 285 : player.speed;
+
       let dx = 0;
       let dy = 0;
       if (!modalOpen) {
@@ -504,8 +514,8 @@
 
       if (dx !== 0 || dy !== 0) {
         const len = Math.hypot(dx, dy);
-        const vx = (dx / len) * player.speed * dt;
-        const vy = (dy / len) * player.speed * dt;
+        const vx = (dx / len) * moveSpeed * dt;
+        const vy = (dy / len) * moveSpeed * dt;
         if (dx !== 0) player.facing = dx > 0 ? 1 : -1;
         if (Math.abs(dx) >= Math.abs(dy)) {
           player.dir = dx > 0 ? 'right' : 'left';
@@ -516,9 +526,44 @@
         if (!isBlocked(player.x + vx, player.y, player.r)) player.x += vx;
         if (!isBlocked(player.x, player.y + vy, player.r)) player.y += vy;
         player.moving = true;
-        player.walkPhase += dt * 9.5;
+        player.walkPhase += dt * (hasBoots ? 12 : 9.5);
+
+        if (hasRainbow || hasBoots) {
+          trailSpawnAcc += dt;
+          if (trailSpawnAcc >= 0.055) {
+            trailSpawnAcc = 0;
+            if (hasRainbow) {
+              const col = RAINBOW_TRAIL_COLORS[rainbowColorIdx % RAINBOW_TRAIL_COLORS.length];
+              rainbowColorIdx += 1;
+              footTrails.push({
+                x: player.x + (Math.random() - 0.5) * 10,
+                y: player.y + 13 + (Math.random() - 0.5) * 4,
+                r: 4.5,
+                color: col,
+                life: 0.7,
+                maxLife: 0.7
+              });
+            }
+            if (hasBoots) {
+              footTrails.push({
+                x: player.x - player.facing * 5 + (Math.random() - 0.5) * 8,
+                y: player.y + 14 + (Math.random() - 0.5) * 4,
+                r: 3.2,
+                color: '#fef3c7',
+                life: 0.45,
+                maxLife: 0.45
+              });
+            }
+            if (footTrails.length > 42) footTrails.splice(0, footTrails.length - 42);
+          }
+        }
       } else {
         player.moving = false;
+      }
+
+      for (let i = footTrails.length - 1; i >= 0; i--) {
+        footTrails[i].life -= dt;
+        if (footTrails[i].life <= 0) footTrails.splice(i, 1);
       }
 
       // Kesemua 6 NPC berdiri tetap di pos masing-masing & berpaling ke arah pemain bila berdekatan
@@ -1810,7 +1855,38 @@
       drawPixelBuildings(isLampLit, nowSec);
       drawChickens(nowSec);
       drawNpcsAndItems(st, phase, nowSec);
+
+      // Jejak kosmetik (Kasut Laju / Jejak Pelangi)
+      footTrails.forEach((tr) => {
+        const alpha = Math.max(0, Math.min(1, tr.life / tr.maxLife)) * 0.72;
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = tr.color;
+        ctx.beginPath();
+        ctx.arc(Math.round(tr.x), Math.round(tr.y), tr.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+
+      const equipped = (st && Array.isArray(st.equippedCosmetics)) ? st.equippedCosmetics : [];
+      const hasAura = equipped.includes('cos_aura');
+      const hasCrown = equipped.includes('cos_crown');
+
       drawPixelPet((st.avatar && st.avatar.pet) || 'oyen', pet.x, pet.y, pet.phase, pet.facing, pet.moving, nowSec);
+
+      if (hasAura) {
+        ctx.save();
+        const pulse = 1 + Math.sin(nowSec * 4) * 0.08;
+        ctx.strokeStyle = 'rgba(250, 204, 21, 0.78)';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.ellipse(Math.round(player.x), Math.round(player.y + 14), 21 * pulse, 8.5 * pulse, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.fillStyle = 'rgba(250, 204, 21, 0.16)';
+        ctx.fill();
+        ctx.restore();
+      }
+
       const isGirl = st.avatar && st.avatar.gender === 'girl';
       const playerSheet = getReadySprite(isGirl ? 'player_girl_sheet' : 'player_boy_sheet');
       if (playerSheet) {
@@ -1832,16 +1908,6 @@
         ctx.imageSmoothingEnabled = false;
         ctx.drawImage(playerSheet, colIdx * cw, rowIdx * ch, cw, ch, -Math.round(drawW / 2), -drawH, drawW, drawH);
         ctx.restore();
-        const pName = (st.avatar && st.avatar.name) || '';
-        if (pName) {
-          ctx.font = '700 11px Fredoka, sans-serif';
-          const tw = Math.ceil(ctx.measureText(pName).width) + 14;
-          pxBox(player.x - tw / 2, player.y - 62, tw, 16, 'rgba(15, 23, 42, 0.9)', '#14b8a6', 1.5);
-          ctx.fillStyle = '#facc15';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText(pName, player.x, player.y - 54);
-        }
       } else {
         drawPixelCharacter(
           player.x,
@@ -1849,8 +1915,40 @@
           player.facing,
           player.walkPhase,
           player.moving,
-          st.avatar || {}
+          Object.assign({}, st.avatar || {}, { name: '' })
         );
+      }
+
+      if (hasAura) {
+        for (let si = 0; si < 5; si++) {
+          const ang = nowSec * 2.4 + (si * Math.PI * 2) / 5;
+          const sx = Math.round(player.x + Math.cos(ang) * 23);
+          const sy = Math.round(player.y - 12 + Math.sin(ang) * 14);
+          pxBox(sx - 2, sy - 2, 4, 4, '#fef08a', '#b45309', 1);
+        }
+      }
+
+      if (hasCrown) {
+        const hover = Math.round(Math.sin(nowSec * 3.5) * 1.5);
+        const cx = Math.round(player.x);
+        const cy = Math.round(player.y - 45 + hover);
+        pxBox(cx - 8, cy, 16, 6, '#facc15', '#78350f', 1.5);
+        pxRect(cx - 8, cy - 4, 4, 4, '#facc15');
+        pxRect(cx - 2, cy - 5, 4, 5, '#fef08a');
+        pxRect(cx + 4, cy - 4, 4, 4, '#facc15');
+        pxRect(cx - 1, cy + 2, 2, 2, '#ef4444');
+      }
+
+      const pName = (st.avatar && st.avatar.name) || '';
+      if (pName) {
+        const labelOffset = hasCrown ? 69 : 62;
+        ctx.font = '700 11px Fredoka, sans-serif';
+        const tw = Math.ceil(ctx.measureText(pName).width) + 14;
+        pxBox(player.x - tw / 2, player.y - labelOffset, tw, 16, 'rgba(15, 23, 42, 0.9)', '#14b8a6', 1.5);
+        ctx.fillStyle = '#facc15';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(pName, player.x, player.y - labelOffset + 8);
       }
       drawStreetLamps(isLampLit, nowSec);
       drawFlyingBirds(nowSec);
