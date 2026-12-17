@@ -620,8 +620,8 @@
       id: 'crit_hibiscus',
       emoji: '🌺',
       name: 'Bunga Raya',
-      x: 655,
-      y: 735,
+      x: 686,
+      y: 732,
       fact: 'Bunga Raya ialah Bunga Kebangsaan Malaysia! Lima kelopak merahnya melambangkan lima prinsip Rukun Negara.'
     },
     {
@@ -660,7 +660,7 @@
 
   const NATURE_SPOTS = [
     [150, 395], [475, 215], [935, 195], [1455, 325],
-    [500, 575], [765, 515], [185, 685], [655, 735],
+    [500, 575], [765, 515], [185, 685], [686, 732],
     [1200, 540], [1485, 680], [480, 1005], [1180, 960]
   ];
 
