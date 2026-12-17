@@ -278,83 +278,133 @@
   }
 
   // ===================================================================
-  // MUZIK LATAR KAMPUNG LEMBUT (BGM KALIMBA/CHIPTUNE PENTATONIK)
+  // MUZIK LATAR DINAMIK MP3 (KAMPUNG, BELAJAR, CERGAS & MALAM)
   // ===================================================================
-  const BGM_MELODY = [
-    523.25, 659.25, 783.99, 659.25, 880.0, 783.99, 659.25, 587.33,
-    523.25, 587.33, 659.25, 783.99, 1046.5, 880.0, 783.99, 659.25
-  ];
-  const BGM_BASS = [130.81, 146.83, 164.81, 196.0];
+  const BGM_TRACKS = {
+    kampung: 'assets/audio/bgm_kampung.mp3',
+    belajar: 'assets/audio/bgm_belajar.mp3',
+    cergas: 'assets/audio/bgm_cergas.mp3',
+    malam: 'assets/audio/bgm_malam.mp3'
+  };
+  const BGM_MAX_VOL = 0.28;
+  const bgmPlayers = {};
+  let bgmMalamFailed = false;
   let bgmUnlocked = false;
-  let bgmInterval = null;
-  let bgmMasterGain = null;
-  let bgmStep = 0;
+  let activeBgmKey = null;
+  let bgmFadeTimer = null;
+
+  function isModalVisible(id) {
+    const el = document.getElementById(id);
+    return Boolean(el && !el.classList.contains('hidden'));
+  }
 
   function shouldPlayBgm() {
     if (!bgmUnlocked || !state.soundEnabled || document.hidden) return false;
-    const prayerEl = document.getElementById('prayerModal');
-    if (prayerEl && !prayerEl.classList.contains('hidden')) return false;
+    if (isModalVisible('surauModal')) return false;
+    if (isModalVisible('prayerModal')) return false;
     if (typeof activePlayingGlobalId !== 'undefined' && activePlayingGlobalId !== null) return false;
     if (typeof qariAudio !== 'undefined' && qariAudio && !qariAudio.paused && !qariAudio.ended) return false;
     return true;
   }
 
-  function tickBgmNote() {
-    if (!shouldPlayBgm()) return;
-    const ctx = getAudioCtx();
-    if (!ctx) return;
-    if (!bgmMasterGain) {
-      bgmMasterGain = ctx.createGain();
-      bgmMasterGain.gain.value = 0.032;
-      bgmMasterGain.connect(ctx.destination);
-    }
-    const now = ctx.currentTime;
-    const freq = BGM_MELODY[bgmStep % BGM_MELODY.length];
-    const osc = ctx.createOscillator();
-    const g = ctx.createGain();
-    osc.type = 'triangle';
-    osc.frequency.setValueAtTime(freq, now);
-    g.gain.setValueAtTime(0.0001, now);
-    g.gain.exponentialRampToValueAtTime(0.65, now + 0.03);
-    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.38);
-    osc.connect(g);
-    g.connect(bgmMasterGain);
-    osc.start(now);
-    osc.stop(now + 0.41);
+  function getDesiredBgmKey() {
+    if (!shouldPlayBgm()) return null;
+    if (isModalVisible('schoolModal') || isModalVisible('artModal') || isModalVisible('gardenModal')) return 'belajar';
+    if (isModalVisible('fieldModal') || isModalVisible('tradisiModal')) return 'cergas';
+    if (isModalVisible('homeSleepModal')) return bgmMalamFailed ? 'belajar' : 'malam';
+    const phaseKey = typeof getDayPhaseInfo === 'function' ? getDayPhaseInfo().key : 'pagi';
+    if (phaseKey === 'senja' || phaseKey === 'malam') return bgmMalamFailed ? 'belajar' : 'malam';
+    return 'kampung';
+  }
 
-    if (bgmStep % 4 === 0) {
-      const bassFreq = BGM_BASS[Math.floor(bgmStep / 4) % BGM_BASS.length];
-      const bOsc = ctx.createOscillator();
-      const bGain = ctx.createGain();
-      bOsc.type = 'sine';
-      bOsc.frequency.setValueAtTime(bassFreq, now);
-      bGain.gain.setValueAtTime(0.0001, now);
-      bGain.gain.exponentialRampToValueAtTime(0.45, now + 0.04);
-      bGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.72);
-      bOsc.connect(bGain);
-      bGain.connect(bgmMasterGain);
-      bOsc.start(now);
-      bOsc.stop(now + 0.76);
+  function getBgmPlayer(key) {
+    if (bgmPlayers[key]) return bgmPlayers[key];
+    const audio = new Audio(BGM_TRACKS[key]);
+    audio.loop = true;
+    audio.preload = 'none';
+    audio.volume = 0;
+    if (key === 'malam') {
+      audio.addEventListener('error', () => {
+        bgmMalamFailed = true;
+        if (activeBgmKey === 'malam') {
+          activeBgmKey = null;
+          syncBgmState();
+        }
+      });
     }
-    bgmStep = (bgmStep + 1) % BGM_MELODY.length;
+    bgmPlayers[key] = audio;
+    return audio;
+  }
+
+  function stopAllBgmImmediately() {
+    if (bgmFadeTimer) {
+      clearInterval(bgmFadeTimer);
+      bgmFadeTimer = null;
+    }
+    Object.keys(bgmPlayers).forEach((k) => {
+      const p = bgmPlayers[k];
+      if (!p) return;
+      try {
+        p.volume = 0;
+        p.pause();
+      } catch {}
+    });
+    activeBgmKey = null;
+  }
+
+  function stepBgmFade() {
+    if (!shouldPlayBgm() || !activeBgmKey) {
+      stopAllBgmImmediately();
+      return;
+    }
+    let allSettled = true;
+    Object.keys(bgmPlayers).forEach((k) => {
+      const p = bgmPlayers[k];
+      if (!p) return;
+      if (k === activeBgmKey) {
+        if (p.volume < BGM_MAX_VOL - 0.002) {
+          p.volume = Math.min(BGM_MAX_VOL, +(p.volume + 0.025).toFixed(3));
+          allSettled = false;
+        } else {
+          p.volume = BGM_MAX_VOL;
+        }
+      } else if (!p.paused || p.volume > 0) {
+        if (p.volume > 0.03) {
+          p.volume = Math.max(0, +(p.volume - 0.03).toFixed(3));
+          allSettled = false;
+        } else {
+          p.volume = 0;
+          try { p.pause(); } catch {}
+        }
+      }
+    });
+    if (allSettled && bgmFadeTimer) {
+      clearInterval(bgmFadeTimer);
+      bgmFadeTimer = null;
+    }
   }
 
   function syncBgmState() {
-    const active = shouldPlayBgm();
-    const ctx = audioCtx;
-    if (bgmMasterGain && ctx) {
-      try {
-        bgmMasterGain.gain.setTargetAtTime(active ? 0.032 : 0.0001, ctx.currentTime, 0.05);
-      } catch {}
+    if (!shouldPlayBgm()) {
+      stopAllBgmImmediately();
+      return;
     }
-    if (active) {
-      if (!bgmInterval) {
-        tickBgmNote();
-        bgmInterval = setInterval(tickBgmNote, 430);
-      }
-    } else if (bgmInterval) {
-      clearInterval(bgmInterval);
-      bgmInterval = null;
+    const targetKey = getDesiredBgmKey();
+    if (!targetKey) {
+      stopAllBgmImmediately();
+      return;
+    }
+    const targetPlayer = getBgmPlayer(targetKey);
+    const sameTrackReady = activeBgmKey === targetKey && !targetPlayer.paused &&
+      Math.abs(targetPlayer.volume - BGM_MAX_VOL) < 0.005 && !bgmFadeTimer;
+    if (sameTrackReady) return;
+
+    activeBgmKey = targetKey;
+    if (targetPlayer.paused) {
+      targetPlayer.play().catch(() => {});
+    }
+    if (!bgmFadeTimer) {
+      bgmFadeTimer = setInterval(stepBgmFade, 40);
     }
   }
 
@@ -391,12 +441,14 @@
     const el = document.getElementById(id);
     if (el) el.classList.remove('hidden');
     refreshModalLockState();
+    syncBgmState();
   }
 
   function closeModal(id) {
     const el = document.getElementById(id);
     if (el) el.classList.add('hidden');
     refreshModalLockState();
+    syncBgmState();
   }
 
   // ===================================================================
@@ -515,6 +567,7 @@
     pill.classList.toggle('is-malam', phase.key === 'malam');
 
     document.getElementById('btnSoundToggle').textContent = state.soundEnabled ? '🔊' : '🔇';
+    syncBgmState();
   }
 
   setInterval(() => {
@@ -2127,10 +2180,40 @@
   document.getElementById('btnCloseGarden').addEventListener('click', () => { playPop(); closeModal('gardenModal'); });
 
   // Pengesan Alam (Hilang daripada peta selepas dikaji hari ini)
+  const NATURE_ICON_POS = {
+    crit_butterfly: [0, 0],
+    crit_bee: [1, 0],
+    crit_frog: [2, 0],
+    crit_fish: [3, 0],
+    crit_squirrel: [4, 0],
+    crit_hornbill: [0, 1],
+    crit_turtle: [1, 1],
+    crit_hibiscus: [2, 1],
+    crit_banana: [3, 1],
+    crit_firefly: [4, 1]
+  };
+  function getLitterIconCol(item) {
+    const raw = String((item && (item.key || item.id)) || '').toLowerCase();
+    if (raw.includes('box')) return 3;
+    if (raw.includes('paper') || raw.includes('book')) return 0;
+    if (raw.includes('can') || raw.includes('plastic')) return 1;
+    if (raw.includes('jar') || raw.includes('glass')) return 2;
+    const bin = String((item && item.bin) || '').toLowerCase();
+    if (bin === 'coklat') return 2;
+    if (bin === 'jingga') return 1;
+    return 0;
+  }
+
   let activeCritter = null;
   function openNatureModal(critter) {
     activeCritter = critter;
-    document.getElementById('natureEmoji').textContent = critter.emoji;
+    const natEl = document.getElementById('natureEmoji');
+    const [col, row] = NATURE_ICON_POS[critter.id] || [0, 0];
+    natEl.textContent = '';
+    natEl.className = 'sprite-icon-nature';
+    natEl.setAttribute('role', 'img');
+    natEl.setAttribute('aria-label', critter.name);
+    natEl.style.backgroundPosition = `${col * 25}% ${row * 100}%`;
     document.getElementById('natureName').textContent = critter.name;
     document.getElementById('natureFact').textContent = critter.fact;
     document.getElementById('natureProgressText').textContent =
@@ -2174,7 +2257,13 @@
   let activeLitter = null;
   function openRecycleModal(litter) {
     activeLitter = litter;
-    document.getElementById('recycleEmoji').textContent = litter.emoji;
+    const litEl = document.getElementById('recycleEmoji');
+    const col = getLitterIconCol(litter);
+    litEl.textContent = '';
+    litEl.className = 'sprite-icon-litter';
+    litEl.setAttribute('role', 'img');
+    litEl.setAttribute('aria-label', litter.name);
+    litEl.style.backgroundPosition = `${(col * 100) / 3}% 0%`;
     document.getElementById('recycleName').textContent = litter.name;
     document.getElementById('recycleHint').textContent = `Petunjuk: ${litter.hint} Pilih tong kitar semula yang tepat!`;
     document.getElementById('recycleFeedback').classList.add('hidden');

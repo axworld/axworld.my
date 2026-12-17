@@ -666,6 +666,7 @@
 
   const LITTER_POOL = LITTER_TEMPLATES.slice(0, 6).map((t, idx) => ({
     id: `lit_${t.key}_${idx}`,
+    key: t.key,
     emoji: t.emoji,
     name: t.name,
     bin: t.bin,
@@ -684,6 +685,7 @@
       const spot = pickedSpotsL[i];
       dailyLitter.push({
         id: `lit_d${gameDay}_${i}_${tpl.key}`,
+        key: tpl.key,
         emoji: tpl.emoji,
         name: tpl.name,
         bin: tpl.bin,

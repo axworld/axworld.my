@@ -1,17 +1,17 @@
 /**
- * CilikQuest PWA v3.4 - Network-First Service Worker
+ * CilikQuest PWA v3.5 - Network-First Service Worker
  * Memastikan fail HTML/CSS/JS/Manifest sentiasa menerima kemas kini terkini.
  */
 
-const CACHE_NAME = 'cilikquest-v3.4';
+const CACHE_NAME = 'cilikquest-v3.5';
 
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
-  './style.css?v=3.4',
-  './data.js?v=3.4',
-  './world.js?v=3.4',
-  './app.js?v=3.4',
+  './style.css?v=3.5',
+  './data.js?v=3.5',
+  './world.js?v=3.5',
+  './app.js?v=3.5',
   './manifest.json',
   './icon.svg',
   './icon-192.png',
@@ -43,6 +43,12 @@ const ASSETS_TO_CACHE = [
   './assets/sprites/bg_grass_tile.png',
   './assets/sprites/padang_bola.png',
   './assets/sprites/jambatan.png',
+  './assets/sprites/litter_sheet.png',
+  './assets/sprites/nature_sheet.png',
+  './assets/audio/bgm_kampung.mp3',
+  './assets/audio/bgm_belajar.mp3',
+  './assets/audio/bgm_cergas.mp3',
+  './assets/audio/bgm_malam.mp3',
   './assets/sprites/congkak_pov.png',
   './assets/sprites/guli_marbles.png',
   './assets/sprites/gelanggang_guli_pov.png'
@@ -82,6 +88,7 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
+  if (event.request.headers.get('range')) return;
   if (!event.request.url.startsWith(self.location.origin)) return;
 
   if (isNetworkFirstRequest(event.request)) {

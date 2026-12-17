@@ -110,10 +110,35 @@
     bg_grass_tile: 'assets/sprites/bg_grass_tile.png',
     padang_bola: 'assets/sprites/padang_bola.png',
     jambatan: 'assets/sprites/jambatan.png',
+    litter_sheet: 'assets/sprites/litter_sheet.png',
+    nature_sheet: 'assets/sprites/nature_sheet.png',
     congkak_pov: 'assets/sprites/congkak_pov.png',
     guli_marbles: 'assets/sprites/guli_marbles.png',
     gelanggang_guli_pov: 'assets/sprites/gelanggang_guli_pov.png'
   };
+  const NATURE_SPRITE_INDEX = {
+    crit_butterfly: [0, 0],
+    crit_bee: [1, 0],
+    crit_frog: [2, 0],
+    crit_fish: [3, 0],
+    crit_squirrel: [4, 0],
+    crit_hornbill: [0, 1],
+    crit_turtle: [1, 1],
+    crit_hibiscus: [2, 1],
+    crit_banana: [3, 1],
+    crit_firefly: [4, 1]
+  };
+  function getLitterSpriteCol(item) {
+    const raw = String((item && (item.key || item.id)) || '').toLowerCase();
+    if (raw.includes('box')) return 3;
+    if (raw.includes('paper') || raw.includes('book')) return 0;
+    if (raw.includes('can') || raw.includes('plastic')) return 1;
+    if (raw.includes('jar') || raw.includes('glass')) return 2;
+    const bin = String((item && item.bin) || '').toLowerCase();
+    if (bin === 'coklat') return 2;
+    if (bin === 'jingga') return 1;
+    return 0;
+  }
   const SPRITE_CACHE = {};
   let cachedGrassPattern = null;
   let cachedGrassTileRef = null;
@@ -1842,27 +1867,65 @@
         ctx.fillText('!', tokKetua.x, tokKetua.y - 65 + bounce);
       }
 
-      // Spesies Teroka Alam yang belum dikaji hari ini (tanpa kotak latar, terus di atas rumput dengan bayang lembut)
+      // Spesies Teroka Alam yang belum dikaji hari ini (sprite sheet 5x2 dengan bayang lembut)
       const activeCritters = getActiveCritters(st);
+      const natureSheet = getReadySprite('nature_sheet');
       activeCritters.forEach((c, idx) => {
         const bobY = Math.round(Math.sin(nowSec * 3.2 + idx) * 4);
         const dx = Math.round(Math.cos(nowSec * 1.4 + idx * 2) * 8);
-        drawSoftShadow(c.x + dx, c.y + 13, 11, 4);
-        ctx.font = '23px serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(c.emoji, Math.round(c.x + dx), Math.round(c.y + bobY));
+        const cx = Math.round(c.x + dx);
+        const cy = Math.round(c.y + bobY);
+        if (natureSheet) {
+          const [col, row] = NATURE_SPRITE_INDEX[c.id] || [0, 0];
+          const cw = natureSheet.naturalWidth / 5;
+          const ch = natureSheet.naturalHeight / 2;
+          const drawSize = 38;
+          drawSoftShadow(cx, Math.round(c.y + 15), 13, 4.5);
+          ctx.save();
+          ctx.imageSmoothingEnabled = false;
+          ctx.drawImage(
+            natureSheet,
+            col * cw, row * ch, cw, ch,
+            cx - Math.round(drawSize / 2), cy - Math.round(drawSize / 2), drawSize, drawSize
+          );
+          ctx.restore();
+        } else {
+          drawSoftShadow(cx, c.y + 13, 11, 4);
+          ctx.font = '23px serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(c.emoji, cx, cy);
+        }
       });
 
-      // Sampah Kitar Semula yang belum dikutip hari ini (tanpa kotak latar oren)
+      // Sampah Kitar Semula yang belum dikutip hari ini (sprite sheet 4x1 dengan bayang lembut)
       const activeLitter = getActiveLitter(st);
+      const litterSheet = getReadySprite('litter_sheet');
       activeLitter.forEach((l, idx) => {
         const bob = Math.sin(nowSec * 4 + idx) > 0 ? -2 : 0;
-        drawSoftShadow(l.x, l.y + 12, 10, 4);
-        ctx.font = '22px serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(l.emoji, Math.round(l.x), Math.round(l.y + bob));
+        const lx = Math.round(l.x);
+        const ly = Math.round(l.y + bob);
+        if (litterSheet) {
+          const col = getLitterSpriteCol(l);
+          const cw = litterSheet.naturalWidth / 4;
+          const ch = litterSheet.naturalHeight;
+          const drawSize = 32;
+          drawSoftShadow(lx, Math.round(l.y + 13), 12, 4);
+          ctx.save();
+          ctx.imageSmoothingEnabled = false;
+          ctx.drawImage(
+            litterSheet,
+            col * cw, 0, cw, ch,
+            lx - Math.round(drawSize / 2), ly - Math.round(drawSize / 2), drawSize, drawSize
+          );
+          ctx.restore();
+        } else {
+          drawSoftShadow(lx, l.y + 12, 10, 4);
+          ctx.font = '22px serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(l.emoji, lx, ly);
+        }
       });
     }
 

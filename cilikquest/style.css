@@ -1401,6 +1401,28 @@ h1, h2, h3,
   filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.45));
 }
 
+.sprite-icon-nature {
+  width: 96px;
+  height: 96px;
+  margin: 0 auto 8px;
+  background-image: url('assets/sprites/nature_sheet.png');
+  background-size: 500% 200%;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 6px 8px rgba(2, 6, 23, 0.45));
+}
+
+.sprite-icon-litter {
+  width: 84px;
+  height: 84px;
+  margin: 0 auto 8px;
+  background-image: url('assets/sprites/litter_sheet.png');
+  background-size: 400% 100%;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 6px 8px rgba(2, 6, 23, 0.45));
+}
+
 @media (max-width: 720px) {
   .hide-md { display: none; }
   .avatar-creator-grid,
