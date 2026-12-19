@@ -611,6 +611,7 @@
     sessionRemainingSec = 5 * 60;
     timeoutShown = false;
     timerPaused = false;
+    saveState();
     updateHud();
   });
 
@@ -621,6 +622,7 @@
     gameDayElapsedSec = 0;
     timeoutShown = false;
     timerPaused = false;
+    saveState();
     updateHud();
   });
 
@@ -635,6 +637,7 @@
       gameDayElapsedSec = 0;
       timeoutShown = false;
       timerPaused = false;
+      saveState();
       updateHud();
     } else {
       playOops();
@@ -2767,8 +2770,11 @@
     }
 
     if (nm) state.avatar.name = nm;
+    const prevAge = Data.normalizeAge(state.avatar.age);
     const ageSel = document.getElementById('pSelectAge');
-    if (ageSel) state.avatar.age = Data.normalizeAge(ageSel.value);
+    const newAge = ageSel ? Data.normalizeAge(ageSel.value) : prevAge;
+    const ageChanged = newAge !== prevAge;
+    if (ageSel) state.avatar.age = newAge;
     if (newPin) state.parentPin = newPin;
     state.screenTimeLimitMins = parentDraftMins;
     state.hardLockOnTimeout = document.getElementById('pToggleHardLock').checked;
@@ -2778,6 +2784,8 @@
     state.prayerReminderEnabled = document.getElementById('pTogglePrayerReminder').checked;
     saveState();
     updateHud();
+    renderStartPage();
+    if (ageChanged) prefetchAiDailySyllabus(state.avatar.age);
     if (zoneChanged) fetchPrayerSchedule(state.prayerZone, false);
     playCheer();
     fb.classList.add('is-success');
@@ -2791,7 +2799,9 @@
     gameDayElapsedSec = 0;
     timeoutShown = false;
     timerPaused = false;
+    saveState();
     updateHud();
+    renderStartPage();
     const fb = document.getElementById('parentSaveFeedback');
     fb.classList.remove('hidden', 'is-success', 'is-error');
     fb.classList.add('is-info');
@@ -2821,7 +2831,7 @@
 
   function decodeSaveCode(codeStr) {
     const clean = codeStr.trim();
-    const payload = clean.startsWith('CQ2:') ? clean.slice(4) : clean;
+    const payload = clean.replace(/^CQ[23]:/, '');
     const bin = atob(payload);
     const bytes = new Uint8Array(bin.length);
     for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
@@ -2830,6 +2840,7 @@
   }
 
   document.getElementById('btnExportSave').addEventListener('click', () => {
+    saveState();
     const code = encodeSaveCode(state);
     const area = document.getElementById('pSaveCodeArea');
     area.value = code;
@@ -2857,10 +2868,10 @@
       cleaned.avatarCreated = true;
       store.slots[activeSlotIdx] = cleaned;
       state = buildRuntimeState(cleaned);
-      saveState();
       sessionRemainingSec = state.sessionRemainingSec;
       gameDayElapsedSec = state.gameDayElapsedSec || 0;
       timeoutShown = sessionRemainingSec <= 0;
+      saveState();
       updateHud();
       renderStartPage();
       renderParentDashboard();
@@ -2875,7 +2886,7 @@
   });
 
   document.getElementById('btnParentResetAll').addEventListener('click', () => {
-    if (!window.confirm('Padam kesemua 3 profil CilikQuest v3.0 dan cipta watak baharu?')) return;
+    if (!window.confirm('Padam kesemua 3 profil CilikQuest dan cipta watak baharu?')) return;
     localStorage.removeItem(STORE_KEY);
     localStorage.removeItem(LEGACY_KEY);
     store.shared = createDefaultShared();
@@ -3951,8 +3962,15 @@
     }
   });
 
+  let cachedDailySpawnKey = '';
+  let cachedDailySpawns = null;
   worldEngine.setStateProvider(() => {
-    const spawns = Data.getDailyWorldSpawns(state.dailyDate, state.gameDay);
+    const spawnKey = `${state.dailyDate}_${state.gameDay}`;
+    if (!cachedDailySpawns || cachedDailySpawnKey !== spawnKey) {
+      cachedDailySpawnKey = spawnKey;
+      cachedDailySpawns = Data.getDailyWorldSpawns(state.dailyDate, state.gameDay);
+    }
+    const spawns = cachedDailySpawns;
     return {
       avatar: state.avatar,
       purchasedDecorations: state.purchasedDecorations,

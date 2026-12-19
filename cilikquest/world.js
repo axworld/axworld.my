@@ -74,23 +74,17 @@
     { x: 1076, y: 455 }
   ];
 
-  // Enjin pemuat aset sprite PNG pilihan (assets/sprites/) tanpa ralat konsol jika belum wujud
+  // Enjin pemuat aset sprite PNG (assets/sprites/) — hanya laluan aset yang wujud di cakera
   const SPRITE_PATHS = {
     player_boy_sheet: 'assets/sprites/player_boy_sheet.png',
     player_girl_sheet: 'assets/sprites/player_girl_sheet.png',
     pets_sheet: 'assets/sprites/pets_sheet.png',
     npc_ustazah: 'assets/sprites/npc_ustazah.png',
-    npc_ustazah_sheet: 'assets/sprites/npc_ustazah_sheet.png',
     npc_cikgu: 'assets/sprites/npc_cikgu.png',
-    npc_cikgu_sheet: 'assets/sprites/npc_cikgu_sheet.png',
     npc_jurulatih: 'assets/sprites/npc_jurulatih.png',
-    npc_jurulatih_sheet: 'assets/sprites/npc_jurulatih_sheet.png',
     npc_tok_ketua: 'assets/sprites/npc_tok_ketua.png',
-    npc_tok_ketua_sheet: 'assets/sprites/npc_tok_ketua_sheet.png',
     npc_pak_long: 'assets/sprites/npc_pak_long.png',
-    npc_pak_long_sheet: 'assets/sprites/npc_pak_long_sheet.png',
     npc_penjaga: 'assets/sprites/npc_penjaga.png',
-    npc_penjaga_sheet: 'assets/sprites/npc_penjaga_sheet.png',
     home: 'assets/sprites/rumah.png',
     surau: 'assets/sprites/surau.png',
     school: 'assets/sprites/sekolah.png',
@@ -100,9 +94,7 @@
     pokok: 'assets/sprites/pokok.png',
     pokok_kelapa: 'assets/sprites/pokok_kelapa.png',
     pokok_rambutan: 'assets/sprites/pokok_rambutan.png',
-    ayam: 'assets/sprites/ayam.png',
     ayam_sheet: 'assets/sprites/ayam_sheet.png',
-    burung_terbang: 'assets/sprites/burung_terbang.png',
     burung_sheet: 'assets/sprites/burung_sheet.png',
     lampu_kampung: 'assets/sprites/lampu_kampung.png',
     bunga_hiasan: 'assets/sprites/bunga_hiasan.png',
@@ -928,7 +920,7 @@
 
     function drawChickens(nowSec) {
       const ayamSheet = getReadySprite('ayam_sheet');
-      const ayamSpr = getReadySprite('ayam');
+      const ayamSpr = SPRITE_PATHS.ayam ? getReadySprite('ayam') : null;
       chickens.forEach((ch) => {
         const ax = ch.cx + Math.cos(nowSec * ch.speed + ch.phase) * ch.rX;
         const ay = ch.cy + Math.sin(nowSec * ch.speed * 0.8 + ch.phase) * ch.rY;
@@ -1674,8 +1666,8 @@
     }
 
     function drawNpcSpriteOrFallback(spriteKey, x, y, facing, walkPhase, moving, cfg, nowSec) {
-      const sheet = spriteKey ? getReadySprite(`${spriteKey}_sheet`) : null;
-      const spr = !sheet && spriteKey ? getReadySprite(spriteKey) : null;
+      const sheet = spriteKey && SPRITE_PATHS[`${spriteKey}_sheet`] ? getReadySprite(`${spriteKey}_sheet`) : null;
+      const spr = !sheet && spriteKey && SPRITE_PATHS[spriteKey] ? getReadySprite(spriteKey) : null;
       if (sheet) {
         const cols = 4;
         const cw = sheet.naturalWidth / cols;
@@ -1731,7 +1723,7 @@
 
     function drawFlyingBirds(nowSec) {
       const birdSheet = getReadySprite('burung_sheet');
-      const birdSpr = getReadySprite('burung_terbang');
+      const birdSpr = SPRITE_PATHS.burung_terbang ? getReadySprite('burung_terbang') : null;
       flyingBirds.forEach((b) => {
         const by = b.y + Math.sin(nowSec * 2.2 + b.phase) * b.amp;
         const dir = b.vx >= 0 ? 1 : -1;
