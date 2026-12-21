@@ -129,6 +129,7 @@
       if (raw) {
         const parsed = JSON.parse(raw);
         const shared = Object.assign({}, sharedDef, parsed.shared || {});
+        if (shared.prayerZone === 'NSN01') shared.prayerZone = 'NGS01';
         if (!Array.isArray(shared.coupons) || shared.coupons.length === 0) shared.coupons = sharedDef.coupons;
         const slots = [0, 1, 2].map((i) => {
           const sl = Array.isArray(parsed.slots) ? parsed.slots[i] : null;
@@ -3064,7 +3065,8 @@
   }
 
   async function fetchPrayerSchedule(zone, forceRefresh) {
-    const activeZone = zone || 'SGR01';
+    const rawZone = zone || 'SGR01';
+    const activeZone = rawZone === 'NSN01' ? 'NGS01' : rawZone;
     const todayKey = getTodayKey();
     let localCache = null;
     try {

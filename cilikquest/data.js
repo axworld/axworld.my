@@ -832,19 +832,79 @@
   ];
 
   const JAKIM_ZONES = [
-    { code: 'SGR01', label: 'SGR01 — Selangor (Shah Alam, Petaling, Gombak)' },
-    { code: 'WLY01', label: 'WLY01 — Kuala Lumpur & Putrajaya' },
-    { code: 'JHR02', label: 'JHR02 — Johor (Johor Bahru, Kulai, Kota Tinggi)' },
-    { code: 'PNG01', label: 'PNG01 — Pulau Pinang (Seluruh Negeri)' },
-    { code: 'KDH01', label: 'KDH01 — Kedah (Kota Setar, Kubang Pasu)' },
-    { code: 'PRK02', label: 'PRK02 — Perak (Ipoh, Kuala Kangsar, Kampar)' },
-    { code: 'MLK01', label: 'MLK01 — Melaka (Seluruh Negeri)' },
-    { code: 'NSN01', label: 'NSN01 — Negeri Sembilan (Tampin, Jempol)' },
-    { code: 'PHG02', label: 'PHG02 — Pahang (Kuantan, Pekan, Rompin)' },
-    { code: 'TRG01', label: 'TRG01 — Terengganu (Kuala Terengganu, Marang)' },
-    { code: 'KTN01', label: 'KTN01 — Kelantan (Kota Bharu, Bachok, Pasir Mas)' },
-    { code: 'SBH07', label: 'SBH07 — Sabah (Kota Kinabalu, Penampang)' },
-    { code: 'SWK08', label: 'SWK08 — Sarawak (Kuching, Samarahan, Bau)' }
+    // Selangor (semua 9 daerah rasmi di bawah 3 kod zon JAKIM)
+    { code: 'SGR01', label: 'SGR01 — Selangor (Gombak, Petaling, Sepang, Hulu Langat, Hulu Selangor, Shah Alam)' },
+    { code: 'SGR02', label: 'SGR02 — Selangor (Kuala Selangor, Sabak Bernam)' },
+    { code: 'SGR03', label: 'SGR03 — Selangor (Klang, Kuala Langat)' },
+    // Wilayah Persekutuan
+    { code: 'WLY01', label: 'WLY01 — Wilayah Persekutuan (Kuala Lumpur, Putrajaya)' },
+    { code: 'WLY02', label: 'WLY02 — Wilayah Persekutuan (Labuan)' },
+    // Johor
+    { code: 'JHR01', label: 'JHR01 — Johor (Pulau Aur, Pulau Pemanggil)' },
+    { code: 'JHR02', label: 'JHR02 — Johor (Johor Bahru, Kota Tinggi, Mersing, Kulai)' },
+    { code: 'JHR03', label: 'JHR03 — Johor (Kluang, Pontian)' },
+    { code: 'JHR04', label: 'JHR04 — Johor (Batu Pahat, Muar, Segamat, Gemas Johor, Tangkak)' },
+    // Kedah
+    { code: 'KDH01', label: 'KDH01 — Kedah (Kota Setar, Kubang Pasu, Pokok Sena)' },
+    { code: 'KDH02', label: 'KDH02 — Kedah (Kuala Muda, Yan, Pendang)' },
+    { code: 'KDH03', label: 'KDH03 — Kedah (Padang Terap, Sik)' },
+    { code: 'KDH04', label: 'KDH04 — Kedah (Baling)' },
+    { code: 'KDH05', label: 'KDH05 — Kedah (Bandar Baharu, Kulim)' },
+    { code: 'KDH06', label: 'KDH06 — Kedah (Langkawi)' },
+    { code: 'KDH07', label: 'KDH07 — Kedah (Puncak Gunung Jerai)' },
+    // Kelantan
+    { code: 'KTN01', label: 'KTN01 — Kelantan (Bachok, Kota Bharu, Machang, Pasir Mas, Pasir Puteh, Tanah Merah, Tumpat, Kuala Krai, Mukim Chiku)' },
+    { code: 'KTN02', label: 'KTN02 — Kelantan (Gua Musang, Jeli, Lojing)' },
+    // Melaka
+    { code: 'MLK01', label: 'MLK01 — Melaka (Seluruh Negeri Melaka)' },
+    // Negeri Sembilan
+    { code: 'NGS01', label: 'NGS01 — Negeri Sembilan (Tampin, Jempol)' },
+    { code: 'NGS02', label: 'NGS02 — Negeri Sembilan (Jelebu, Kuala Pilah, Rembau)' },
+    { code: 'NGS03', label: 'NGS03 — Negeri Sembilan (Port Dickson, Seremban)' },
+    // Pahang
+    { code: 'PHG01', label: 'PHG01 — Pahang (Pulau Tioman)' },
+    { code: 'PHG02', label: 'PHG02 — Pahang (Kuantan, Pekan, Muadzam Shah)' },
+    { code: 'PHG03', label: 'PHG03 — Pahang (Jerantut, Temerloh, Maran, Bera, Chenor, Jengka)' },
+    { code: 'PHG04', label: 'PHG04 — Pahang (Bentong, Lipis, Raub)' },
+    { code: 'PHG05', label: 'PHG05 — Pahang (Genting Sempah, Janda Baik, Bukit Tinggi)' },
+    { code: 'PHG06', label: 'PHG06 — Pahang (Cameron Highlands, Genting Highlands, Bukit Fraser)' },
+    { code: 'PHG07', label: 'PHG07 — Pahang (Zon Khas Daerah Rompin)' },
+    // Perlis & Pulau Pinang
+    { code: 'PLS01', label: 'PLS01 — Perlis (Seluruh Negeri Perlis)' },
+    { code: 'PNG01', label: 'PNG01 — Pulau Pinang (Seluruh Negeri Pulau Pinang)' },
+    // Perak
+    { code: 'PRK01', label: 'PRK01 — Perak (Tapah, Slim River, Tanjung Malim)' },
+    { code: 'PRK02', label: 'PRK02 — Perak (Kuala Kangsar, Sg. Siput, Ipoh, Batu Gajah, Kampar)' },
+    { code: 'PRK03', label: 'PRK03 — Perak (Lenggong, Pengkalan Hulu, Grik)' },
+    { code: 'PRK04', label: 'PRK04 — Perak (Temengor, Belum)' },
+    { code: 'PRK05', label: 'PRK05 — Perak (Kg Gajah, Teluk Intan, Bagan Datuk, Seri Iskandar, Beruas, Parit, Lumut, Sitiawan, Pulau Pangkor)' },
+    { code: 'PRK06', label: 'PRK06 — Perak (Selama, Taiping, Bagan Serai, Parit Buntar)' },
+    { code: 'PRK07', label: 'PRK07 — Perak (Bukit Larut)' },
+    // Sabah
+    { code: 'SBH01', label: 'SBH01 — Sabah (Sandakan Timur, Bukit Garam, Semawang, Temanggong, Tambisan, Sukau)' },
+    { code: 'SBH02', label: 'SBH02 — Sabah (Beluran, Telupid, Pinangah, Terusan, Kuamut, Sandakan Barat)' },
+    { code: 'SBH03', label: 'SBH03 — Sabah (Lahad Datu, Silabukan, Kunak, Sahabat, Semporna, Tungku, Tawau Timur)' },
+    { code: 'SBH04', label: 'SBH04 — Sabah (Bandar Tawau, Balong, Merotai, Kalabakan, Tawau Barat)' },
+    { code: 'SBH05', label: 'SBH05 — Sabah (Kudat, Kota Marudu, Pitas, Pulau Banggi)' },
+    { code: 'SBH06', label: 'SBH06 — Sabah (Gunung Kinabalu)' },
+    { code: 'SBH07', label: 'SBH07 — Sabah (Kota Kinabalu, Ranau, Kota Belud, Tuaran, Penampang, Papar, Putatan)' },
+    { code: 'SBH08', label: 'SBH08 — Sabah (Pensiangan, Keningau, Tambunan, Nabawan)' },
+    { code: 'SBH09', label: 'SBH09 — Sabah (Beaufort, Kuala Penyu, Sipitang, Tenom, Long Pasia, Membakut, Weston)' },
+    // Sarawak
+    { code: 'SWK01', label: 'SWK01 — Sarawak (Limbang, Lawas, Sundar, Trusan)' },
+    { code: 'SWK02', label: 'SWK02 — Sarawak (Miri, Niah, Bekenu, Sibuti, Marudi)' },
+    { code: 'SWK03', label: 'SWK03 — Sarawak (Pandan, Belaga, Suai, Tatau, Sebauh, Bintulu)' },
+    { code: 'SWK04', label: 'SWK04 — Sarawak (Sibu, Mukah, Dalat, Song, Igan, Oya, Balingian, Kanowit, Kapit)' },
+    { code: 'SWK05', label: 'SWK05 — Sarawak (Sarikei, Matu, Julau, Rajang, Daro, Bintangor, Belawai)' },
+    { code: 'SWK06', label: 'SWK06 — Sarawak (Lubok Antu, Sri Aman, Roban, Debak, Kabong, Lingga, Engkelili, Betong, Spaoh, Pusa, Saratok)' },
+    { code: 'SWK07', label: 'SWK07 — Sarawak (Serian, Simunjan, Samarahan, Sebuyau, Meludam)' },
+    { code: 'SWK08', label: 'SWK08 — Sarawak (Kuching, Bau, Lundu, Sematan)' },
+    { code: 'SWK09', label: 'SWK09 — Sarawak (Zon Khas Kampung Patarikan)' },
+    // Terengganu
+    { code: 'TRG01', label: 'TRG01 — Terengganu (Kuala Terengganu, Marang, Kuala Nerus)' },
+    { code: 'TRG02', label: 'TRG02 — Terengganu (Besut, Setiu)' },
+    { code: 'TRG03', label: 'TRG03 — Terengganu (Hulu Terengganu)' },
+    { code: 'TRG04', label: 'TRG04 — Terengganu (Dungun, Kemaman)' }
   ];
 
   const PRAYER_META = [
