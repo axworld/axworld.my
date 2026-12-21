@@ -755,7 +755,8 @@
       if (!raw) return null;
       const parsed = JSON.parse(raw);
       if (!parsed || parsed.day !== today) return null;
-      const list = parsed[subject];
+      const aiKey = subject === 'lang' ? 'bahasa' : subject;
+      const list = parsed[aiKey] || parsed[subject];
       if (Array.isArray(list) && list.length >= (count || 5)) {
         return list.slice(0, count || 5);
       }
