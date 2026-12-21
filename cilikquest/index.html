@@ -6,15 +6,15 @@
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="description" content="CilikQuest v3.5.1 — Kampung Ilmu (2D Open World): Kembara Ilmu, Al-Quran &amp; Minda Cergas." />
-  <title>CilikQuest v3.5.1 — Kampung Ilmu</title>
+  <meta name="description" content="CilikQuest v3.5.2 — Kampung Ilmu (2D Open World): Kembara Ilmu, Al-Quran &amp; Minda Cergas." />
+  <title>CilikQuest v3.5.2 — Kampung Ilmu</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" href="icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="icon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=3.5.1" />
+  <link rel="stylesheet" href="style.css?v=3.5.2" />
 </head>
 <body>
   <!-- Notis Koleksi Trofi -->
@@ -35,7 +35,7 @@
         <div class="hud-identity">
           <div class="hud-title-line">
             <span class="hud-app-name">CilikQuest</span>
-            <span class="hud-ver-tag">v3.5.1</span>
+            <span class="hud-ver-tag">v3.5.2</span>
           </div>
           <div id="hudPlayerXp" class="hud-sub-xp">Juara Cilik • 0 XP • Tahap 1</div>
         </div>
@@ -269,7 +269,7 @@
 
   <!-- 4. SEKOLAH ILMU MODAL (PENJANA MATEMATIK TANPA HAD + DAILY SEED SAINS/BM/BI) -->
   <div id="schoolModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="schoolModalTitle">
-    <div class="modal-card modal-wide">
+    <div class="modal-card modal-wide school-modal-card">
       <div class="modal-top-bar">
         <div>
           <span class="zone-chip">🏫 SEKOLAH ILMU • CIKGU AMIR</span>
@@ -329,9 +329,10 @@
 
       <div class="pill-row" id="artModeTabs">
         <button type="button" class="pill-btn is-active" data-mode="hijaiyah">🕌 Hijaiyah / Jawi</button>
-        <button type="button" class="pill-btn" data-mode="jawi_sambung">✨ Jawi Bersambung (8–9 Thn)</button>
+        <button type="button" id="btnArtModeJawiSambung" class="pill-btn" data-mode="jawi_sambung">✨ Jawi Bersambung (8–9 Thn)</button>
         <button type="button" class="pill-btn" data-mode="numbers">🔢 Nombor 1–9</button>
       </div>
+      <div id="artAgeLockNote" class="feedback-banner is-info hidden" style="margin:0 0 8px; padding:6px 10px; font-size:0.8rem;">🔒 Khas untuk Tahap 8–9 Tahun</div>
 
       <div class="art-layout">
         <div>
@@ -640,6 +641,13 @@
             </div>
             <input type="checkbox" id="pTogglePrayerReminder" class="toggle-checkbox" />
           </label>
+          <label class="toggle-row" for="pTogglePrayerPinOnly" style="margin-top:8px;">
+            <div>
+              <div style="font-weight:800;">🔒 Kunci Solat Penuh (Hanya PIN Ibu Bapa Boleh Buka)</div>
+              <div style="font-size:0.8rem; color:#cbd5e1;">Jika diaktifkan, butang "Saya Dah Solat!" kekal terkunci sehingga ibu bapa memasukkan PIN.</div>
+            </div>
+            <input type="checkbox" id="pTogglePrayerPinOnly" class="toggle-checkbox" />
+          </label>
           <div id="pPrayerSchedulePreview" class="prayer-preview-row">Memuatkan jadual waktu solat JAKIM...</div>
           <div class="modal-actions" style="justify-content:flex-start;">
             <button type="button" id="btnRefreshPrayer" class="btn btn-blue btn-sm">🔄 Muat Semula Jadual</button>
@@ -827,7 +835,17 @@
       <p class="modal-copy">Hebatnya pengembaraan kamu di Kampung Ilmu! Jom rehatkan mata, minum air, atau tidur di Rumah Sendiri.</p>
       <div class="modal-actions">
         <button type="button" id="btnSoftRest" class="btn btn-teal btn-lg">😌 Rehat Sekarang</button>
-        <button type="button" id="btnSoftExtend" class="btn btn-outline">⏱️ Sambung 5 Minit</button>
+        <button type="button" id="btnSoftExtend" class="btn btn-outline">🔑 Sambung 5 Minit (PIN)</button>
+      </div>
+      <div id="softPinBox" class="hidden" style="margin-top:12px;">
+        <p class="modal-copy" style="font-size:0.84rem; margin-bottom:8px;">Minta ibu atau ayah masukkan PIN untuk menyambung 5 minit tambahan.</p>
+        <div class="pin-center">
+          <input id="softPinInput" type="password" inputmode="numeric" maxlength="4" class="text-input pin-input" placeholder="••••" aria-label="PIN Ibu Bapa" />
+          <div id="softPinError" class="form-error hidden">PIN ibu bapa tidak tepat.</div>
+        </div>
+        <div class="modal-actions" style="margin-top:8px;">
+          <button type="button" id="btnSoftExtendConfirm" class="btn btn-gold btn-sm">🔓 Sahkan PIN &amp; Sambung 5 Minit</button>
+        </div>
       </div>
     </div>
   </div>
@@ -836,9 +854,13 @@
     <div class="modal-card modal-gentle">
       <div style="font-size:3rem;">🌙</div>
       <h2 id="restOverlayTitle" class="modal-title">Mod Rehat Aktif</h2>
-      <p class="modal-copy">Berehatlah seketika daripada skrin. Apabila sudah bersedia untuk hari baharu di Kampung Ilmu, tekan butang di bawah.</p>
+      <p class="modal-copy">Berehatlah seketika daripada skrin. Minta ibu atau ayah masukkan PIN untuk memulakan sesi baharu di Kampung Ilmu.</p>
+      <div class="pin-center">
+        <input id="restPinInput" type="password" inputmode="numeric" maxlength="4" class="text-input pin-input" placeholder="••••" aria-label="PIN Ibu Bapa" />
+        <div id="restPinError" class="form-error hidden">PIN ibu bapa tidak tepat.</div>
+      </div>
       <div class="modal-actions">
-        <button type="button" id="btnRestResume" class="btn btn-gold btn-lg">☀️ Mulakan Sesi Baharu</button>
+        <button type="button" id="btnRestResume" class="btn btn-gold btn-lg">🔑 Mulakan Sesi Baharu (PIN)</button>
       </div>
     </div>
   </div>
@@ -858,8 +880,8 @@
     </div>
   </div>
 
-  <script src="data.js?v=3.5.1"></script>
-  <script src="world.js?v=3.5.1"></script>
-  <script src="app.js?v=3.5.1"></script>
+  <script src="data.js?v=3.5.2"></script>
+  <script src="world.js?v=3.5.2"></script>
+  <script src="app.js?v=3.5.2"></script>
 </body>
 </html>

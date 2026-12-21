@@ -445,7 +445,7 @@
   const SAINS_BANK_BY_AGE = {
     7: [
       { topic: 'Deria Manusia (Thn 1)', q: 'Apakah organ deria yang membolehkan kita merasa manis buah tembikai?', opts: ['Mata', 'Lidah', 'Hidung', 'Telinga'], ans: 1, exp: 'Lidah mempunyai tunas rasa untuk mengenal manis, masam, masin dan pahit.' },
-      { topic: 'Benda Hidup (Thn 1)', q: 'Antara berikut, manakah contoh benda hidup?', opts: ['Batu sungai', 'Kucing comel', 'Kerusi kayu', 'Pensel warna'], ans: 1, exp: 'Kucing ialah benda hidup yang bernafas, makan, minum dan membesar.' },
+      { topic: 'Haiwan & Pembiakan (Thn 1)', q: 'Haiwan manakah yang membiak dengan cara bertelur?', opts: ['Kucing', 'Ayam', 'Kambing', 'Arnab'], ans: 1, exp: 'Ayam membiak dengan cara bertelur, manakala kucing, kambing dan arnab melahirkan anak.' },
       { topic: 'Bahagian Tumbuhan (Thn 1)', q: 'Bahagian tumbuhan manakah yang menyerap air dari dalam tanah?', opts: ['Daun', 'Bunga', 'Akar', 'Buah'], ans: 2, exp: 'Akar menyerap air dan menyokong tumbuhan berdiri tegak.' },
       { topic: 'Bumi & Langit (Thn 1)', q: 'Sumber cahaya semula jadi utama pada waktu siang ialah...', opts: ['Bulan', 'Lampu jalan', 'Matahari', 'Kilat'], ans: 2, exp: 'Matahari mengeluarkan cahaya dan haba sendiri pada waktu siang.' },
       { topic: 'Magnet (Thn 1)', q: 'Objek manakah yang boleh ditarik oleh magnet?', opts: ['Paku besi', 'Pemadam getah', 'Kertas lukisan', 'Sudu plastik'], ans: 0, exp: 'Magnet menarik objek yang diperbuat daripada besi atau keluli.' },
@@ -527,7 +527,7 @@
       { id: 'wau', char: 'و', name: 'Wau', hint: 'Kepala bulat kecil kemudian turun ekor melengkung.', start: [0.54, 0.36], boxScale: 0.66 }
     ],
     numbers: [
-      { id: '1', char: '1', name: 'Nombor 1 (Satu)', hint: 'Garisan tegak dari atas ke bawah.', start: [0.46, 0.24], boxScale: 0.68 },
+      { id: '1', char: '1', name: 'Nombor 1 (Satu)', hint: 'Tarik garisan tegak lurus dari titik emas ke bawah.', start: [0.5, 0.2], boxScale: 0.68 },
       { id: '2', char: '2', name: 'Nombor 2 (Dua)', hint: 'Lengkung atas ke bawah kiri, lalu garis rata ke kanan.', start: [0.35, 0.32], boxScale: 0.68 },
       { id: '3', char: '3', name: 'Nombor 3 (Tiga)', hint: 'Dua lengkung kembar menghadap ke kiri.', start: [0.36, 0.28], boxScale: 0.68 },
       { id: '4', char: '4', name: 'Nombor 4 (Empat)', hint: 'Turun serong ke kiri, garis rata kanan, potong tegak.', start: [0.56, 0.22], boxScale: 0.68 },

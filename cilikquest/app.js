@@ -32,6 +32,7 @@
       hardLockOnTimeout: false,
       prayerZone: 'SGR01',
       prayerReminderEnabled: true,
+      prayerPinOnly: false,
       coupons: Data.DEFAULT_COUPONS.map((c) => Object.assign({}, c))
     };
   }
@@ -149,6 +150,7 @@
             hardLockOnTimeout: Boolean(leg.hardLockOnTimeout),
             prayerZone: leg.prayerZone || 'SGR01',
             prayerReminderEnabled: leg.prayerReminderEnabled !== false,
+            prayerPinOnly: Boolean(leg.prayerPinOnly),
             coupons: Array.isArray(leg.coupons) && leg.coupons.length ? leg.coupons : sharedDef.coupons
           });
           const migratedSlot = leg.avatarCreated ? sanitizeSlotState(leg, shared) : null;
@@ -174,6 +176,7 @@
       hardLockOnTimeout: store.shared.hardLockOnTimeout,
       prayerZone: store.shared.prayerZone,
       prayerReminderEnabled: store.shared.prayerReminderEnabled,
+      prayerPinOnly: Boolean(store.shared.prayerPinOnly),
       coupons: store.shared.coupons
     });
   }
@@ -200,6 +203,7 @@
     store.shared.hardLockOnTimeout = state.hardLockOnTimeout;
     store.shared.prayerZone = state.prayerZone;
     store.shared.prayerReminderEnabled = state.prayerReminderEnabled;
+    store.shared.prayerPinOnly = Boolean(state.prayerPinOnly);
     store.shared.coupons = state.coupons;
     store.activeSlot = activeSlotIdx;
 
@@ -217,6 +221,7 @@
       delete slotCopy.hardLockOnTimeout;
       delete slotCopy.prayerZone;
       delete slotCopy.prayerReminderEnabled;
+      delete slotCopy.prayerPinOnly;
       delete slotCopy.coupons;
       store.slots[activeSlotIdx] = slotCopy;
     }
@@ -593,6 +598,9 @@
           document.getElementById('hardLockError').classList.add('hidden');
           openModal('hardLockModal');
         } else {
+          document.getElementById('softPinBox').classList.add('hidden');
+          document.getElementById('softPinInput').value = '';
+          document.getElementById('softPinError').classList.add('hidden');
           openModal('softTimeoutModal');
         }
       }
@@ -602,28 +610,56 @@
   document.getElementById('btnSoftRest').addEventListener('click', () => {
     playPop();
     closeModal('softTimeoutModal');
+    document.getElementById('restPinInput').value = '';
+    document.getElementById('restPinError').classList.add('hidden');
     openModal('restOverlay');
   });
 
   document.getElementById('btnSoftExtend').addEventListener('click', () => {
     playPop();
-    closeModal('softTimeoutModal');
-    sessionRemainingSec = 5 * 60;
-    timeoutShown = false;
-    timerPaused = false;
-    saveState();
-    updateHud();
+    const box = document.getElementById('softPinBox');
+    box.classList.toggle('hidden');
+    document.getElementById('softPinInput').value = '';
+    document.getElementById('softPinError').classList.add('hidden');
+  });
+
+  document.getElementById('btnSoftExtendConfirm').addEventListener('click', () => {
+    const pin = document.getElementById('softPinInput').value.trim();
+    const err = document.getElementById('softPinError');
+    if (pin === (state.parentPin || '1234')) {
+      playCheer();
+      err.classList.add('hidden');
+      document.getElementById('softPinBox').classList.add('hidden');
+      closeModal('softTimeoutModal');
+      sessionRemainingSec = 5 * 60;
+      timeoutShown = false;
+      timerPaused = false;
+      saveState();
+      updateHud();
+    } else {
+      playOops();
+      err.classList.remove('hidden');
+    }
   });
 
   document.getElementById('btnRestResume').addEventListener('click', () => {
-    playPop();
-    closeModal('restOverlay');
-    sessionRemainingSec = (state.screenTimeLimitMins || 20) * 60;
-    gameDayElapsedSec = 0;
-    timeoutShown = false;
-    timerPaused = false;
-    saveState();
-    updateHud();
+    const pin = document.getElementById('restPinInput').value.trim();
+    const err = document.getElementById('restPinError');
+    if (pin === (state.parentPin || '1234')) {
+      playCheer();
+      err.classList.add('hidden');
+      document.getElementById('restPinInput').value = '';
+      closeModal('restOverlay');
+      sessionRemainingSec = (state.screenTimeLimitMins || 20) * 60;
+      gameDayElapsedSec = 0;
+      timeoutShown = false;
+      timerPaused = false;
+      saveState();
+      updateHud();
+    } else {
+      playOops();
+      err.classList.remove('hidden');
+    }
   });
 
   document.getElementById('btnHardLockUnlock').addEventListener('click', () => {
@@ -757,7 +793,16 @@
     prefetchAiDailySyllabus(state.avatar.age);
     if (sessionRemainingSec <= 0) {
       playGentleBell();
-      openModal(state.hardLockOnTimeout ? 'hardLockModal' : 'softTimeoutModal');
+      if (state.hardLockOnTimeout) {
+        document.getElementById('hardLockPinInput').value = '';
+        document.getElementById('hardLockError').classList.add('hidden');
+        openModal('hardLockModal');
+      } else {
+        document.getElementById('softPinBox').classList.add('hidden');
+        document.getElementById('softPinInput').value = '';
+        document.getElementById('softPinError').classList.add('hidden');
+        openModal('softTimeoutModal');
+      }
     } else {
       checkPrayerTimeNow();
     }
@@ -1851,6 +1896,49 @@
     return { x: w / 2, y: h / 2 + 6 };
   }
 
+  function syncArtAgeLocks() {
+    const isAge7 = Data.normalizeAge(state.avatar && state.avatar.age) === 7;
+    const jawiBtn = document.getElementById('btnArtModeJawiSambung');
+    const lockNote = document.getElementById('artAgeLockNote');
+    if (jawiBtn) {
+      jawiBtn.disabled = isAge7;
+      jawiBtn.classList.toggle('is-locked', isAge7);
+      jawiBtn.textContent = isAge7 ? '🔒 Jawi Sambung (8–9 Thn)' : '✨ Jawi Bersambung (8–9 Thn)';
+      jawiBtn.title = isAge7 ? '🔒 Khas untuk Tahap 8–9 Tahun' : 'Latihan Jawi Bersambung';
+    }
+    if (lockNote) {
+      lockNote.classList.toggle('hidden', !isAge7);
+    }
+    if (isAge7 && artMode === 'jawi_sambung') {
+      artMode = 'hijaiyah';
+      artIdx = 0;
+      artStrokes = [];
+      document.querySelectorAll('#artModeTabs .pill-btn').forEach((x) => {
+        x.classList.toggle('is-active', x.dataset.mode === 'hijaiyah');
+      });
+    }
+  }
+
+  function drawArtTargetShape(targetCtx, cur, w, h, lineWidth, drawFill, isDashed) {
+    if (artMode === 'numbers' && cur.id === '1') {
+      targetCtx.save();
+      targetCtx.lineCap = 'round';
+      targetCtx.lineJoin = 'round';
+      targetCtx.lineWidth = lineWidth || 10;
+      if (isDashed) targetCtx.setLineDash([7, 6]);
+      targetCtx.beginPath();
+      targetCtx.moveTo(w / 2, h * 0.20);
+      targetCtx.lineTo(w / 2, h * 0.80);
+      targetCtx.stroke();
+      targetCtx.restore();
+      return;
+    }
+    const gPos = drawArtGuideGlyph(targetCtx, cur, w, h, lineWidth);
+    if (drawFill) targetCtx.fillText(cur.char, gPos.x, gPos.y);
+    if (isDashed) targetCtx.setLineDash([7, 6]);
+    targetCtx.strokeText(cur.char, gPos.x, gPos.y);
+  }
+
   function renderArtCanvas() {
     const cur = getCurrentArtItem();
     const w = artCanvas.width;
@@ -1868,12 +1956,10 @@
     artCtx.restore();
 
     artCtx.save();
-    const gPos = drawArtGuideGlyph(artCtx, cur, w, h, 3);
     artCtx.fillStyle = 'rgba(20, 184, 166, 0.14)';
-    artCtx.fillText(cur.char, gPos.x, gPos.y);
-    artCtx.setLineDash([7, 6]);
     artCtx.strokeStyle = 'rgba(94, 234, 212, 0.62)';
-    artCtx.strokeText(cur.char, gPos.x, gPos.y);
+    const guideW = (artMode === 'numbers' && cur.id === '1') ? 10 : 3;
+    drawArtTargetShape(artCtx, cur, w, h, guideW, true, true);
     artCtx.restore();
 
     artCtx.save();
@@ -1931,6 +2017,15 @@
 
   document.querySelectorAll('#artModeTabs .pill-btn').forEach((b) => {
     b.addEventListener('click', () => {
+      const isAge7 = Data.normalizeAge(state.avatar && state.avatar.age) === 7;
+      if (b.dataset.mode === 'jawi_sambung' && isAge7) {
+        playOops();
+        const fb = document.getElementById('artFeedback');
+        fb.classList.remove('hidden', 'is-success', 'is-error');
+        fb.classList.add('is-info');
+        fb.textContent = '🔒 Khas untuk Tahap 8–9 Tahun';
+        return;
+      }
       playPop();
       artMode = b.dataset.mode;
       artIdx = 0;
@@ -1988,16 +2083,14 @@
     const userPrecImg = createStrokeMaskCanvas(13);
     const userCovImg = createStrokeMaskCanvas(24);
 
-    // 2. Offscreen Hit-Mask Canvas (zon sah 26px pada koordinat tepat garisan panduan)
+    // 2. Offscreen Hit-Mask Canvas (zon sah 34px pada koordinat tepat garisan panduan)
     const hitMaskCanvas = document.createElement('canvas');
     hitMaskCanvas.width = w;
     hitMaskCanvas.height = h;
     const hCtx = hitMaskCanvas.getContext('2d');
-    const hPos = drawArtGuideGlyph(hCtx, cur, w, h, 26);
     hCtx.fillStyle = '#ffffff';
     hCtx.strokeStyle = '#ffffff';
-    hCtx.fillText(cur.char, hPos.x, hPos.y);
-    hCtx.strokeText(cur.char, hPos.x, hPos.y);
+    drawArtTargetShape(hCtx, cur, w, h, 34, !(artMode === 'numbers' && cur.id === '1'), false);
     const hitImg = hCtx.getImageData(0, 0, w, h).data;
 
     let totalUserPixels = 0;
@@ -2018,16 +2111,14 @@
 
     const precision = hitUserPixels / totalUserPixels;
 
-    // 3. Liputan teras huruf/nombor sasaran (coverage >= 65%)
+    // 3. Liputan teras huruf/nombor sasaran (coverage >= 58%, precision >= 72%)
     const coreMaskCanvas = document.createElement('canvas');
     coreMaskCanvas.width = w;
     coreMaskCanvas.height = h;
     const cCtx = coreMaskCanvas.getContext('2d');
-    const cPos = drawArtGuideGlyph(cCtx, cur, w, h, 6);
     cCtx.fillStyle = '#ffffff';
     cCtx.strokeStyle = '#ffffff';
-    cCtx.fillText(cur.char, cPos.x, cPos.y);
-    cCtx.strokeText(cur.char, cPos.x, cPos.y);
+    drawArtTargetShape(cCtx, cur, w, h, (artMode === 'numbers' && cur.id === '1') ? 10 : 6, !(artMode === 'numbers' && cur.id === '1'), false);
     const coreImg = cCtx.getImageData(0, 0, w, h).data;
 
     let corePixels = 0;
@@ -2040,7 +2131,7 @@
     }
     const coverage = corePixels > 0 ? coveredPixels / corePixels : 0;
 
-    if (precision >= 0.75 && coverage >= 0.65) {
+    if (precision >= 0.72 && coverage >= 0.58) {
       playCheer();
       const first = !state.completedTracingIds.includes(cur.id);
       if (first) state.completedTracingIds.push(cur.id);
@@ -2650,6 +2741,7 @@
     }
     if (zSel) zSel.value = state.prayerZone || 'SGR01';
     document.getElementById('pTogglePrayerReminder').checked = state.prayerReminderEnabled !== false;
+    document.getElementById('pTogglePrayerPinOnly').checked = Boolean(state.prayerPinOnly);
     fetchPrayerSchedule(state.prayerZone || 'SGR01', false);
 
     document.getElementById('parentSaveFeedback').classList.add('hidden');
@@ -2782,6 +2874,7 @@
     const zoneChanged = pickedZone !== state.prayerZone;
     state.prayerZone = pickedZone;
     state.prayerReminderEnabled = document.getElementById('pTogglePrayerReminder').checked;
+    state.prayerPinOnly = document.getElementById('pTogglePrayerPinOnly').checked;
     saveState();
     updateHud();
     renderStartPage();
@@ -3036,31 +3129,45 @@
     timerPaused = true;
     playGentleBell();
 
-    document.getElementById('prayerModalZoneBadge').textContent =
-      `Zon ${state.prayerZone || 'SGR01'} • Waktu Solat JAKIM${isDemo ? ' (Ujian)' : ''}`;
+    document.getElementById('prayerModalZoneBadge').textContent = isDemo
+      ? `Zon ${state.prayerZone || 'SGR01'} • Mod Ujian Demo`
+      : `Zon ${state.prayerZone || 'SGR01'} • Waktu Solat JAKIM`;
     document.getElementById('prayerModalMsg').textContent =
       `🕌 Dah masuk waktu ${prayerName} (${timeStr})! Masa permainan direhatkan seketika — jom ambil wuduk & solat dulu ya!`;
 
-    document.getElementById('prayerParentPinBox').classList.add('hidden');
+    const pinBox = document.getElementById('prayerParentPinBox');
+    pinBox.classList.add('hidden');
     document.getElementById('prayerParentPinError').classList.add('hidden');
     document.getElementById('prayerParentPinInput').value = '';
 
-    prayerCountdownSec = isDemo ? 5 : 90;
     const doneBtn = document.getElementById('btnPrayerDone');
     doneBtn.disabled = true;
-    doneBtn.textContent = `⏳ Pergi Solat Dulu... (${prayerCountdownSec}s)`;
 
-    prayerCountdownInterval = setInterval(() => {
-      prayerCountdownSec -= 1;
-      if (prayerCountdownSec <= 0) {
-        clearPrayerCountdown();
-        prayerCountdownSec = 0;
-        doneBtn.disabled = false;
-        doneBtn.textContent = '🤲 Saya Dah Solat! (+15 XP)';
-      } else {
-        doneBtn.textContent = `⏳ Pergi Solat Dulu... (${prayerCountdownSec}s)`;
-      }
-    }, 1000);
+    if (state.prayerPinOnly) {
+      prayerCountdownSec = 999999;
+      doneBtn.textContent = '🔒 Kunci Solat Penuh (Minta PIN Ibu Bapa)';
+      pinBox.classList.remove('hidden');
+    } else {
+      prayerCountdownSec = isDemo ? 15 : 300;
+      const updatePrayerLabel = () => {
+        doneBtn.textContent = isDemo
+          ? `⏳ Mod Ujian Demo... (${prayerCountdownSec}s)`
+          : `⏳ Pergi Solat Dulu... (${formatMmSs(prayerCountdownSec)})`;
+      };
+      updatePrayerLabel();
+
+      prayerCountdownInterval = setInterval(() => {
+        prayerCountdownSec -= 1;
+        if (prayerCountdownSec <= 0) {
+          clearPrayerCountdown();
+          prayerCountdownSec = 0;
+          doneBtn.disabled = false;
+          doneBtn.textContent = '🤲 Saya Dah Solat! (+15 XP)';
+        } else {
+          updatePrayerLabel();
+        }
+      }, 1000);
+    }
 
     openModal('prayerModal');
     syncBgmState();
@@ -3094,7 +3201,7 @@
   }
 
   document.getElementById('btnPrayerDone').addEventListener('click', () => {
-    if (prayerCountdownSec > 0) return;
+    if (state.prayerPinOnly || prayerCountdownSec > 0) return;
     playCheer();
     state.surauCompletedCount += 1;
     bumpDailyMetric('surau');
@@ -3914,6 +4021,7 @@
         openModal('schoolModal');
         break;
       case 'art':
+        syncArtAgeLocks();
         renderArtCharList();
         renderArtCanvas();
         openModal('artModal');
