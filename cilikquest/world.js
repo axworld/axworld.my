@@ -783,9 +783,73 @@
     }
 
     function drawDecorativeRock(rx, ry) {
-      drawSoftShadow(rx, ry + 7, 13, 5);
-      pxBox(rx - 11, ry - 4, 22, 12, '#94a3b8', '#334155', 2);
-      pxRect(rx - 8, ry - 2, 10, 4, '#cbd5e1');
+      ctx.save();
+      drawSoftShadow(rx + 1, ry + 6, 15, 5.5);
+
+      // Rumpun lumut lembut di pangkal batu
+      ctx.fillStyle = '#4e8339';
+      ctx.beginPath();
+      ctx.ellipse(rx - 9, ry + 5, 5.5, 2.8, -0.2, 0, Math.PI * 2);
+      ctx.ellipse(rx + 11, ry + 6, 4.5, 2.3, 0.25, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Batu sungai utama (bulat bertona hangat)
+      ctx.beginPath();
+      ctx.ellipse(rx - 2, ry + 1, 11, 7.2, -0.1, 0, Math.PI * 2);
+      ctx.fillStyle = '#9f9587';
+      ctx.fill();
+
+      // Bayang bahagian bawah batu utama
+      ctx.save();
+      ctx.clip();
+      ctx.fillStyle = '#80776b';
+      ctx.beginPath();
+      ctx.ellipse(rx, ry + 6.5, 13, 6.2, -0.05, 0, Math.PI * 2);
+      ctx.fill();
+      // Sorotan cahaya hangat di atas kiri
+      ctx.fillStyle = '#c9c0b1';
+      ctx.beginPath();
+      ctx.ellipse(rx - 5.5, ry - 2.6, 5.8, 3, -0.28, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      ctx.strokeStyle = '#575047';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.ellipse(rx - 2, ry + 1, 11, 7.2, -0.1, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Anak batu kecil di sebelah kanan
+      ctx.beginPath();
+      ctx.ellipse(rx + 8.5, ry + 3.5, 5.5, 4, 0.18, 0, Math.PI * 2);
+      ctx.fillStyle = '#8e8578';
+      ctx.fill();
+      ctx.save();
+      ctx.clip();
+      ctx.fillStyle = '#b8afa0';
+      ctx.beginPath();
+      ctx.ellipse(rx + 7, ry + 1.8, 2.8, 1.5, -0.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+      ctx.strokeStyle = '#575047';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.ellipse(rx + 8.5, ry + 3.5, 5.5, 4, 0.18, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Lumut hijau halus menyentuh sisi bawah batu
+      ctx.fillStyle = '#4e8339';
+      ctx.beginPath();
+      ctx.ellipse(rx - 8.5, ry + 5.6, 3.8, 1.8, 0.25, 0, Math.PI * 2);
+      ctx.ellipse(rx + 4.5, ry + 6.4, 3.2, 1.6, -0.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#6ca84f';
+      ctx.beginPath();
+      ctx.ellipse(rx - 9.2, ry + 4.9, 2.3, 1.2, 0.2, 0, Math.PI * 2);
+      ctx.ellipse(rx + 5, ry + 5.8, 2, 1.0, -0.15, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
     }
 
     function drawWildFlowerClump(fx, fy, colA, colB, scaleH) {
