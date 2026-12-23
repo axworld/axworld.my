@@ -3,7 +3,7 @@
  * Co-Architects: Khairul Azzumie & Mia
  */
 
-const CACHE_NAME = 'makan-apa-v27-nostalgia-cafe';
+const CACHE_NAME = 'makan-apa-v28-goatcounter';
 
 const ASSETS_TO_CACHE = [
   './',

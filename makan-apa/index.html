@@ -580,5 +580,26 @@
             }
         });
     </script>
+
+    <!-- 4. ANALITIK PELAWAT TANPA KUKI GOATCOUNTER (WEB & iOS SAHAJA — KECUALIKAN PLAY STORE TWA) -->
+    <script>
+        (function () {
+            var params = new URLSearchParams(window.location.search);
+            var savedPlayStore = false;
+            try { savedPlayStore = localStorage.getItem('is_playstore_app') === 'true'; } catch (e) {}
+            var isPlayStore =
+                params.get('source') === 'playstore' ||
+                savedPlayStore ||
+                (document.referrer && document.referrer.includes('android-app://axworldmy.makanapa'));
+
+            if (!isPlayStore) {
+                var gc = document.createElement('script');
+                gc.setAttribute('data-goatcounter', 'https://axworld.goatcounter.com/count');
+                gc.async = true;
+                gc.src = 'https://gc.zgo.at/count.js';
+                (document.body || document.head).appendChild(gc);
+            }
+        })();
+    </script>
 </body>
 </html>
