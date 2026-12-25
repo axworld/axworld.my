@@ -432,7 +432,7 @@
   const MODAL_IDS = [
     'startPageOverlay', 'avatarOverlay', 'checkInModal', 'tokKetuaModal', 'journalModal', 'surauModal', 'schoolModal', 'artModal',
     'fieldModal', 'gardenModal', 'natureModal', 'recycleModal', 'homeSleepModal',
-    'hallModal', 'parentModal', 'prayerModal', 'tradisiModal', 'softTimeoutModal', 'restOverlay', 'hardLockModal'
+    'hallModal', 'parentModal', 'prayerModal', 'tradisiModal', 'softTimeoutModal', 'restOverlay', 'hardLockModal', 'tip-modal'
   ];
 
   function refreshModalLockState() {
@@ -577,11 +577,13 @@
   }
 
   setInterval(() => {
+    const tipModalElCheck = document.getElementById('tip-modal');
     const modalBlocking = !document.getElementById('startPageOverlay').classList.contains('hidden') ||
       !document.getElementById('avatarOverlay').classList.contains('hidden') ||
       !document.getElementById('parentModal').classList.contains('hidden') ||
       !document.getElementById('restOverlay').classList.contains('hidden') ||
-      !document.getElementById('prayerModal').classList.contains('hidden');
+      !document.getElementById('prayerModal').classList.contains('hidden') ||
+      Boolean(tipModalElCheck && !tipModalElCheck.classList.contains('hidden'));
     if (timerPaused || modalBlocking) return;
 
     if (sessionRemainingSec > 0) {
@@ -4124,6 +4126,82 @@
   bindDpadButton('dpadLeft', 'left');
   bindDpadButton('dpadRight', 'right');
 
+  // ===================================================================
+  // 10. MODAL SOKONGAN KO-FI & KESELAMATAN POLISI GOOGLE PLAY
+  // ===================================================================
+  function isPlayStoreEnvironment() {
+    let savedPlayStore = false;
+    let sourceParam = null;
+    try {
+      const urlParams = new URLSearchParams(window.location.search);
+      sourceParam = urlParams.get('source');
+      if (sourceParam === 'playstore') {
+        localStorage.setItem('is_playstore_app', 'true');
+      }
+      savedPlayStore = localStorage.getItem('is_playstore_app') === 'true';
+    } catch {
+      // Abaikan jika localStorage/URLSearchParams disekat
+    }
+    const isAndroidReferrer = Boolean(document.referrer && document.referrer.includes('android-app://'));
+    return sourceParam === 'playstore' || savedPlayStore || isAndroidReferrer;
+  }
+
+  function laksanaModPlayStore() {
+    const kofiBtn = document.getElementById('btn-kofi-link');
+    const kofiSub = document.getElementById('kofi-subtext');
+    const playNote = document.getElementById('tip-playstore-note');
+    const disclaimerBox = document.getElementById('tip-disclaimer-box');
+
+    if (isPlayStoreEnvironment()) {
+      if (kofiBtn) kofiBtn.style.display = 'none';
+      if (kofiSub) kofiSub.style.display = 'none';
+      if (disclaimerBox) disclaimerBox.style.display = 'none';
+      if (playNote) playNote.classList.remove('hidden');
+    } else {
+      if (kofiBtn) kofiBtn.style.display = '';
+      if (kofiSub) kofiSub.style.display = '';
+      if (disclaimerBox) disclaimerBox.style.display = '';
+      if (playNote) playNote.classList.add('hidden');
+    }
+  }
+
+  function openTipModal() {
+    playPop();
+    laksanaModPlayStore();
+    openModal('tip-modal');
+  }
+
+  function closeTipModal() {
+    playPop();
+    closeModal('tip-modal');
+  }
+
+  const openTipBtnEl = document.getElementById('open-tip-btn');
+  const startOpenTipBtnEl = document.getElementById('btnStartOpenTip');
+  const closeTipBtnEl = document.getElementById('close-tip-btn');
+  const tipModalEl = document.getElementById('tip-modal');
+
+  if (openTipBtnEl) {
+    openTipBtnEl.addEventListener('click', openTipModal);
+  }
+  if (startOpenTipBtnEl) {
+    startOpenTipBtnEl.addEventListener('click', openTipModal);
+  }
+  if (closeTipBtnEl) {
+    closeTipBtnEl.addEventListener('click', closeTipModal);
+  }
+  if (tipModalEl) {
+    tipModalEl.addEventListener('click', (e) => {
+      if (e.target === tipModalEl) closeTipModal();
+    });
+  }
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && tipModalEl && !tipModalEl.classList.contains('hidden')) {
+      closeTipModal();
+    }
+  });
+
+  laksanaModPlayStore();
   initAvatarCreatorUi();
   updateHud();
   worldEngine.start();

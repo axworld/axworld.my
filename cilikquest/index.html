@@ -6,15 +6,15 @@
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="description" content="CilikQuest v3.5.5 — Kampung Ilmu (2D Open World): Kembara Ilmu, Al-Quran &amp; Minda Cergas." />
-  <title>CilikQuest v3.5.5 — Kampung Ilmu</title>
+  <meta name="description" content="CilikQuest v3.5.6 — Kampung Ilmu (2D Open World): Kembara Ilmu, Al-Quran &amp; Minda Cergas." />
+  <title>CilikQuest v3.5.6 — Kampung Ilmu</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" href="icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="icon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=3.5.5" />
+  <link rel="stylesheet" href="style.css?v=3.5.6" />
 </head>
 <body>
   <!-- Notis Koleksi Trofi -->
@@ -35,7 +35,7 @@
         <div class="hud-identity">
           <div class="hud-title-line">
             <span class="hud-app-name">CilikQuest</span>
-            <span class="hud-ver-tag">v3.5.5</span>
+            <span class="hud-ver-tag">v3.5.6</span>
           </div>
           <div id="hudPlayerXp" class="hud-sub-xp">Juara Cilik • 0 XP • Tahap 1</div>
         </div>
@@ -119,6 +119,10 @@
 
       <div class="modal-actions" style="margin-top:14px;">
         <button type="button" id="btnStartOpenParent" class="btn btn-outline">👨‍👩‍👧 Zon Ibu Bapa (PIN)</button>
+      </div>
+
+      <div class="start-support-footer">
+        <button type="button" id="btnStartOpenTip" class="btn-link-subtle start-tip-link">☕ Sokong Pembangun (Ibu Bapa)</button>
       </div>
     </div>
   </div>
@@ -673,6 +677,13 @@
           <div id="pSlotManageList" class="parent-coupon-list"></div>
         </div>
 
+        <!-- Sokongan Pembangunan CilikQuest (Ko-fi) -->
+        <div class="parent-sec parent-support-sec">
+          <h3 class="parent-sec-title">☕ Sokongan Pembangunan CilikQuest</h3>
+          <p class="modal-copy" style="font-size:0.84rem; margin-bottom:10px;">CilikQuest dibina 100% percuma dan bebas iklan demi pembelajaran anak-anak Malaysia. Ibu bapa boleh menyokong kos pelayan secara sukarela.</p>
+          <button type="button" id="open-tip-btn" class="btn btn-gold">☕ Belanja Kopi Pembangun</button>
+        </div>
+
         <!-- Export / Import Save Code & Reset -->
         <div class="parent-sec">
           <h3 class="parent-sec-title">💾 Export / Import Save Code</h3>
@@ -880,8 +891,37 @@
     </div>
   </div>
 
-  <script src="data.js?v=3.5.5"></script>
-  <script src="world.js?v=3.5.5"></script>
-  <script src="app.js?v=3.5.5"></script>
+  <!-- MODAL SOKONGAN KO-FI (IBU BAPA SAHAJA) -->
+  <div id="tip-modal" class="modal-backdrop tip-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="tipModalTitle">
+    <div class="modal-card tip-modal-card">
+      <div class="modal-top-bar" style="align-items:center;">
+        <h3 id="tipModalTitle" class="modal-title tip-modal-title">Belanja Kopi Pembangun ☕</h3>
+        <button type="button" id="close-tip-btn" class="close-modal-btn" aria-label="Tutup">✕</button>
+      </div>
+
+      <p id="tip-modal-copy" class="modal-copy tip-modal-copy">
+        Sokongan ikhlas anda memastikan <strong>CilikQuest</strong> kekal percuma, bebas iklan menjengkelkan &amp; pelayan AI sentiasa aktif! 💖
+      </p>
+
+      <div id="tip-playstore-note" class="tip-playstore-note hidden">
+        🙏 Terima kasih kerana menyokong <strong>CilikQuest</strong>! Doa, perkongsian bersama ibu bapa lain &amp; ulasan positif anda amat bermakna buat pembangun.
+      </div>
+
+      <div class="tip-cta-wrap">
+        <a id="btn-kofi-link" href="https://ko-fi.com/axworld" target="_blank" rel="noopener noreferrer" class="btn-kofi-cta">
+          <span>☕</span> Belanja Kopi via Ko-fi
+        </a>
+        <span id="kofi-subtext" class="kofi-subtext">💳 Sokong Kad Debit/Kredit &amp; PayPal</span>
+      </div>
+
+      <div id="tip-disclaimer-box" class="tip-disclaimer-box">
+        ℹ️ <strong>Penafian:</strong> Sumbangan melalui Ko-fi ialah tip penghargaan digital sukarela untuk kos pelayan, bukan pembelian barang fizikal, dan tertakluk kepada terma Ko-fi.
+      </div>
+    </div>
+  </div>
+
+  <script src="data.js?v=3.5.6"></script>
+  <script src="world.js?v=3.5.6"></script>
+  <script src="app.js?v=3.5.6"></script>
 </body>
 </html>
